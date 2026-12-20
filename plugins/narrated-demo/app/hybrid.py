@@ -26,7 +26,10 @@ def check_host(info, master_hash, count):
             and info["frames"] == (count+1)//2, "Host does not match master")
 
 
-def neural_contract(info, master, frames):
+APPROVED_TRACK = "02812fdf38cddd898cf9b924f435a12270afcb0348f89cd7d01664f755bfbd2e"
+
+
+def neural_contract(info, master, frames, host=None):
     import neural_face as face
     expected = dict(kind="synthetic_ditto", schema_version=1, width=512, height=512,
                     fps=30, frames=528, sample_rate=48000, audio_samples=844800,
@@ -34,6 +37,31 @@ def neural_contract(info, master, frames):
                     motion="energy_spectrum", phonetic_lipsync=False, models=face.MODELS,
                     tools=studio.BINARY_HASHES, renderer_sha256=digest(face.__file__),
                     runtime="ort-directml-1.20.1")
+    require(type(info) is dict, "Invalid presenter receipt")
+    if info.get("motion") == "ctc_visemes_v1":
+        import visemes
+        require(host is not None, "Missing phone track")
+        track = local(local(host)/"phones.json")
+        data = load(track)
+        require(digest(track) == APPROVED_TRACK, "Unapproved phone track")
+        studio.fields(data, {"audio_sha256", "events"})
+        require(data["audio_sha256"] == master and type(data["events"]) is list
+                and 1 <= len(data["events"]) <= 880, "Invalid acoustic track")
+        decoded = []
+        for row in data["events"]:
+            require(type(row) is list and len(row) == 4 and type(row[0]) is int
+                    and type(row[1]) is str and len(row[1]) <= 16, "Bad phone event")
+            if row[3] == "ctc":
+                decoded.append(row[:2])
+        require(visemes.timeline(decoded) == data["events"], "Invalid phone sequence")
+        expected.update(motion="ctc_visemes_v1", phonetic_lipsync=True,
+                        phone_model=visemes.GRAPH, vocabulary=visemes.VOCAB,
+                        driver_sha256=digest(visemes.__file__), phones_sha256=APPROVED_TRACK)
+    elif info.get("renderer_sha256") == "a26aa4bfc819e41665a31edfcaf8a961e64544766f99eacb0fd47f5d3e4fd6d8":
+        # Checkpoint 7 renderer, exclusively for its original energy-only receipt.
+        require(info.get("video_sha256") == "1d2286631f06e0ce6087097aa47fecb088bec5c679ed4e1c558f10fe10109205",
+                "Unrecognized historical video")
+        expected["renderer_sha256"] = info["renderer_sha256"]
     studio.fields(info, set(expected) | {"device", "elapsed_seconds", "video_sha256"})
     elapsed = info["elapsed_seconds"]
     require(type(info["device"]) is int and 0 <= info["device"] <= 15
@@ -74,7 +102,7 @@ def build(project, source, manifest_hash, host, output, runtime, neural_receipt=
             "renderer_sha256", "audio_sha256", "video_sha256")}
     master_hash = manifest["assets"][n]["sha256"]
     if neural:
-        neural_contract(original, master_hash, frames)
+        neural_contract(original, master_hash, frames, host)
         info = original
     else:
         check_host(info, master_hash, frames)
@@ -124,6 +152,9 @@ def build(project, source, manifest_hash, host, output, runtime, neural_receipt=
                 and digest(source/"final.mp4") == manifest["outputs"]["final.mp4"]
                 and digest(source/"manifest.json") == manifest_hash, "Changed during render")
         kind = "hybrid_synthetic_ditto" if neural else "hybrid_illustrated"
+        if neural and info["phonetic_lipsync"]:
+            shutil.copyfile(local(host/"phones.json"), stage/"phones.json")
+            require(digest(stage/"phones.json") == info["phones_sha256"], "Phone track changed")
         save(stage/"manifest.json", {"schema_version": 1, "kind": kind,
              "source_manifest": manifest_hash, "presenter_manifest": receipt, "host": info,
              "renderer_sha256": digest(__file__), "tools": studio.BINARY_HASHES,

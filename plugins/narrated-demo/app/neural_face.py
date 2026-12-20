@@ -91,18 +91,24 @@ def frames(models, portrait, cues, device):
     expression = exp.reshape(1, 21, 3)
     source = scale*(base @ rotation(pitch, yaw, roll)+expression)+shift
     stitch, warp, decode = map(graph, ("stitch_network", "warp_network_opset20", "decoder_fp16"))
-    for i, (opening, tone) in enumerate(cues):
+    for i, cue in enumerate(cues):
         t = i/30
-        blink = max(0, 1-abs((t+1.7+.25*math.sin(t)) % 3.8-1.9)/.105)
         delta = expression.copy()
-        delta[0, 19, 1] += .036*opening
-        delta[0, 17, 1] -= .003*opening
-        delta[0, (14, 20), 1] -= .004*tone
-        delta[0, 17, 2] += .005*tone
-        delta[0, (11, 15), 1] += .019*blink
-        delta[0, (13, 16), 1] -= .006*blink
-        pose = rotation(pitch+.85*math.sin(3*t)+.42*opening,
-                        yaw+1.55*math.sin(1.7*t), roll+.65*math.sin(2*t))
+        if len(cue) == 5:
+            import visemes
+            dp, dy, dr = visemes.express(t, cue, delta)
+            pose = rotation(pitch+dp, yaw+dy, roll+dr)
+        else:
+            opening, tone = cue
+            blink = max(0, 1-abs((t+1.7+.25*math.sin(t)) % 3.8-1.9)/.105)
+            delta[0, 19, 1] += .036*opening
+            delta[0, 17, 1] -= .003*opening
+            delta[0, (14, 20), 1] -= .004*tone
+            delta[0, 17, 2] += .005*tone
+            delta[0, (11, 15), 1] += .019*blink
+            delta[0, (13, 16), 1] -= .006*blink
+            pose = rotation(pitch+.85*math.sin(3*t)+.42*opening,
+                            yaw+1.55*math.sin(1.7*t), roll+.65*math.sin(2*t))
         target = scale*(base @ pose+delta)+shift
         drive, = stitch.run(None, {"kp_source": source, "kp_driving": target})
         latent, = warp.run(None, {"feature_3d": features, "kp_source": source, "kp_driving": drive})
@@ -111,7 +117,7 @@ def frames(models, portrait, cues, device):
         yield Image.fromarray(np.clip(out[0].transpose(1, 2, 0)*255, 0, 255).astype("uint8"))
 
 
-def build(models, portrait, audio, output, runtime, device):
+def build(models, portrait, audio, output, runtime, device, phones=None):
     started = time.monotonic()
     output, models = local(output), local(models)
     require(not output.exists() and output.parent.is_dir(), "New destination required")
@@ -122,10 +128,21 @@ def build(models, portrait, audio, output, runtime, device):
     import numpy as np
     with wave.open(io.BytesIO(speech)) as track:
         require(track.getparams()[:4] == (1, 2, 48000, 844800), "Invalid master")
-        cues = controls(np.frombuffer(track.readframes(844800), dtype="<i2"))
+        samples = np.frombuffer(track.readframes(844800), dtype="<i2")
+        cues = controls(samples)
     require(shutil.disk_usage(output.parent).free > 640*1024**2, "Insufficient scratch space")
     stage = Path(tempfile.mkdtemp(prefix=".face-", dir=output.parent))
     try:
+        motion = dict(motion="energy_spectrum", phonetic_lipsync=False)
+        if phones is not None:
+            import visemes
+            events = visemes.timeline(visemes.recognize(local(phones), samples))
+            cues = visemes.drive(events, cues)
+            save(stage/"phones.json", dict(audio_sha256=MASTER, events=events))
+            motion = dict(motion="ctc_visemes_v1", phonetic_lipsync=True,
+                          phone_model=visemes.GRAPH, vocabulary=visemes.VOCAB,
+                          driver_sha256=digest(visemes.__file__),
+                          phones_sha256=digest(stage/"phones.json"))
         raw = stage/"frames.rgb"
         with raw.open("xb") as file:
             for i, frame in enumerate(frames(models, photo, cues, device)):
@@ -148,8 +165,8 @@ def build(models, portrait, audio, output, runtime, device):
              "audio_sha256": MASTER, "portrait_sha256": PORTRAIT, "video_sha256": digest(video),
              "models": MODELS, "renderer_sha256": digest(__file__), "tools": studio.BINARY_HASHES,
              "width": 512, "height": 512, "fps": 30, "frames": len(cues),
-             "sample_rate": 48000, "audio_samples": 844800, "motion": "energy_spectrum",
-             "phonetic_lipsync": False, "runtime": "ort-directml-1.20.1", "device": device,
+             "sample_rate": 48000, "audio_samples": 844800, **motion,
+             "runtime": "ort-directml-1.20.1", "device": device,
              "elapsed_seconds": round(time.monotonic()-started, 2)})
         require(not output.exists(), "Destination exists")
         stage.rename(output)
@@ -164,4 +181,5 @@ if __name__ == "__main__":
         parser.add_argument(name)
     parser.add_argument("--runtime", required=True)
     parser.add_argument("--device", required=True, type=int)
+    parser.add_argument("--phones", help="Local pinned Wav2Vec2 graph and vocabulary")
     build(**vars(parser.parse_args()))
