@@ -54,7 +54,9 @@ def verify_visuals(root, scenes, visuals):
 
 
 def build(plan, expected, models, phones, portrait, output, runtime, device, visuals=None,
-          gestures=False):
+          gestures=False, cadence=False):
+    require(type(gestures) is bool and type(cadence) is bool and not (gestures and cadence),
+            "Choose only one direction mode")
     started = time.monotonic()
     plan, models, phones, output = map(local, (plan, models, phones, output))
     require(not output.exists() and output.parent.is_dir() and
@@ -91,10 +93,13 @@ def build(plan, expected, models, phones, portrait, output, runtime, device, vis
         manifest = load(source/"manifest.json")
         require(manifest["assets"][manifest["audio_asset"]]["sha256"] == audio, "Wrong master")
         driver, volume = motion.express, None
-        if gestures:
+        if gestures or cadence:
             import upper_body
-            cues = upper_body.schedule(tracks, cues)
-            driver, volume = upper_body.express, upper_body.volume
+            direction = upper_body
+            if cadence:
+                import cadence as direction
+            cues = direction.schedule(tracks, cues)
+            driver, volume = direction.express, upper_body.volume
         video = face.encode(host, tools, models, photo, cues, device, driver, volume)
         info = dict(schema_version=1, kind="synthetic_dora_ptbr", motion="script_ctc_ptbr_v2",
                     audio_sha256=audio, portrait_sha256=face.PORTRAIT, video_sha256=digest(video),
@@ -105,8 +110,11 @@ def build(plan, expected, models, phones, portrait, output, runtime, device, vis
                     width=512, height=512, fps=30, frames=len(cues), sample_rate=48000,
                     audio_samples=frames*800, phonetic_lipsync=True, device=device,
                     elapsed_seconds=round(time.monotonic()-started, 2))
-        if gestures:
-            info.update(motion="ptbr_shoulders_v1", body_sha256=digest(upper_body.__file__))
+        if gestures or cadence:
+            info.update(motion="ptbr_cadence_v1" if cadence else "ptbr_shoulders_v1",
+                        body_sha256=digest(upper_body.__file__))
+            if cadence:
+                info.update(cadence_sha256=digest(direction.__file__))
         save(host/"presenter.json", info)
         studio.verify(project, source, runtime, signature)
         require(read_track(host/"phones.json") == record and digest(stage/"speech.wav") == audio
@@ -125,6 +133,8 @@ if __name__ == "__main__":
         parser.add_argument(name)
     parser.add_argument("--runtime", required=True)
     parser.add_argument("--device", required=True, type=int)
-    parser.add_argument("--gestures", action="store_true", help="Dora shoulder and brow accents")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--gestures", action="store_true", help="Dora shoulder and brow accents")
+    modes.add_argument("--cadence", action="store_true", help="Dora phrase and pitch driven accents")
     parser.add_argument("--visuals", nargs="+", required=True, help="One trusted SHA-256 per scene")
     build(**vars(parser.parse_args()))

@@ -21,6 +21,19 @@ Get-Content nova-saida/delivery/qa.json
 
 O processo temporário monta o PCM, calcula a trilha por fala, produz o vídeo base e o rosto e compõe os resultados antes de renomear a pasta. O compositor interno só recebe a saída recém-gerada nesse fluxo. A CLI anterior continua limitada aos recibos dos experimentos que ela reconhece. Para reverter, retome o fluxo anterior em outro diretório. Uma falha abrupta pode deixar arquivos temporários privados.
 
+## Direção da apresentadora
+
+Sem opção adicional, o comando mantém a direção fonética padrão. Escolha no máximo uma opção e sempre use um diretório novo.
+
+| Opção | Recibo em host/presenter.json | Comportamento |
+|---|---|---|
+| `--gestures` | ptbr_shoulders_v1 | Alternância de ombros e acentos regulares da [primeira versão](../testing/G01-GESTURES.md) |
+| `--cadence` | ptbr_cadence_v1 | Ênfase variável, olhar nas pausas, aceno e movimento bilateral de ombros |
+
+A segunda opção usa a energia relativa, a proeminência em torno do pico e o contorno de frequência da fala para ordenar acentos. Dá precedência às perguntas, reserva pelo menos 1,75 s entre acentos comuns e reduz a repetição do lado dominante. O olhar se desloca em lacunas fonéticas de pelo menos 480 ms se a energia suavizada também estiver baixa. A piscada atenua esse deslocamento. A curva atravessa os cortes internos sem reiniciar. O acento breve das sobrancelhas antecede o aceno. O sentido do gesto é uma escolha de direção artística, sem análise semântica ou classificação emocional.
+
+O recibo inclui o hash de cadence.py em cadence_sha256 e o do volume 3D em body_sha256. Os dois modos aplicam o movimento ao busto sintético antes da decodificação. Os controles labiais ficam iguais, mas a pose pode alterar a boca visível. Verifique o vídeo e as legendas antes de aprovar. Para voltar à direção anterior, repita o comando com `--gestures` em outra pasta. Veja o [ensaio de cadência](../testing/CADENCE.md).
+
 ## Como interpretar a trilha
 
 Em host/phones.json os tempos estão em ms relativos à tomada. Somar start_frame/60 em segundos à posição local. peaks guarda os picos do classificador. events registra tempo, símbolo acústico, grupo visual, origem e índice de palavra a partir de zero. O alinhamento por programação dinâmica mantém a ordem. ctc preserva uma classe acústica, mapped usa o roteiro e estimated indica uma consoante labial interpolada entre duas âncoras próximas. Há rejeição por divergência elevada, com limiar heurístico sem calibração clínica ou linguística.

@@ -16,7 +16,8 @@ CANDIDATE = "5ca3a33a43c6b2975351487e305e319a28d52659ad27d3ed618af34b2703a732"
 
 def edges(rgb):
     """Locate jacket/neckline contrast, not anatomical landmarks."""
-    require(rgb.shape == (244, 128, 512, 3), "Unexpected crop")
+    require(rgb.ndim == 4 and rgb.shape[1:] == (128, 512, 3) and 0 < len(rgb) <= 1800,
+            "Unexpected crop")
     red = rgb[:, :, :, 0].astype(float)
     def edge(x, sign, start, stop):
         line = red[:, :, x:x+12].mean(axis=2)

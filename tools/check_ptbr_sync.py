@@ -40,8 +40,9 @@ def lag(reference, decoded):
 
 
 def composite_lag(native, rendered):
-    require(native.shape == rendered.shape and len(native) == 244, "Bad video trace")
-    errors = {k:float(np.abs(native[6:-6]-rendered[6+k:238+k]).mean()) for k in range(-6, 7)}
+    n = len(native)
+    require(native.shape == rendered.shape and 30 <= n <= studio.MAX_FRAMES, "Bad video trace")
+    errors = {k:float(np.abs(native[6:-6]-rendered[6+k:n-6+k]).mean()) for k in range(-6, 7)}
     shift = min(errors, key=errors.get)
     require(abs(shift) < 6 and sum(v == errors[shift] for v in errors.values()) == 1,
             "Ambiguous or out-of-range video lag")
