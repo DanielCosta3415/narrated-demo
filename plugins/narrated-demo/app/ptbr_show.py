@@ -1,5 +1,6 @@
-"""Build a private PT-BR show from a trusted plan of approved synthetic Dora takes."""
+"""Build a private PT-BR show from approved synthetic Dora or Alex takes."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -8,6 +9,7 @@ import time
 import wave
 
 import hybrid
+import host_profiles
 import neural_face as face
 import ptbr_motion as motion
 import studio
@@ -72,18 +74,21 @@ def build(plan, expected, models, phones, portrait, output, runtime, device, vis
     require(not output.exists() and output.parent.is_dir() and
             not any((p/".git").exists() for p in output.parents), "New private destination required")
     require(type(device) is int and 0 <= device <= 15, "Invalid adapter")
-    require(digest(plan) == expected, "Unapproved plan")
-    doc = load(plan)
-    require(doc["profile"] == "Dora", "Only synthetic Dora")
+    require(plan.is_file() and plan.stat().st_size <= 65536, "Invalid plan")
+    raw = plan.read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == expected, "Unapproved plan")
+    doc = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=studio.unique)
+    studio.fields(doc, ("schema_version", "profile", "scenes"))
+    profile = host_profiles.select(doc["profile"])
     verify_visuals(plan.parent, doc["scenes"], visuals)
     for scene in doc["scenes"]:
         motion.lexicon(scene["caption"])
-    photo = face.checked(portrait, face.PORTRAIT, 3_000_000)
+    photo = face.checked(portrait, profile.portrait, 3_000_000)
     tools = studio.tools(runtime)
     with tempfile.TemporaryDirectory(dir=output.parent, prefix=".ptbr-") as temp:
         stage = Path(temp)/"show"
         stage.mkdir()
-        takes = voice_show.assemble(plan, stage)
+        takes = voice_show.assemble(plan, stage, document=doc)
         require(digest(plan) == expected and takes == [s["take_sha256"] for s in doc["scenes"]],
                 "Changed voice plan")
         project, source, host = stage/"project.json", stage/"studio", stage/"host"
@@ -132,8 +137,8 @@ def build(plan, expected, models, phones, portrait, output, runtime, device, vis
             import continuity
             cues, driver = continuity.prepare(cues, driver)
         video = face.encode(host, tools, models, photo, cues, device, driver, volume)
-        info = dict(schema_version=1, kind="synthetic_dora_ptbr", motion="script_ctc_ptbr_v2",
-                    audio_sha256=audio, portrait_sha256=face.PORTRAIT, video_sha256=digest(video),
+        info = dict(schema_version=1, kind=profile.kind, motion="script_ctc_ptbr_v2",
+                    audio_sha256=audio, portrait_sha256=profile.portrait, video_sha256=digest(video),
                     phone_model=visemes.GRAPH, vocabulary=visemes.VOCAB, models=face.MODELS,
                     renderer_sha256=digest(face.__file__), driver_sha256=digest(motion.__file__),
                     recognizer_sha256=digest(visemes.__file__), phones_sha256=digest(host/"phones.json"),
@@ -177,10 +182,10 @@ if __name__ == "__main__":
     parser.add_argument("--runtime", required=True)
     parser.add_argument("--device", required=True, type=int)
     modes = parser.add_mutually_exclusive_group()
-    modes.add_argument("--gestures", action="store_true", help="Dora shoulder and brow accents")
-    modes.add_argument("--cadence", action="store_true", help="Dora phrase and pitch driven accents")
-    modes.add_argument("--dialogue", action="store_true", help="Dora question and response accents")
-    modes.add_argument("--replies", action="store_true", help="Dora isolated sim and não responses")
+    modes.add_argument("--gestures", action="store_true", help="Shoulder and brow accents")
+    modes.add_argument("--cadence", action="store_true", help="Phrase and pitch driven accents")
+    modes.add_argument("--dialogue", action="store_true", help="Question and response accents")
+    modes.add_argument("--replies", action="store_true", help="Isolated sim and não responses")
     parser.add_argument("--posture", action="store_true", help="Add phrase shifts (defaults to cadence)")
     parser.add_argument("--smooth", action="store_true", help="Smooth pose and brows (includes posture)")
     parser.add_argument("--recovery", action="store_true", help="Coordinate quiet pauses (smooth cadence)")

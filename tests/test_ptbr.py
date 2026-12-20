@@ -57,7 +57,7 @@ class BrazilianMotion(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             plan = root/"plan.json"
-            studio.save(plan, dict(profile="Alex"))
+            studio.save(plan, dict(schema_version=1, profile="Unknown", scenes=[]))
             for token, message in (("wrong", "Unapproved"), (studio.digest(plan), "Only synthetic")):
                 with self.assertRaisesRegex(ValueError, message):
                     ptbr_show.build(plan, token, root, root, root, root/"demo", plan, 1)

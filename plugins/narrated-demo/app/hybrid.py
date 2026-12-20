@@ -10,6 +10,7 @@ import sys
 import tempfile
 
 import studio
+import host_profiles
 from studio import digest, load, local, require, run, save
 
 
@@ -77,14 +78,21 @@ def neural_contract(info, master, frames, host=None):
             "Unrecognized neural presenter or master")
 
 
-def badge(path):
+def badge(path, profile=host_profiles.DORA):
     from PIL import Image, ImageDraw, ImageFont
     panel = Image.new("RGB", (448, 108), "#173849")
     draw = ImageDraw.Draw(panel)
     draw.rectangle((0, 0, 447, 3), fill="#7ee4bd")
-    draw.text((24, 18), "Dora", font=ImageFont.load_default(size=34), fill="#faf8f2")
-    draw.text((24, 64), "APRESENTADORA SINTÉTICA", font=ImageFont.load_default(size=20),
-              fill="#7ee4bd")
+    draw.text((24, 18), profile.name, font=ImageFont.load_default(size=34), fill="#faf8f2")
+    # Pillow's bundled font lacks É. Draw the acute over its ASCII base
+    # without depending on a machine-specific font or changing the label.
+    font = ImageFont.load_default(size=24)
+    prefix, accent, suffix = profile.disclosure.partition("É")
+    require(accent and suffix, "Unsupported disclosure")
+    draw.text((24, 64), prefix+"E"+suffix, font=font, fill="#7ee4bd")
+    x = 24+round(draw.textlength(prefix, font=font)+draw.textlength("E", font=font)/2)
+    top = draw.textbbox((24, 64), "E", font=font)[1]
+    draw.line((x-2, top-3, x+2, top-7), fill="#7ee4bd", width=2)
     panel.save(path)
 
 
@@ -137,7 +145,12 @@ def _compose(source, manifest, manifest_hash, host, output, runtime, frames, rec
                   "[canvas][host]overlay=1488:336:shortest=1,format=yuv420p[v]")
         extra = []
         if neural:
-            badge(stage/"badge.png")
+            if info["kind"] == "synthetic_ditto":
+                require(info["portrait_sha256"] == host_profiles.DORA.portrait, "Wrong legacy portrait")
+                profile = host_profiles.DORA
+            else:
+                profile = host_profiles.from_receipt(info)
+            badge(stage/"badge.png", profile)
             extra = ["-f", "png_pipe", "-i", stage/"badge.png"]
             layout = ("[0:v]scale=1376:774,pad=1920:1080:32:152:color=0x102636[canvas];"
                       "[1:v]fps=60,scale=448:448[host];"

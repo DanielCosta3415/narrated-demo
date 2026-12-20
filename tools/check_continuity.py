@@ -1,4 +1,4 @@
-"""Paired Dora cadence/posture QA and optional fixed-cue RGB repeatability test."""
+"""Paired synthetic cadence/posture QA and optional fixed-cue RGB repeatability test."""
 import argparse
 import json
 import wave
@@ -8,6 +8,7 @@ import numpy as np
 from check_cadence import checked, observe, patches
 import cadence
 import continuity
+import host_profiles
 import neural_face
 import pause_motion
 import posture
@@ -53,8 +54,8 @@ def measure(pair):
     return stats
 
 
-def repeat(models, portrait, device, rows, driver):
-    photo = neural_face.checked(portrait, neural_face.PORTRAIT, 3_000_000)
+def repeat(models, portrait, device, rows, driver, *, profile):
+    photo = neural_face.checked(portrait, profile.portrait, 3_000_000)
     index = int(np.argmax(np.abs(np.asarray(rows)[:, -2])))
     def fixed(t, cue, delta):
         return driver(index/30, cue, delta)
@@ -69,7 +70,7 @@ def repeat(models, portrait, device, rows, driver):
 
 
 def pixels(tool, folder, frames):
-    """Temporal variation in fixed Dora crops, including motion and codec noise."""
+    """Temporal variation in fixed portrait crops, including motion and codec noise."""
     raw = studio.run(tool, "-nostdin", "-xerror", "-i", folder/"host/presenter.mp4",
                      "-vf", "scale=128:128:flags=area,format=gray", "-fps_mode",
                      "passthrough", "-f", "rawvideo", "-")
@@ -147,9 +148,9 @@ def compare(before, after, baseline, candidate, runtime, models=None, portrait=N
         patches(tools["ffmpeg"], before, after, new["frames"], indices)
         result["paired_patches"] = indices
     if models:
-        require(new["models"] == neural_face.MODELS and new["portrait_sha256"] ==
-                neural_face.PORTRAIT, "Unexpected reference")
-        result["rgb_mae"] = repeat(models, portrait, new["device"], *pair[1])
+        require(new["models"] == neural_face.MODELS, "Unexpected reference")
+        result["rgb_mae"] = repeat(models, portrait, new["device"], *pair[1],
+                                   profile=host_profiles.from_receipt(new))
     return result
 
 

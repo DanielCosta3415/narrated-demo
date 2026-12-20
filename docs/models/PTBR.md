@@ -2,10 +2,10 @@
 
 ## Uso local
 
-O novo comando recebe um plano no formato de voice_show e verifica o texto e os recibos das tomadas. Use uma pasta privada confiável fora do Git, somente material sintético aprovado e o ambiente da [apresentadora neural](NEURAL-FACE.md) com os arquivos [Wav2Vec2](VISEMES.md). Não há novo serviço, download automático ou referência pessoal. A identidade é o PNG fictício fixado da Dora e o perfil de voz é Dora. Os hashes identificam arquivos e não autenticam o fornecedor. Não aceitar planos ou mídias de origem desconhecida.
+O novo comando recebe um plano no formato de voice_show e verifica o texto e os recibos das tomadas. Use uma pasta privada confiável fora do Git, somente material sintético aprovado e o ambiente da [apresentadora neural](NEURAL-FACE.md) com os arquivos [Wav2Vec2](VISEMES.md). Não há novo serviço, download automático ou referência pessoal. Cada plano escolhe um único perfil sintético, `Dora` ou `Alex`. O retrato PNG e todas as tomadas devem corresponder ao mesmo perfil. Consulte o [ensaio de paridade](../testing/ALEX.md) para identificar as referências e reproduzir as duas modalidades com Alex. Os hashes identificam arquivos e não autenticam o fornecedor. Não aceitar planos ou mídias de origem desconhecida.
 
-1. Gere as falas com voice_clone.py e a referência sintética Dora conforme [continuação](../testing/CONTINUATION.md). Aprove o texto antes de sintetizar. Use até 160 caracteres por fala, números por extenso, uma a 12 cenas e até 60 segundos no total. Mantenha o texto idêntico ao do recibo, inclusive pontuação e normalização. A saída é experimental e requer escuta.
-2. Em um plano novo definir schema_version 1, profile Dora e scenes. Para cada cena informar source (nome local de PNG ou MP4), caption, take (pasta da tomada), take_sha256 (SHA-256 do voice.json conferido). start e pause são quadros a 60 Hz. A pausa padrão é 15 quadros. Mantenha os hashes verificados do plano e de cada visual separadamente.
+1. Gere as falas com voice_clone.py e a referência sintética do perfil escolhido conforme [continuação](../testing/CONTINUATION.md). Aprove o texto antes de sintetizar. Use até 160 caracteres por fala, números por extenso, uma a 12 cenas e até 60 segundos no total. Mantenha o texto idêntico ao do recibo, inclusive pontuação e normalização. A saída é experimental e requer escuta.
+2. Em um plano novo definir schema_version 1, profile Dora ou Alex e scenes. Para cada cena informar source (nome local de PNG ou MP4), caption, take (pasta da tomada), take_sha256 (SHA-256 do voice.json conferido). start e pause são quadros a 60 Hz. A pausa padrão é 15 quadros. Mantenha os hashes verificados do plano e de cada visual separadamente.
 3. Na pasta acima de repo, use o Python do runtime já verificado. O exemplo reproduz a edição com slides específicos para o roteiro. Para novo material substitua os hashes pelos da revisão aprovada. Não reutilize pastas de saída.
 
 ~~~powershell
@@ -21,7 +21,7 @@ Get-Content nova-saida/delivery/qa.json
 
 O processo temporário monta o PCM, calcula a trilha por fala, produz o vídeo base e o rosto e compõe os resultados antes de renomear a pasta. O compositor interno só recebe a saída recém-gerada nesse fluxo. A CLI anterior continua limitada aos recibos dos experimentos que ela reconhece. Para reverter, retome o fluxo anterior em outro diretório. Uma falha abrupta pode deixar arquivos temporários privados.
 
-## Direção da apresentadora
+## Direção dos apresentadores
 
 Sem opção adicional, o comando mantém a direção fonética padrão. Escolha no máximo uma opção e sempre use um diretório novo.
 
@@ -38,7 +38,7 @@ O recibo inclui o hash de cadence.py em cadence_sha256 e o do volume 3D em body_
 
 ### Pergunta e resposta
 
-Para uma fala com pergunta seguida de instrução, mantenha as duas partes na mesma tomada e use apenas `--dialogue`. O comando registra os hashes de dialogue.py, cadence.py e upper_body.py. A referência e a voz continuam restritas à Dora sintética. Para repetir sem a camada de diálogo, selecione `--cadence` em outra pasta.
+Para uma fala com pergunta seguida de instrução, mantenha as duas partes na mesma tomada e use apenas `--dialogue`. O comando registra os hashes de dialogue.py, cadence.py e upper_body.py. A referência e a voz devem pertencer ao perfil escolhido. Para repetir sem a camada de diálogo, selecione `--cadence` em outra pasta.
 
 A direção procura uma interrogação alinhada e a próxima palavra da mesma tomada. Entre 180 e 1.250 ms de separação entre âncoras, com energia baixa no interior do intervalo, prepara um movimento assimétrico das sobrancelhas e dos ombros. A energia da retomada modula o aceno. Um intervalo a partir de 430 ms pode receber uma piscada se a região estiver silenciosa e não houver outra piscada próxima. O algoritmo usa pontuação e sinais acústicos. Pode interpretar uma continuação como resposta. Sem transição elegível, a pose segue a cadência anterior.
 
@@ -64,7 +64,7 @@ A 30 Hz, o filtro Hann usa cinco quadros para o centro das sobrancelhas, sete pa
 
 ## Retomada da fala
 
-Use `--recovery` com Dora para coordenar o olhar, a sobrancelha e o busto nas pausas. A opção inclui cadência, postura e suavização. Pode ser combinada com `--cadence`, `--posture` e `--smooth`. É incompatível com `--gestures`, `--dialogue` e `--replies`. Para voltar ao movimento de referência, substitua `--recovery` por `--smooth` em uma nova pasta de saída.
+Use `--recovery` com Dora ou Alex para coordenar o olhar, a sobrancelha e o busto nas pausas. A opção inclui cadência, postura e suavização. Pode ser combinada com `--cadence`, `--posture` e `--smooth`. É incompatível com `--gestures`, `--dialogue` e `--replies`. Para voltar ao movimento de referência, substitua `--recovery` por `--smooth` em uma nova pasta de saída.
 
 O detector busca pelo menos 420 ms entre eventos, baixa energia suavizada perto do fim do intervalo e fala antes e depois. A análise usa a linha do tempo completa, inclusive entre tomadas. A direção do gesto segue a variação de altura da voz logo após a pausa. Os movimentos são gerados a partir da narração e não representam uma medição fisiológica da respiração. No recibo, confira `recovery` igual a `quiet_return_v1` e `recovery_sha256`. A presença do campo identifica o modo solicitado. Um trecho sem pausa elegível mantém a direção suavizada.
 
@@ -72,7 +72,7 @@ Veja o [ensaio com dois roteiros](../testing/PAUSE-MOTION.md) e use `tools/check
 
 ## Ênfase durante a fala
 
-Use `--emphasis` para acrescentar mudanças breves de olhar, sobrancelha, cabeça e ombros durante a fala de Dora. A opção inclui `--recovery`, cadência, postura e suavização. Não combine com `--dialogue`, `--gestures` ou `--replies`. A direção usa a energia e a altura da voz. O modelo não interpreta as palavras nem localiza objetos no slide. O recibo registra `emphasis` igual a `speech_focus_v1` e `emphasis_sha256`. Sem picos elegíveis, conserva os movimentos de retomada.
+Use `--emphasis` para acrescentar mudanças breves de olhar, sobrancelha, cabeça e ombros durante a fala de Dora ou Alex. A opção inclui `--recovery`, cadência, postura e suavização. Não combine com `--dialogue`, `--gestures` ou `--replies`. A direção usa a energia e a altura da voz. O modelo não interpreta as palavras nem localiza objetos no slide. O recibo registra `emphasis` igual a `speech_focus_v1` e `emphasis_sha256`. Sem picos elegíveis, conserva os movimentos de retomada.
 
 Para comparar, gere em pastas novas uma referência com `--recovery` e outra versão com `--emphasis` usando o mesmo código, plano e arquivos. Passe as pastas e os hashes dos dois manifestos de entrega a `tools/check_continuity.py` com `--emphasis` e `--runtime`. O comparador exige ao menos um destaque. Para desativar apenas essa camada, volte a `--recovery`. Consulte o [ensaio dos pincéis](../testing/SPEECH-FOCUS.md).
 

@@ -42,8 +42,10 @@ def take(root, scene, profile):
     return data, frames, receipt
 
 
-def assemble(plan, folder):
-    doc = load(plan)
+def assemble(plan, folder, *, document=None):
+    # The PT-BR adapter has already pinned the exact plan bytes. Use the
+    # same snapshot for voice selection, captions and portrait binding.
+    doc = load(plan) if document is None else document
     fields(doc, ("schema_version", "profile", "scenes"))
     require(type(doc["schema_version"]) is int and doc["schema_version"] == 1
             and doc["profile"] in voice_clone.PROFILES and type(doc["scenes"]) is list

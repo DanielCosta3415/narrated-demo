@@ -1,4 +1,4 @@
-"""Compare two locally pinned PT-BR Dora deliveries with identical takes."""
+"""Compare two locally pinned PT-BR deliveries with identical synthetic takes."""
 import argparse
 import hashlib
 import json
@@ -9,6 +9,7 @@ import numpy as np
 from check_gestures import edges
 from check_ptbr_sync import composite_lag, lag
 import studio
+import host_profiles
 from studio import digest, load, local, require, run
 
 
@@ -95,8 +96,8 @@ def checked(folder, expected, mode):
     require(digest(path) == expected, "Unexpected delivery")
     doc = load(path)
     host = doc["host"]
-    require(host["motion"] == mode and host["kind"] == "synthetic_dora_ptbr",
-            "Wrong motion mode or order")
+    require(host["motion"] == mode, "Wrong motion mode or order")
+    host_profiles.from_receipt(host)
     receipt = local(folder/"host/presenter.json")
     require(digest(receipt) == doc["presenter_manifest"] and load(receipt) == host,
             "Stale host receipt")
