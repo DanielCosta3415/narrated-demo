@@ -38,7 +38,7 @@ def analyze(project, phones):
     require(len(samples) == offset*800, "Audio length mismatch")
     # Studio is 60 Hz. Pad only the final analysis window for an odd master.
     padded = np.pad(samples, (0, len(samples) % 1600))
-    return tracks, motion.choreography(tracks, face.controls(padded)), offset
+    return tracks, motion.choreography(tracks, face.controls(padded), motion.intonation(padded)), offset
 
 
 def read_track(path):
@@ -90,7 +90,7 @@ def build(plan, expected, models, phones, portrait, output, runtime, device, vis
         manifest = load(source/"manifest.json")
         require(manifest["assets"][manifest["audio_asset"]]["sha256"] == audio, "Wrong master")
         video = face.encode(host, tools, models, photo, cues, device, motion.express)
-        info = dict(schema_version=1, kind="synthetic_dora_ptbr", motion="script_ctc_ptbr_v1",
+        info = dict(schema_version=1, kind="synthetic_dora_ptbr", motion="script_ctc_ptbr_v2",
                     audio_sha256=audio, portrait_sha256=face.PORTRAIT, video_sha256=digest(video),
                     phone_model=visemes.GRAPH, vocabulary=visemes.VOCAB, models=face.MODELS,
                     renderer_sha256=digest(face.__file__), driver_sha256=digest(motion.__file__),

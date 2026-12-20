@@ -1,0 +1,18 @@
+{
+  "56f9e818d95e2f10436b6ab29adfdf6fcc7965eea3f67a8ef961cf420c6b9dd2": {
+    "delivery": "c57774bdcf08002b93f9fd19728c77a84c21920380684b83df57c7327d68889b",
+    "moderate": [34, 96],
+    "frames": [14, 34, 80, 96, 141]
+  },
+  "45b5ca78142282603cdcdf8b68d284459afb4d941db35efb9deaf3c94db57584": {
+    "delivery": "96a7092c5521b5e58221ae012b89f99aa0ab57d2ad2cfcc7926867280fcbb0e0",
+    "moderate": [98],
+    "frames": [
+      null,
+      35,
+      81,
+      98,
+      142
+    ]
+  }
+}

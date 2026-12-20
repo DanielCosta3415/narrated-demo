@@ -55,6 +55,8 @@ A pasta de origem deve ser confiável e conter o resultado integral da v1 com QA
 
 ## Mapa do projeto
 
+- [Prosódia, comparação temporal e revisão G01](testing/G01-PROSODIA.md)
+
 - [Novos roteiros sintéticos em PT-BR](models/PTBR.md) · [resultados e auditoria G01](testing/G01-PTBR.md)
 
 - [Sincronização por fonemas e visemas](models/VISEMES.md) · [comparação com o checkpoint 7 e G01](testing/G01-VISEMES.md)

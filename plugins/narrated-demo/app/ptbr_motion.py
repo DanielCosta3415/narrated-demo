@@ -121,19 +121,46 @@ def align(text, peaks, duration):
     return events, questions
 
 
-def choreography(tracks, envelope):
+def intonation(samples):
+    """Relative pitch accents from 50 ms windows, one per native video frame."""
+    import numpy as np
+    require(len(samples) >= 1600 and len(samples) % 1600 == 0, "Expected padded PCM")
+    windows = np.pad(samples.astype(float), 400)
+    contour = np.zeros(len(samples)//1600)
+    for i in range(len(contour)):
+        window = windows[i*1600:i*1600+2400]
+        x = window-window.mean()
+        if x.std() < 180:
+            continue
+        spectrum = np.fft.rfft(x*np.hanning(len(x)), 8192)
+        corr = np.fft.irfft(abs(spectrum)**2)[:535]
+        maxima = np.flatnonzero((corr[1:-1] > corr[:-2]) & (corr[1:-1] >= corr[2:]))+1
+        candidates = maxima[(maxima >= 120) & (corr[maxima] > .48*corr[0])]
+        if candidates.size:
+            contour[i] = 48000/candidates[0]
+    voiced = contour > 0
+    if voiced.sum() < 4:
+        return np.zeros_like(contour)
+    contour[voiced] = np.clip(2.4*np.log2(contour[voiced]/np.median(contour[voiced])), -1, 1)
+    return np.convolve(np.pad(contour, 4), np.hanning(9)/4, "valid")
+
+
+def choreography(tracks, envelope, pitch=None):
     import numpy as np
     points, seals, blinks, questions, endings = [], [], [], [], []
+    if pitch is None:
+        pitch = np.zeros(len(envelope))
+    require(len(pitch) == len(envelope) and np.isfinite(pitch).all(), "Bad pitch contour")
     for track in tracks:
         start = track["start_frame"]*1000/60
         events = track["events"]
         questions.extend(start+t for t in track["questions"])
         endings.append(start+events[-1][0])
-        for i, (ms, _, group, _, _) in enumerate(events):
+        for i, (ms, symbol, group, _, _) in enumerate(events):
             now = start+ms
             following = events[i+1][0]-ms if i+1 < len(events) else track["duration_ms"]-ms
             if group == "MBP":
-                seals.append(now)
+                seals.append((now, symbol in ("p", "b")))
             if group in ("AO", "OE"):
                 points.append((now, SHAPES["A" if group == "AO" else "O"]))
                 points.append((now+min(95, following*.62), SHAPES["U" if group == "AO" else "I"]))
@@ -143,7 +170,7 @@ def choreography(tracks, envelope):
                 blinks.append(now+min(195, following*.54))
     times, shapes = map(np.array, zip(*points))
     energy = np.array([level for level, _ in envelope])
-    stress = np.convolve(energy, np.hanning(13)/6, "same")
+    stress = np.convolve(np.pad(energy, 6), np.hanning(13)/6, "valid")
     beats = []
     for i in range(2, len(energy)-2):
         if stress[i] > .53 and stress[i] == max(stress[i-2:i+3]) and (not beats or i-beats[-1] > 24):
@@ -155,25 +182,39 @@ def choreography(tracks, envelope):
             return max((math.exp(-.5*((ms-c)/width)**2) for c in centers), default=0.)
         weights = np.exp(-.5*((times-ms-12)/38)**2)
         jaw, spread, contact = weights @ shapes / max(weights.sum(), 1e-6)
-        seal = np.clip((67-min((abs(ms+9-c) for c in seals), default=1000))/44, 0, 1)
+        # Stop bursts mark the release, whereas /m/ can sustain a closed mouth.
+        seal = release = 0.
+        for center, stop in seals:
+            dt = ms-center
+            if stop:
+                seal = max(seal, min((dt+85)/42, (29-dt)/29))
+                if 0 < dt < 95:
+                    release = max(release, math.sin(math.pi*dt/95))
+            else:
+                seal = max(seal, (67-abs(dt+9))/44)
+        seal = min(1., seal)
         active = min(1, level*5)*(1-seal)
         beat = peak([b*1000/30+50 for b in beats], 124)
-        cues.append((jaw*(.47+.64*level)*active, spread*active, contact*active, seal,
-                     peak(blinks, 54), peak(questions, 240), beat,
-                     max(peak([0], 365), peak(endings, 300)), stress[i]))
+        blink = max((math.exp(-.5*((ms-c)/(38 if ms < c else 72))**2)
+                     for c in blinks), default=0.)
+        cues.append(((jaw*(.47+.64*level)+.17*release)*active, spread*active, contact*active, seal,
+                     blink, peak(questions, 240), beat, max(peak([0], 365), peak(endings, 300)),
+                     stress[i], pitch[i]))
     return cues
 
 
 def express(t, cue, delta):
-    jaw, spread, contact, seal, blink, question, beat, smile, stress = cue
+    jaw, spread, contact, seal, blink, question, beat, smile, stress, lift = cue
     delta[0, 19, 1] += .038*jaw-.004*contact-.003*seal
     delta[0, 17, 1] -= .003*jaw+.002*contact
     delta[0, 17, 2] += .009*spread
-    delta[0, (14, 20), 1] -= .007*spread+.006*smile*(1-seal)
+    delta[0, (14, 20), 1] -= .007*spread+.009*smile*(1-seal)
     delta[0, 20, 2] -= .005*spread
     delta[0, (11, 15), 1] += .019*blink-.001*question
-    delta[0, (13, 16), 1] -= .006*blink+.001*smile
-    delta[0, (3, 7), 1] -= .005*question+.003*beat+.002*stress
-    delta[0, (11, 15), 0] += .0011*math.sin(2.7*t)
-    return (1.45*beat-1.25*question+.48*math.sin(2*t),
-            1.65*math.sin(1.55*t)+.6*math.sin(2.1*t), .75*math.sin(1.9*t)+question)
+    delta[0, (13, 16), 1] -= .006*blink+.002*smile
+    delta[0, (3, 7), 1] -= .005*question+.002*beat+.002*stress+.005*lift
+    delta[0, 3, 1] -= .002*question
+    delta[0, (11, 15), 0] += .0016*math.tanh(3*math.sin(1.8*t))*(1-blink)
+    return (1.4*beat-1.65*question-.95*lift+.42*math.sin(2*t),
+            1.35*math.sin(1.55*t)+.9*math.sin(2.1*t)+.85*smile,
+            .75*math.sin(1.9*t)+1.25*question+.48*lift)
