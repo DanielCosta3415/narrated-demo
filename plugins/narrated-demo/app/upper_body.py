@@ -4,13 +4,13 @@ import math
 from studio import require
 
 
-def volume(features, cue):
+def volume(features, cue, *, lean=0.):
     """Sample the original 3-D features anew for each frame, before Ditto inference."""
     import numpy as np
     left, right, breath = cue[-3:]
-    require(features.shape == (1, 32, 16, 64, 64) and
+    require(features.shape == (1, 32, 16, 64, 64) and -1 <= lean <= 1 and
             all(0 <= v <= 1 for v in (left, right, breath)), "Invalid shoulder control")
-    if max(left, right, breath) == 0:
+    if max(left, right, breath) == 0 and not lean:
         return features
     z, y, x = np.mgrid[0:16, 40:64, 0:64].astype(np.float32)
     # Coordinates in feature cells. Z is learned depth, not measured anatomy.
@@ -28,6 +28,13 @@ def volume(features, cue):
     sy = 52+np.cos(bend)*roll_y+np.sin(bend)*forward+.44*breath*weight
     sz = 7.5-(np.cos(bend)*forward-np.sin(bend)*roll_y)/4
     sx = x+np.sign(lateral)*np.minimum(radius/6, 1)*((np.cos(angle)-1)*radius-np.sin(angle)*dy)
+    if lean:
+        # Small axial turn and weight transfer, anchored above the collar.
+        turn = .032*lean*weight
+        horizontal = sx-31.5-.82*lean*weight
+        depth = (7.5-sz)*4
+        sx = 31.5+np.cos(turn)*horizontal-np.sin(turn)*depth
+        sz = 7.5-(np.sin(turn)*horizontal+np.cos(turn)*depth)/4
     # Trilinear interpolation over the lower volume only. No RGB postprocessing.
     grid = np.stack((sz, sy, sx)).clip(0, np.array([15, 63, 63])[:, None, None, None])
     lo = grid.astype(np.int32)

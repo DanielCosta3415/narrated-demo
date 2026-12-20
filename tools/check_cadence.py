@@ -12,7 +12,7 @@ import studio
 from studio import digest, load, local, require, run
 
 
-def controls(folder, dialogue=False, replies=False):
+def controls(folder, dialogue=False, replies=False, posture=False):
     """Replay current Python controls only. Does not re-run ONNX or identify pixels."""
     import cadence
     import neural_face
@@ -36,12 +36,20 @@ def controls(folder, dialogue=False, replies=False):
         new = current.schedule(tracks, cues, captions)
     else:
         new = current.schedule(tracks, cues)
-    old = previous.schedule(tracks, cues)
+    if posture:
+        import posture as stance
+        previous = cadence
+        old = new
+        new = stance.schedule(tracks, old)
+        express = stance.wrap(cadence.express)
+    else:
+        old = previous.schedule(tracks, cues)
+        express = current.express
     lips = [14, 17, 19, 20]
     for i, (a, b) in enumerate(zip(old, new, strict=True)):
         first, second = np.zeros((2, 1, 21, 3), dtype=np.float32)
         previous.express(i/30, a, first)
-        current.express(i/30, b, second)
+        express(i/30, b, second)
         require(np.array_equal(first[:, lips], second[:, lips]), "Changed lip targets")
 
     def brow_peaks(rows):
@@ -52,7 +60,13 @@ def controls(folder, dialogue=False, replies=False):
     report = dict(equal_lip_frames=len(new), baseline_brow=brow_peaks(old),
                   candidate_brow=brow_peaks(new), cadence_sha256=digest(cadence.__file__),
                   controls_sha256=hashlib.sha256(np.asarray(new, dtype="<f8").tobytes()).hexdigest())
-    if replies:
+    if posture:
+        report.update(posture_sha256=digest(stance.__file__), accents=[])
+        for i in range(1, len(new)-1):
+            v = abs(new[i][-2])
+            if v > .1 and abs(new[i-1][-2]) <= v > abs(new[i+1][-2]):
+                report["accents"].append(dict(frame=i, lean=round(float(new[i][-2]), 3)))
+    elif replies:
         report.update(replies_sha256=digest(current.__file__), replies=[])
         for begin, finish, yes, strength in current.marks(tracks, cues, captions):
             indices = [i for i in range(len(new)) if begin < (i+.5)/30 < finish]
@@ -136,12 +150,46 @@ def observe(folder, tools, count):
                 mouth_mae=error, garment=stats, aac=aac.decode("ascii").strip())
 
 
-def compare(before, after, baseline, candidate, runtime, dialogue=False, replies=False):
-    require(not (dialogue and replies), "Choose one comparison")
+def shift(reference, candidate):
+    """Paired integer-pixel displacement, not anatomical tracking."""
+    require(reference.shape == candidate.shape == (64, 80), "Unexpected crop")
+    template = reference[12:-12, 12:-12].astype(np.float32)
+    require(template.std() > 3, "Weak patch")
+    windows = np.lib.stride_tricks.sliding_window_view(candidate, template.shape)
+    errors = abs(windows-template).mean(axis=(-1, -2))
+    y, x = np.unravel_index(errors.argmin(), errors.shape)
+    require(0 < x < 24 and 0 < y < 24 and np.count_nonzero(errors == errors.min()) == 1,
+            "Ambiguous displacement")
+    winner = windows[y, x]
+    require(winner.std() > 3 and np.corrcoef(template.ravel(), winner.ravel())[0, 1] >= .75,
+            "Unrelated patch")
+    return [int(x)-12, int(y)-12]
+
+
+def patches(tool, before, after, frames, indices):
+    for label, x, y in (("left", 94, 432), ("right", 356, 436), ("nose", 216, 208)):
+        pair = []
+        for folder in (before, after):
+            raw = run(tool, "-nostdin", "-xerror", "-i", folder/"host/presenter.mp4",
+                      "-vf", f"crop=80:64:{x}:{y},format=gray", "-f", "rawvideo", "-")
+            pair.append(np.frombuffer(raw, dtype=np.uint8).reshape(frames, 64, 80))
+        for item in indices:
+            i = item["frame"]
+            item[label] = shift(pair[0][i], pair[1][i])
+
+
+def compare(before, after, baseline, candidate, runtime, dialogue=False, replies=False, posture=False):
+    require(sum((dialogue, replies, posture)) <= 1, "Choose one comparison")
     modes = ("ptbr_shoulders_v1", "ptbr_cadence_v1", "ptbr_dialogue_v1", "ptbr_replies_v1")
     index = 2 if replies else int(dialogue)
-    old = checked(before, baseline, modes[index])
+    old = checked(before, baseline, modes[1 if posture else index])
     new = checked(after, candidate, modes[index+1])
+    require("posture" not in old["host"] and ("posture" in new["host"]) == posture,
+            "Unexpected posture or order")
+    if posture:
+        require(new["host"]["posture"] == "phrase_lean_v1" and
+                old["host"]["cadence_sha256"] == new["host"]["cadence_sha256"],
+                "Changed posture comparison")
     if replies:
         source = local(after/"studio/manifest.json")
         require(old["host"]["dialogue_sha256"] == new["host"]["dialogue_sha256"]
@@ -163,7 +211,12 @@ def compare(before, after, baseline, candidate, runtime, dialogue=False, replies
     require(reports[0]["aac"] == reports[1]["aac"], "Changed AAC")
     report = dict(frames=count, baseline=reports[0], candidate=reports[1],
                   rendered_cadence_sha256=new["host"]["cadence_sha256"],
-                  current_control_replay=controls(after, dialogue, replies))
+                  current_control_replay=controls(after, dialogue, replies, posture))
+    if posture:
+        replay = report["current_control_replay"]
+        require(replay["posture_sha256"] == new["host"]["posture_sha256"] and
+                replay["cadence_sha256"] == new["host"]["cadence_sha256"], "Stale posture replay")
+        patches(tools["ffmpeg"], before, after, new["host"]["frames"], replay["accents"])
     if replies:
         report["rendered_replies_sha256"] = new["host"]["replies_sha256"]
     if dialogue or replies:
@@ -181,4 +234,5 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--dialogue", action="store_true", help="Compare cadence to dialogue")
     modes.add_argument("--replies", action="store_true", help="Compare dialogue to short replies")
+    modes.add_argument("--posture", action="store_true", help="Compare cadence with and without posture")
     print(json.dumps(compare(**vars(parser.parse_args())), indent=2))

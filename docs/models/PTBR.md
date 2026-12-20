@@ -50,6 +50,12 @@ Use `--replies` para uma pergunta seguida de espaço e da última palavra “Sim
 
 O novo gesto começa até 180 ms antes da primeira âncora da resposta e termina pelo menos 35 ms antes do fim da tomada. Janelas menores que 360 ms ficam sem o acento adicional. O movimento de base pode continuar no corte. O recibo acrescenta replies_sha256. Para comparar, execute o mesmo projeto com `--dialogue` e `--replies` em diretórios diferentes. Consulte o [ensaio de respostas curtas](../testing/REPLIES.md).
 
+### Postura do busto
+
+Acrescente `--posture` a uma direção existente para transferir o peso do busto e antecipar a mudança de pose com olhar e sobrancelhas. Sozinha, a opção usa `--cadence` como base. A escolha da direção continua exclusiva. Para desativar, remova apenas o modificador e mantenha a direção de base explícita. O recibo registra posture igual a phrase_lean_v1 e posture_sha256. Não reutilize renderizações de outra configuração.
+
+A camada seleciona variações locais de energia e frequência fundamental, separadas por pelo menos 45 quadros nativos. Movimentos do olhar são atenuados ao fechar os olhos. A inclinação altera as coordenadas de amostragem do volume 3D antes do decodificador. O efeito é restrito ao enquadramento do busto. Veja o [ensaio pareado](../testing/POSTURE.md).
+
 ## Como interpretar a trilha
 
 Em host/phones.json os tempos estão em ms relativos à tomada. Somar start_frame/60 em segundos à posição local. peaks guarda os picos do classificador. events registra tempo, símbolo acústico, grupo visual, origem e índice de palavra a partir de zero. O alinhamento por programação dinâmica mantém a ordem. ctc preserva uma classe acústica, mapped usa o roteiro e estimated indica uma consoante labial interpolada entre duas âncoras próximas. Há rejeição por divergência elevada, com limiar heurístico sem calibração clínica ou linguística.
