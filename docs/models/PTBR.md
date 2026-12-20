@@ -62,6 +62,14 @@ Use `--smooth` para suavizar as mudanças de pose e de expressão. A opção inc
 
 A 30 Hz, o filtro Hann usa cinco quadros para o centro das sobrancelhas, sete para as extremidades e a rotação da cabeça, onze para ombros, respiração e inclinação. O cálculo usa quadros futuros e repete os valores das bordas. Pode antecipar o início de um gesto ou reduzir um pico breve. A articulação dos lábios e o fechamento das pálpebras mantêm seus controles originais. A projeção na imagem pode mudar quando a cabeça gira. Consulte o [ensaio de continuidade](../testing/CONTINUITY.md).
 
+## Retomada da fala
+
+Use `--recovery` com Dora para coordenar o olhar, a sobrancelha e o busto nas pausas. A opção inclui cadência, postura e suavização. Pode ser combinada com `--cadence`, `--posture` e `--smooth`. É incompatível com `--gestures`, `--dialogue` e `--replies`. Para voltar ao movimento de referência, substitua `--recovery` por `--smooth` em uma nova pasta de saída.
+
+O detector busca pelo menos 420 ms entre eventos, baixa energia suavizada perto do fim do intervalo e fala antes e depois. A análise usa a linha do tempo completa, inclusive entre tomadas. A direção do gesto segue a variação de altura da voz logo após a pausa. Os movimentos são gerados a partir da narração e não representam uma medição fisiológica da respiração. No recibo, confira `recovery` igual a `quiet_return_v1` e `recovery_sha256`. A presença do campo identifica o modo solicitado. Um trecho sem pausa elegível mantém a direção suavizada.
+
+Veja o [ensaio com dois roteiros](../testing/PAUSE-MOTION.md) e use `tools/check_continuity.py --recovery` para comparar uma referência suavizada com a nova direção usando os mesmos insumos.
+
 ## Como interpretar a trilha
 
 Em host/phones.json os tempos estão em ms relativos à tomada. Somar start_frame/60 em segundos à posição local. peaks guarda os picos do classificador. events registra tempo, símbolo acústico, grupo visual, origem e índice de palavra a partir de zero. O alinhamento por programação dinâmica mantém a ordem. ctc preserva uma classe acústica, mapped usa o roteiro e estimated indica uma consoante labial interpolada entre duas âncoras próximas. Há rejeição por divergência elevada, com limiar heurístico sem calibração clínica ou linguística.

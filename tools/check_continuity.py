@@ -5,10 +5,11 @@ import wave
 
 import numpy as np
 
-from check_cadence import checked, observe
+from check_cadence import checked, observe, patches
 import cadence
 import continuity
 import neural_face
+import pause_motion
 import posture
 import ptbr_motion
 import ptbr_show
@@ -78,16 +79,27 @@ def pixels(tool, folder, frames):
                 mouth=float(second[:, 66:80, 52:80].mean()))
 
 
-def compare(before, after, baseline, candidate, runtime, models=None, portrait=None):
+def validate_filter(old, new, recovery):
+    require(new["continuity"] == "centered_v1" and new["posture"] == "phrase_lean_v1"
+            and new["continuity_sha256"] == digest(continuity.__file__), "Unexpected filter")
+    require("recovery" not in old and "recovery_sha256" not in old, "Wrong baseline")
+    if recovery:
+        require(new.get("recovery") == "quiet_return_v1" and
+                new.get("recovery_sha256") == digest(pause_motion.__file__),
+                "Unexpected recovery driver")
+        return {"recovery", "recovery_sha256"}
+    require("continuity" not in old and "continuity_sha256" not in old and
+            "recovery" not in new and "recovery_sha256" not in new, "Unexpected direction")
+    return {"continuity", "continuity_sha256"}
+
+
+def compare(before, after, baseline, candidate, runtime, models=None, portrait=None, recovery=False):
     require(bool(models) == bool(portrait), "Supply both models and portrait")
     a, b = [checked(folder, sha, "ptbr_cadence_v1") for folder, sha in
             ((before, baseline), (after, candidate))]
     old, new = a["host"], b["host"]
-    require("continuity" not in old and "continuity_sha256" not in old and
-            new["continuity"] == "centered_v1" and new["posture"] == "phrase_lean_v1"
-            and new["continuity_sha256"] == digest(continuity.__file__), "Unexpected filter")
+    skip = validate_filter(old, new, recovery) | {"elapsed_seconds", "video_sha256"}
     def shared(host):
-        skip = {"continuity", "continuity_sha256", "elapsed_seconds", "video_sha256"}
         return {k: v for k, v in host.items() if k not in skip}
     require(shared(old) == shared(new) and a["source_manifest"] == b["source_manifest"],
             "Different inputs")
@@ -103,8 +115,18 @@ def compare(before, after, baseline, candidate, runtime, models=None, portrait=N
     require(reports[0]["aac"] == reports[1]["aac"], "Changed AAC")
     pair = replay(after)
     require(len(pair[0][0]) == new["frames"], "Unexpected replay length")
+    if recovery:
+        tracks = ptbr_show.read_track(after/"host/phones.json")["tracks"]
+        marks = pause_motion.pauses(tracks, pair[0][0])
+        require(marks, "No quiet returns to compare")
+        pair = pair[1], continuity.prepare(*pause_motion.prepare(tracks, *pair[0]))
     result = dict(frames=count, baseline=reports[0], candidate=reports[1],
                   second_difference_rms=measure(pair))
+    if recovery:
+        indices = [dict(frame=end+offset, onset=end, side=side, depth=depth)
+                   for end, depth, side in marks for offset in (-9, -4, -2, 1)]
+        patches(tools["ffmpeg"], before, after, new["frames"], indices)
+        result["paired_patches"] = indices
     if models:
         require(new["models"] == neural_face.MODELS and new["portrait_sha256"] ==
                 neural_face.PORTRAIT, "Unexpected reference")
@@ -121,4 +143,5 @@ if __name__ == "__main__":
     parser.add_argument("--runtime", required=True)
     parser.add_argument("--models", type=local)
     parser.add_argument("--portrait", type=local)
+    parser.add_argument("--recovery", action="store_true", help="Compare smooth to quiet returns")
     print(json.dumps(compare(**vars(parser.parse_args())), indent=2))

@@ -54,10 +54,13 @@ def verify_visuals(root, scenes, visuals):
 
 
 def build(plan, expected, models, phones, portrait, output, runtime, device, visuals=None,
-          gestures=False, cadence=False, dialogue=False, replies=False, posture=False, smooth=False):
+          gestures=False, cadence=False, dialogue=False, replies=False, posture=False, smooth=False,
+          recovery=False):
     modes = gestures, cadence, dialogue, replies
-    require(all(type(x) is bool for x in (*modes, posture, smooth)) and sum(modes) <= 1,
+    require(all(type(x) is bool for x in (*modes, posture, smooth, recovery)) and sum(modes) <= 1,
             "Choose only one direction mode")
+    require(not recovery or not (gestures or dialogue or replies), "Recovery requires cadence")
+    smooth = smooth or recovery
     posture = posture or smooth
     if posture and not any(modes):
         cadence = True
@@ -117,6 +120,9 @@ def build(plan, expected, models, phones, portrait, output, runtime, device, vis
             import posture as stance
             cues = stance.schedule(tracks, cues)
             driver, volume = stance.wrap(driver), stance.volume
+        if recovery:
+            import pause_motion
+            cues, driver = pause_motion.prepare(tracks, cues, driver)
         if smooth:
             import continuity
             cues, driver = continuity.prepare(cues, driver)
@@ -143,6 +149,8 @@ def build(plan, expected, models, phones, portrait, output, runtime, device, vis
             info.update(posture="phrase_lean_v1", posture_sha256=digest(stance.__file__))
         if smooth:
             info.update(continuity="centered_v1", continuity_sha256=digest(continuity.__file__))
+        if recovery:
+            info.update(recovery="quiet_return_v1", recovery_sha256=digest(pause_motion.__file__))
         save(host/"presenter.json", info)
         studio.verify(project, source, runtime, signature)
         require(read_track(host/"phones.json") == record and digest(stage/"speech.wav") == audio
@@ -168,5 +176,6 @@ if __name__ == "__main__":
     modes.add_argument("--replies", action="store_true", help="Dora isolated sim and não responses")
     parser.add_argument("--posture", action="store_true", help="Add phrase shifts (defaults to cadence)")
     parser.add_argument("--smooth", action="store_true", help="Smooth pose and brows (includes posture)")
+    parser.add_argument("--recovery", action="store_true", help="Coordinate quiet pauses (smooth cadence)")
     parser.add_argument("--visuals", nargs="+", required=True, help="One trusted SHA-256 per scene")
     build(**vars(parser.parse_args()))
