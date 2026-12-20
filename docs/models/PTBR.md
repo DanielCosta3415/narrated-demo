@@ -1,0 +1,28 @@
+# M8 · Roteiros sintéticos em português brasileiro
+
+## Uso local
+
+O novo comando recebe um plano no formato de voice_show e verifica o texto e os recibos das tomadas. Use uma pasta privada confiável fora do Git, somente material sintético aprovado e o ambiente da [apresentadora neural](NEURAL-FACE.md) com os arquivos [Wav2Vec2](VISEMES.md). Não há novo serviço, download automático ou referência pessoal. A identidade é o PNG fictício fixado da Dora e o perfil de voz é Dora. Os hashes identificam arquivos e não autenticam o fornecedor. Não aceitar planos ou mídias de origem desconhecida.
+
+1. Gere as falas com voice_clone.py e a referência sintética Dora conforme [continuação](../testing/CONTINUATION.md). Aprove o texto antes de sintetizar. Use até 160 caracteres por fala, números por extenso, uma a 12 cenas e até 60 segundos no total. Mantenha o texto idêntico ao do recibo, inclusive pontuação e normalização. A saída é experimental e requer escuta.
+2. Em um plano novo definir schema_version 1, profile Dora e scenes. Para cada cena informar source (nome local de PNG ou MP4), caption, take (pasta da tomada), take_sha256 (SHA-256 do voice.json conferido). start e pause são quadros a 60 Hz. A pausa padrão é 15 quadros. Mantenha os hashes verificados do plano e de cada visual separadamente.
+3. Na pasta acima de repo, use o Python do runtime já verificado. O exemplo reproduz a edição com slides específicos para o roteiro. Para novo material substitua os hashes pelos da revisão aprovada. Não reutilize pastas de saída.
+
+~~~powershell
+$r = Get-Content $rt -Raw | ConvertFrom-Json
+$env:PYTHONPATH = (Resolve-Path ort-dml).Path
+$plan = '85936c2c72c014c2544319664118ff5bb45ee5ce823febbd1054ab3584352770'
+$open = '508e08aa841f9ba5acb0e75c4490dd38099ed73cabd44b92213de35e1b942b44'
+$close = 'd0049e29385027bfdd18b4c7bb4cba549008df6f774bca21c00da5073974fd27'
+& $r.python -B repo/plugins/narrated-demo/app/ptbr_show.py BR-edition.json $plan face-onnx phones fixture.png nova-saida --runtime $rt --device 1 --visuals $open $close
+if ($LASTEXITCODE) { throw 'Revisar a tomada e o ambiente' }
+Get-Content nova-saida/delivery/qa.json
+~~~
+
+O processo temporário monta o PCM, calcula a trilha por fala, produz o vídeo base e o rosto e compõe os resultados antes de renomear a pasta. O compositor interno só recebe a saída recém-gerada nesse fluxo. A CLI anterior continua limitada aos recibos dos experimentos que ela reconhece. Para reverter, retome o fluxo anterior em outro diretório. Uma falha abrupta pode deixar arquivos temporários privados.
+
+## Como interpretar a trilha
+
+Em host/phones.json os tempos estão em ms relativos à tomada. Somar start_frame/60 em segundos à posição local. peaks guarda os picos do classificador. events registra tempo, símbolo acústico, grupo visual, origem e índice de palavra a partir de zero. O alinhamento por programação dinâmica mantém a ordem. ctc preserva uma classe acústica, mapped usa o roteiro e estimated indica uma consoante labial interpolada entre duas âncoras próximas. Há rejeição por divergência elevada, com limiar heurístico sem calibração clínica ou linguística.
+
+A camada de português trata dígrafos, nasalização em coda e formas sucessivas nos ditongos ão e õe. A abertura respeita reduções acústicas como o para /ʊ/. A pontuação da fala orienta sobrancelhas e inclinação da cabeça. A energia orienta acenos e pausas longas podem receber piscadas. O modelo não infere emoção ou intenção. Sotaques, nomes próprios, palavras estrangeiras e números não normalizados podem exigir outra tomada. A direção não exige editar tempos no código. Veja a [avaliação e os limites](../testing/G01-PTBR.md).

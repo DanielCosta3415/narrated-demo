@@ -23,7 +23,8 @@ def recognize(folder, samples):
     x = np.convolve(samples, taps/taps.sum(), "same")[::3]
     x = ((x-x.mean())/math.sqrt(x.var()+1e-7)).astype("float32")
     logits, = model.run(["logits"], {"input_values": x[None]})
-    require(logits.shape == (1, 879, 392) and np.isfinite(logits).all(), "Bad phone logits")
+    positions = 1 + (len(x)-400)//320
+    require(logits.shape == (1, positions, 392) and np.isfinite(logits).all(), "Bad phone logits")
     path = logits[0].argmax(axis=1)
     events = []
     for i, token in enumerate(path):
@@ -113,4 +114,3 @@ def express(t, cue, delta):
     nod = sum(pulse(c, .14)-.52*pulse(c-.23, .17) for c in (1.52, 4.55, 6.21, 9.99, 12.39, 16.57))
     return (1.55*nod+.60*math.sin(t*2.35)+.64*accent,
             1.7*math.sin(t*1.35)+.7*math.sin(t*2.13), .9*math.sin(t*1.62))
-

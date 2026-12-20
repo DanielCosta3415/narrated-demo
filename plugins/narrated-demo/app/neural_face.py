@@ -55,7 +55,7 @@ def rotation(pitch, yaw, roll):
                      [c*v*a+w*u, w*v*a-c*u, b*a]], dtype=np.float32)
 
 
-def frames(models, portrait, cues, device):
+def frames(models, portrait, cues, device, expression_driver=None):
     import numpy as np
     import onnxruntime as ort
     from PIL import Image
@@ -94,7 +94,10 @@ def frames(models, portrait, cues, device):
     for i, cue in enumerate(cues):
         t = i/30
         delta = expression.copy()
-        if len(cue) == 5:
+        if expression_driver is not None:
+            dp, dy, dr = expression_driver(t, cue, delta)
+            pose = rotation(pitch+dp, yaw+dy, roll+dr)
+        elif len(cue) == 5:
             import visemes
             dp, dy, dr = visemes.express(t, cue, delta)
             pose = rotation(pitch+dp, yaw+dy, roll+dr)
@@ -115,6 +118,28 @@ def frames(models, portrait, cues, device):
         out, = decode.run(None, {"feature": latent})
         require(out.shape == (1, 3, 512, 512) and np.isfinite(out).all(), "Invalid frame")
         yield Image.fromarray(np.clip(out[0].transpose(1, 2, 0)*255, 0, 255).astype("uint8"))
+
+
+def encode(stage, tools, models, photo, cues, device, driver=None):
+    raw = stage/"frames.rgb"
+    with raw.open("xb") as file:
+        for i, frame in enumerate(frames(models, photo, cues, device, driver)):
+            file.write(frame.tobytes())
+            if i % 60 == 0:
+                print(i, len(cues), flush=True)
+    require(raw.stat().st_size == len(cues)*512*512*3, "Incomplete frames")
+    video = stage/"presenter.mp4"
+    studio.run(tools["ffmpeg"], "-nostdin", "-xerror", "-n", "-f", "rawvideo",
+               "-pixel_format", "rgb24", "-video_size", "512x512", "-framerate", "30",
+               "-i", raw, "-an", "-c:v", "libx264", "-threads", "4", "-crf", "15",
+               "-pix_fmt", "yuv420p", "-metadata", "title=Synthetic AI presenter", video)
+    raw.unlink()
+    stream, = json.loads(studio.run(tools["ffprobe"], "-count_frames", "-show_streams",
+                                    "-of", "json", video))["streams"]
+    require(stream["codec_name"] == "h264" and stream["avg_frame_rate"] == "30/1"
+            and stream["width"] == stream["height"] == 512
+            and int(stream["nb_read_frames"]) == len(cues), "Invalid encoded presenter")
+    return video
 
 
 def build(models, portrait, audio, output, runtime, device, phones=None):
@@ -143,24 +168,7 @@ def build(models, portrait, audio, output, runtime, device, phones=None):
                           phone_model=visemes.GRAPH, vocabulary=visemes.VOCAB,
                           driver_sha256=digest(visemes.__file__),
                           phones_sha256=digest(stage/"phones.json"))
-        raw = stage/"frames.rgb"
-        with raw.open("xb") as file:
-            for i, frame in enumerate(frames(models, photo, cues, device)):
-                file.write(frame.tobytes())
-                if i % 60 == 0:
-                    print(i, len(cues), flush=True)
-        require(raw.stat().st_size == 528*512*512*3, "Incomplete frames")
-        video = stage/"presenter.mp4"
-        studio.run(tools["ffmpeg"], "-nostdin", "-xerror", "-n", "-f", "rawvideo",
-                   "-pixel_format", "rgb24", "-video_size", "512x512", "-framerate", "30",
-                   "-i", raw, "-an", "-c:v", "libx264", "-threads", "4", "-crf", "15",
-                   "-pix_fmt", "yuv420p", "-metadata", "title=Synthetic AI presenter", video)
-        raw.unlink()
-        stream, = json.loads(studio.run(tools["ffprobe"], "-count_frames", "-show_streams",
-                                        "-of", "json", video))["streams"]
-        require(stream["codec_name"] == "h264" and stream["avg_frame_rate"] == "30/1"
-                and stream["width"] == stream["height"] == 512
-                and int(stream["nb_read_frames"]) == 528, "Invalid encoded presenter")
+        video = encode(stage, tools, models, photo, cues, device)
         save(stage/"presenter.json", {"schema_version": 1, "kind": "synthetic_ditto",
              "audio_sha256": MASTER, "portrait_sha256": PORTRAIT, "video_sha256": digest(video),
              "models": MODELS, "renderer_sha256": digest(__file__), "tools": studio.BINARY_HASHES,

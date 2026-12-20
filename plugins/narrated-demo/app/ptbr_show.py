@@ -1,0 +1,121 @@
+"""Build a private PT-BR show from a trusted plan of approved synthetic Dora takes."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+import tempfile
+import time
+import wave
+
+import hybrid
+import neural_face as face
+import ptbr_motion as motion
+import studio
+import visemes
+import voice_show
+from studio import digest, load, local, require, save
+
+
+def analyze(project, phones):
+    import numpy as np
+    doc = load(project)
+    audio = local(project.parent/"speech.wav")
+    with wave.open(str(audio)) as f:
+        samples = np.frombuffer(f.readframes(f.getnframes()), dtype="<i2")
+    tracks = []
+    offset = 0
+    for scene in doc["scenes"]:
+        size = scene["caption_frames"][1]*800
+        start = offset*800
+        take = samples[start:start+size]
+        require(len(take) == size and size >= 12000, "Invalid take length")
+        duration = round(size/48)
+        peaks = visemes.recognize(phones, take)
+        events, questions = motion.align(scene["caption"], peaks, duration)
+        tracks.append(dict(start_frame=offset, duration_ms=duration, events=events,
+                           questions=questions, peaks=peaks))
+        offset += scene["frames"]
+    require(len(samples) == offset*800, "Audio length mismatch")
+    # Studio is 60 Hz. Pad only the final analysis window for an odd master.
+    padded = np.pad(samples, (0, len(samples) % 1600))
+    return tracks, motion.choreography(tracks, face.controls(padded)), offset
+
+
+def read_track(path):
+    require(path.is_file() and path.stat().st_size <= 512*1024, "Oversized phonetic track")
+    return json.loads(path.read_text(encoding="utf8"), object_pairs_hook=studio.unique)
+
+
+def verify_visuals(root, scenes, visuals):
+    require(visuals and len(visuals) == len(scenes), "Pin each visual in scene order")
+    for scene, checksum in zip(scenes, visuals, strict=True):
+        require(digest(studio.asset(root, scene["source"], (".mp4", ".png"))) == checksum,
+                "Unapproved visual")
+
+
+def build(plan, expected, models, phones, portrait, output, runtime, device, visuals=None):
+    started = time.monotonic()
+    plan, models, phones, output = map(local, (plan, models, phones, output))
+    require(not output.exists() and output.parent.is_dir() and
+            not any((p/".git").exists() for p in output.parents), "New private destination required")
+    require(type(device) is int and 0 <= device <= 15, "Invalid adapter")
+    require(digest(plan) == expected, "Unapproved plan")
+    doc = load(plan)
+    require(doc["profile"] == "Dora", "Only synthetic Dora")
+    verify_visuals(plan.parent, doc["scenes"], visuals)
+    for scene in doc["scenes"]:
+        motion.lexicon(scene["caption"])
+    photo = face.checked(portrait, face.PORTRAIT, 3_000_000)
+    tools = studio.tools(runtime)
+    with tempfile.TemporaryDirectory(dir=output.parent, prefix=".ptbr-") as temp:
+        stage = Path(temp)/"show"
+        stage.mkdir()
+        takes = voice_show.assemble(plan, stage)
+        require(digest(plan) == expected and takes == [s["take_sha256"] for s in doc["scenes"]],
+                "Changed voice plan")
+        project, source, host = stage/"project.json", stage/"studio", stage/"host"
+        verify_visuals(stage, load(project)["scenes"], visuals)
+        host.mkdir()
+        audio = digest(stage/"speech.wav")
+        require(shutil.disk_usage(stage).free > (stage/"speech.wav").stat().st_size*246
+                + 300*1024**2, "Insufficient disk space")
+        tracks, cues, frames = analyze(project, phones)
+        record = dict(schema_version=1, audio_sha256=audio, plan_sha256=expected,
+                      timebase=60, tracks=tracks)
+        (host/"phones.json").write_text(json.dumps(record, ensure_ascii=False, separators=(",", ":")),
+                                        encoding="utf8")
+        require(read_track(host/"phones.json") == record, "Invalid track")
+        studio.build(project, source, runtime)
+        signature = digest(source/"manifest.json")
+        manifest = load(source/"manifest.json")
+        require(manifest["assets"][manifest["audio_asset"]]["sha256"] == audio, "Wrong master")
+        video = face.encode(host, tools, models, photo, cues, device, motion.express)
+        info = dict(schema_version=1, kind="synthetic_dora_ptbr", motion="script_ctc_ptbr_v1",
+                    audio_sha256=audio, portrait_sha256=face.PORTRAIT, video_sha256=digest(video),
+                    phone_model=visemes.GRAPH, vocabulary=visemes.VOCAB, models=face.MODELS,
+                    renderer_sha256=digest(face.__file__), driver_sha256=digest(motion.__file__),
+                    recognizer_sha256=digest(visemes.__file__), phones_sha256=digest(host/"phones.json"),
+                    plan_sha256=expected, takes=takes, visuals=visuals, adapter_sha256=digest(__file__),
+                    width=512, height=512, fps=30, frames=len(cues), sample_rate=48000,
+                    audio_samples=frames*800, phonetic_lipsync=True, device=device,
+                    elapsed_seconds=round(time.monotonic()-started, 2))
+        save(host/"presenter.json", info)
+        studio.verify(project, source, runtime, signature)
+        require(read_track(host/"phones.json") == record and digest(stage/"speech.wav") == audio
+                and len(cues) == (frames+1)//2, "Stale alignment")
+        hybrid._compose(source, manifest, signature, host, stage/"delivery", runtime, frames,
+                        digest(host/"presenter.json"), info, True)
+        require(digest(plan) == expected and not output.exists(), "Changed plan or destination")
+        save(stage/"show.json", dict(schema_version=1, plan_sha256=expected,
+             delivery=digest(stage/"delivery/manifest.json"), elapsed_s=round(time.monotonic()-started, 2)))
+        stage.rename(output)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("plan", "expected", "models", "phones", "portrait", "output"):
+        parser.add_argument(name)
+    parser.add_argument("--runtime", required=True)
+    parser.add_argument("--device", required=True, type=int)
+    parser.add_argument("--visuals", nargs="+", required=True, help="One trusted SHA-256 per scene")
+    build(**vars(parser.parse_args()))

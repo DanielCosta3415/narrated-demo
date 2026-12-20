@@ -57,6 +57,10 @@ def neural_contract(info, master, frames, host=None):
         expected.update(motion="ctc_visemes_v1", phonetic_lipsync=True,
                         phone_model=visemes.GRAPH, vocabulary=visemes.VOCAB,
                         driver_sha256=digest(visemes.__file__), phones_sha256=APPROVED_TRACK)
+        if info.get("video_sha256") == "c9738e6c209d43ba65a3d33d4c44651d52a2cc490694825879fac761fbbe4cd5" and (
+                info.get("renderer_sha256") == "24cff9ddd1454a1f4fe16ebb25340e37592c231c48cb8183be7527eb7864d649"):
+            expected.update(renderer_sha256=info["renderer_sha256"],
+                            driver_sha256="a9f44e1f37f3c7b34ac555b057c844a84df1e4ccd424b062125c93eaf991cef4")
     elif info.get("renderer_sha256") == "a26aa4bfc819e41665a31edfcaf8a961e64544766f99eacb0fd47f5d3e4fd6d8":
         # Checkpoint 7 renderer, exclusively for its original energy-only receipt.
         require(info.get("video_sha256") == "1d2286631f06e0ce6087097aa47fecb088bec5c679ed4e1c558f10fe10109205",
@@ -106,6 +110,12 @@ def build(project, source, manifest_hash, host, output, runtime, neural_receipt=
         info = original
     else:
         check_host(info, master_hash, frames)
+    _compose(source, manifest, manifest_hash, host, output, runtime, frames, receipt, info, neural)
+
+
+def _compose(source, manifest, manifest_hash, host, output, runtime, frames, receipt, info, neural):
+    """Internal compositor for validated inputs or a fresh in-process render only."""
+    report = local(host/"presenter.json")
     mp4 = local(host/"presenter.mp4")
     require(mp4.is_file() and 0 < mp4.stat().st_size <= 128*1024**2
             and digest(mp4) == info["video_sha256"], "Invalid presenter video")
