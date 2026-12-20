@@ -54,8 +54,8 @@ def verify_visuals(root, scenes, visuals):
 
 
 def build(plan, expected, models, phones, portrait, output, runtime, device, visuals=None,
-          gestures=False, cadence=False, dialogue=False):
-    modes = gestures, cadence, dialogue
+          gestures=False, cadence=False, dialogue=False, replies=False):
+    modes = gestures, cadence, dialogue, replies
     require(all(type(x) is bool for x in modes) and sum(modes) <= 1,
             "Choose only one direction mode")
     started = time.monotonic()
@@ -97,12 +97,17 @@ def build(plan, expected, models, phones, portrait, output, runtime, device, vis
         if any(modes):
             import upper_body
             direction = upper_body
-            if cadence or dialogue:
+            if cadence or dialogue or replies:
                 import cadence as rhythm
                 direction = rhythm
-            if dialogue:
-                import dialogue as direction
-            cues = direction.schedule(tracks, cues)
+            if dialogue or replies:
+                import dialogue as conversation
+                direction = conversation
+            if replies:
+                import replies as direction
+                cues = direction.schedule(tracks, cues, [s["caption"] for s in doc["scenes"]])
+            else:
+                cues = direction.schedule(tracks, cues)
             driver, volume = direction.express, upper_body.volume
         video = face.encode(host, tools, models, photo, cues, device, driver, volume)
         info = dict(schema_version=1, kind="synthetic_dora_ptbr", motion="script_ctc_ptbr_v2",
@@ -117,10 +122,12 @@ def build(plan, expected, models, phones, portrait, output, runtime, device, vis
         if any(modes):
             info.update(motion="ptbr_cadence_v1" if cadence else "ptbr_shoulders_v1",
                         body_sha256=digest(upper_body.__file__))
-            if cadence or dialogue:
+            if cadence or dialogue or replies:
                 info.update(cadence_sha256=digest(rhythm.__file__))
-            if dialogue:
-                info.update(motion="ptbr_dialogue_v1", dialogue_sha256=digest(direction.__file__))
+            if dialogue or replies:
+                info.update(motion="ptbr_dialogue_v1", dialogue_sha256=digest(conversation.__file__))
+            if replies:
+                info.update(motion="ptbr_replies_v1", replies_sha256=digest(direction.__file__))
         save(host/"presenter.json", info)
         studio.verify(project, source, runtime, signature)
         require(read_track(host/"phones.json") == record and digest(stage/"speech.wav") == audio
@@ -143,5 +150,6 @@ if __name__ == "__main__":
     modes.add_argument("--gestures", action="store_true", help="Dora shoulder and brow accents")
     modes.add_argument("--cadence", action="store_true", help="Dora phrase and pitch driven accents")
     modes.add_argument("--dialogue", action="store_true", help="Dora question and response accents")
+    modes.add_argument("--replies", action="store_true", help="Dora isolated sim and não responses")
     parser.add_argument("--visuals", nargs="+", required=True, help="One trusted SHA-256 per scene")
     build(**vars(parser.parse_args()))

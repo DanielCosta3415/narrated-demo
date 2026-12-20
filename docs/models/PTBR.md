@@ -30,6 +30,7 @@ Sem opção adicional, o comando mantém a direção fonética padrão. Escolha 
 | `--gestures` | ptbr_shoulders_v1 | Alternância de ombros e acentos regulares da [primeira versão](../testing/G01-GESTURES.md) |
 | `--cadence` | ptbr_cadence_v1 | Ênfase variável, olhar nas pausas, aceno e movimento bilateral de ombros |
 | `--dialogue` | ptbr_dialogue_v1 | Direção por cadência com preparação da pergunta e aceno na retomada da fala |
+| `--replies` | ptbr_replies_v1 | Aceno para “Sim” e movimento lateral para “Não” no final da tomada |
 
 A segunda opção usa a energia relativa, a proeminência em torno do pico e o contorno de frequência da fala para ordenar acentos. Dá precedência às perguntas, reserva pelo menos 1,75 s entre acentos comuns e reduz a repetição do lado dominante. O olhar se desloca em lacunas fonéticas de pelo menos 480 ms se a energia suavizada também estiver baixa. A piscada atenua esse deslocamento. A curva atravessa os cortes internos sem reiniciar. O acento breve das sobrancelhas antecede o aceno. O sentido do gesto é uma escolha de direção artística, sem análise semântica ou classificação emocional.
 
@@ -42,6 +43,12 @@ Para uma fala com pergunta seguida de instrução, mantenha as duas partes na me
 A direção procura uma interrogação alinhada e a próxima palavra da mesma tomada. Entre 180 e 1.250 ms de separação entre âncoras, com energia baixa no interior do intervalo, prepara um movimento assimétrico das sobrancelhas e dos ombros. A energia da retomada modula o aceno. Um intervalo a partir de 430 ms pode receber uma piscada se a região estiver silenciosa e não houver outra piscada próxima. O algoritmo usa pontuação e sinais acústicos. Pode interpretar uma continuação como resposta. Sem transição elegível, a pose segue a cadência anterior.
 
 Veja a [comparação com novos roteiros](../testing/DIALOGUE.md). Os tempos das âncoras incluem parte dos sons vizinhos. Para medir silêncio, examine o PCM separadamente.
+
+### Respostas curtas
+
+Use `--replies` para uma pergunta seguida de espaço e da última palavra “Sim” ou “Não”, com ponto ou exclamação opcionais. A direção usa a legenda conferida com o recibo de voz. Exige uma única interrogação, índices de palavras alinhados e uma transição elegível no modo de diálogo. Não remova o acento de “Não”. Respostas ambíguas, por exemplo “Não agora”, seguem `--dialogue`. A decisão é textual, sem inferência de sentimento ou tradução de outros idiomas.
+
+O novo gesto começa até 180 ms antes da primeira âncora da resposta e termina pelo menos 35 ms antes do fim da tomada. Janelas menores que 360 ms ficam sem o acento adicional. O movimento de base pode continuar no corte. O recibo acrescenta replies_sha256. Para comparar, execute o mesmo projeto com `--dialogue` e `--replies` em diretórios diferentes. Consulte o [ensaio de respostas curtas](../testing/REPLIES.md).
 
 ## Como interpretar a trilha
 
