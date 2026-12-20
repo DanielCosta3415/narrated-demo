@@ -53,7 +53,8 @@ def verify_visuals(root, scenes, visuals):
                 "Unapproved visual")
 
 
-def build(plan, expected, models, phones, portrait, output, runtime, device, visuals=None):
+def build(plan, expected, models, phones, portrait, output, runtime, device, visuals=None,
+          gestures=False):
     started = time.monotonic()
     plan, models, phones, output = map(local, (plan, models, phones, output))
     require(not output.exists() and output.parent.is_dir() and
@@ -89,7 +90,12 @@ def build(plan, expected, models, phones, portrait, output, runtime, device, vis
         signature = digest(source/"manifest.json")
         manifest = load(source/"manifest.json")
         require(manifest["assets"][manifest["audio_asset"]]["sha256"] == audio, "Wrong master")
-        video = face.encode(host, tools, models, photo, cues, device, motion.express)
+        driver, volume = motion.express, None
+        if gestures:
+            import upper_body
+            cues = upper_body.schedule(tracks, cues)
+            driver, volume = upper_body.express, upper_body.volume
+        video = face.encode(host, tools, models, photo, cues, device, driver, volume)
         info = dict(schema_version=1, kind="synthetic_dora_ptbr", motion="script_ctc_ptbr_v2",
                     audio_sha256=audio, portrait_sha256=face.PORTRAIT, video_sha256=digest(video),
                     phone_model=visemes.GRAPH, vocabulary=visemes.VOCAB, models=face.MODELS,
@@ -99,6 +105,8 @@ def build(plan, expected, models, phones, portrait, output, runtime, device, vis
                     width=512, height=512, fps=30, frames=len(cues), sample_rate=48000,
                     audio_samples=frames*800, phonetic_lipsync=True, device=device,
                     elapsed_seconds=round(time.monotonic()-started, 2))
+        if gestures:
+            info.update(motion="ptbr_shoulders_v1", body_sha256=digest(upper_body.__file__))
         save(host/"presenter.json", info)
         studio.verify(project, source, runtime, signature)
         require(read_track(host/"phones.json") == record and digest(stage/"speech.wav") == audio
@@ -117,5 +125,6 @@ if __name__ == "__main__":
         parser.add_argument(name)
     parser.add_argument("--runtime", required=True)
     parser.add_argument("--device", required=True, type=int)
+    parser.add_argument("--gestures", action="store_true", help="Dora shoulder and brow accents")
     parser.add_argument("--visuals", nargs="+", required=True, help="One trusted SHA-256 per scene")
     build(**vars(parser.parse_args()))

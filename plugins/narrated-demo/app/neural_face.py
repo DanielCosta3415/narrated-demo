@@ -55,7 +55,7 @@ def rotation(pitch, yaw, roll):
                      [c*v*a+w*u, w*v*a-c*u, b*a]], dtype=np.float32)
 
 
-def frames(models, portrait, cues, device, expression_driver=None):
+def frames(models, portrait, cues, device, expression_driver=None, volume_driver=None):
     import numpy as np
     import onnxruntime as ort
     from PIL import Image
@@ -114,16 +114,17 @@ def frames(models, portrait, cues, device, expression_driver=None):
                             yaw+1.55*math.sin(1.7*t), roll+.65*math.sin(2*t))
         target = scale*(base @ pose+delta)+shift
         drive, = stitch.run(None, {"kp_source": source, "kp_driving": target})
-        latent, = warp.run(None, {"feature_3d": features, "kp_source": source, "kp_driving": drive})
+        volume = features if volume_driver is None else volume_driver(features, cue)
+        latent, = warp.run(None, {"feature_3d": volume, "kp_source": source, "kp_driving": drive})
         out, = decode.run(None, {"feature": latent})
         require(out.shape == (1, 3, 512, 512) and np.isfinite(out).all(), "Invalid frame")
         yield Image.fromarray(np.clip(out[0].transpose(1, 2, 0)*255, 0, 255).astype("uint8"))
 
 
-def encode(stage, tools, models, photo, cues, device, driver=None):
+def encode(stage, tools, models, photo, cues, device, driver=None, volume_driver=None):
     raw = stage/"frames.rgb"
     with raw.open("xb") as file:
-        for i, frame in enumerate(frames(models, photo, cues, device, driver)):
+        for i, frame in enumerate(frames(models, photo, cues, device, driver, volume_driver)):
             file.write(frame.tobytes())
             if i % 60 == 0:
                 print(i, len(cues), flush=True)

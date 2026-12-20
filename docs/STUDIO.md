@@ -55,6 +55,8 @@ A pasta de origem deve ser confiável e conter o resultado integral da v1 com QA
 
 ## Mapa do projeto
 
+- [Microexpressões e gestos experimentais de ombros](testing/G01-GESTURES.md)
+
 - [Prosódia, comparação temporal e revisão G01](testing/G01-PROSODIA.md)
 
 - [Novos roteiros sintéticos em PT-BR](models/PTBR.md) · [resultados e auditoria G01](testing/G01-PTBR.md)

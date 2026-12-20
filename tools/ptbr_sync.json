@@ -1,4 +1,9 @@
 {
+  "5ca3a33a43c6b2975351487e305e319a28d52659ad27d3ed618af34b2703a732": {
+    "delivery": "6b3850fcd3c2452b921eec7d2052d256bf86c60c9f33b703fe946ba5531ab18d",
+    "moderate": [96],
+    "frames": [14, 34, 80, 96, 141]
+  },
   "56f9e818d95e2f10436b6ab29adfdf6fcc7965eea3f67a8ef961cf420c6b9dd2": {
     "delivery": "c57774bdcf08002b93f9fd19728c77a84c21920380684b83df57c7327d68889b",
     "moderate": [34, 96],
