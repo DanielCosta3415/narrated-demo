@@ -70,6 +70,12 @@ O detector busca pelo menos 420 ms entre eventos, baixa energia suavizada perto 
 
 Veja o [ensaio com dois roteiros](../testing/PAUSE-MOTION.md) e use `tools/check_continuity.py --recovery` para comparar uma referência suavizada com a nova direção usando os mesmos insumos.
 
+## Ênfase durante a fala
+
+Use `--emphasis` para acrescentar mudanças breves de olhar, sobrancelha, cabeça e ombros durante a fala de Dora. A opção inclui `--recovery`, cadência, postura e suavização. Não combine com `--dialogue`, `--gestures` ou `--replies`. A direção usa a energia e a altura da voz. O modelo não interpreta as palavras nem localiza objetos no slide. O recibo registra `emphasis` igual a `speech_focus_v1` e `emphasis_sha256`. Sem picos elegíveis, conserva os movimentos de retomada.
+
+Para comparar, gere em pastas novas uma referência com `--recovery` e outra versão com `--emphasis` usando o mesmo código, plano e arquivos. Passe as pastas e os hashes dos dois manifestos de entrega a `tools/check_continuity.py` com `--emphasis` e `--runtime`. O comparador exige ao menos um destaque. Para desativar apenas essa camada, volte a `--recovery`. Consulte o [ensaio dos pincéis](../testing/SPEECH-FOCUS.md).
+
 ## Como interpretar a trilha
 
 Em host/phones.json os tempos estão em ms relativos à tomada. Somar start_frame/60 em segundos à posição local. peaks guarda os picos do classificador. events registra tempo, símbolo acústico, grupo visual, origem e índice de palavra a partir de zero. O alinhamento por programação dinâmica mantém a ordem. ctc preserva uma classe acústica, mapped usa o roteiro e estimated indica uma consoante labial interpolada entre duas âncoras próximas. Há rejeição por divergência elevada, com limiar heurístico sem calibração clínica ou linguística.

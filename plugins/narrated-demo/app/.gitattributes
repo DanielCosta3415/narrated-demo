@@ -12,6 +12,7 @@ replies.py text eol=lf
 posture.py text eol=lf
 continuity.py text eol=lf
 pause_motion.py text eol=lf
+speech_focus.py text eol=lf
 ptbr_show.py text eol=lf
 upper_body.py text eol=lf
 ptbr_motion.py text eol=lf

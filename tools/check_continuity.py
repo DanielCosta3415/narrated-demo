@@ -13,6 +13,7 @@ import pause_motion
 import posture
 import ptbr_motion
 import ptbr_show
+import speech_focus
 import studio
 import upper_body
 from studio import digest, local, require
@@ -79,9 +80,19 @@ def pixels(tool, folder, frames):
                 mouth=float(second[:, 66:80, 52:80].mean()))
 
 
-def validate_filter(old, new, recovery):
+def validate_filter(old, new, recovery, emphasis=False):
     require(new["continuity"] == "centered_v1" and new["posture"] == "phrase_lean_v1"
             and new["continuity_sha256"] == digest(continuity.__file__), "Unexpected filter")
+    require(not (recovery and emphasis), "Choose one comparison")
+    require("emphasis" not in old and "emphasis_sha256" not in old, "Wrong baseline")
+    if emphasis:
+        require(new.get("recovery") == "quiet_return_v1" and
+                new.get("recovery_sha256") == digest(pause_motion.__file__) and
+                new.get("emphasis") == "speech_focus_v1" and
+                new.get("emphasis_sha256") == digest(speech_focus.__file__),
+                "Unexpected emphasis driver")
+        return {"emphasis", "emphasis_sha256"}
+    require("emphasis" not in new and "emphasis_sha256" not in new, "Unexpected emphasis")
     require("recovery" not in old and "recovery_sha256" not in old, "Wrong baseline")
     if recovery:
         require(new.get("recovery") == "quiet_return_v1" and
@@ -93,12 +104,13 @@ def validate_filter(old, new, recovery):
     return {"continuity", "continuity_sha256"}
 
 
-def compare(before, after, baseline, candidate, runtime, models=None, portrait=None, recovery=False):
+def compare(before, after, baseline, candidate, runtime, models=None, portrait=None,
+            recovery=False, emphasis=False):
     require(bool(models) == bool(portrait), "Supply both models and portrait")
     a, b = [checked(folder, sha, "ptbr_cadence_v1") for folder, sha in
             ((before, baseline), (after, candidate))]
     old, new = a["host"], b["host"]
-    skip = validate_filter(old, new, recovery) | {"elapsed_seconds", "video_sha256"}
+    skip = validate_filter(old, new, recovery, emphasis) | {"elapsed_seconds", "video_sha256"}
     def shared(host):
         return {k: v for k, v in host.items() if k not in skip}
     require(shared(old) == shared(new) and a["source_manifest"] == b["source_manifest"],
@@ -115,16 +127,23 @@ def compare(before, after, baseline, candidate, runtime, models=None, portrait=N
     require(reports[0]["aac"] == reports[1]["aac"], "Changed AAC")
     pair = replay(after)
     require(len(pair[0][0]) == new["frames"], "Unexpected replay length")
-    if recovery:
+    if recovery or emphasis:
         tracks = ptbr_show.read_track(after/"host/phones.json")["tracks"]
-        marks = pause_motion.pauses(tracks, pair[0][0])
-        require(marks, "No quiet returns to compare")
-        pair = pair[1], continuity.prepare(*pause_motion.prepare(tracks, *pair[0]))
+        resumed = pause_motion.prepare(tracks, *pair[0])
+        if emphasis:
+            marks = speech_focus.accents(tracks, resumed[0])
+            require(marks, "No speech accents to compare")
+            pair = continuity.prepare(*resumed), continuity.prepare(*speech_focus.prepare(tracks, *resumed))
+        else:
+            marks = pause_motion.pauses(tracks, pair[0][0])
+            require(marks, "No quiet returns to compare")
+            pair = pair[1], continuity.prepare(*resumed)
     result = dict(frames=count, baseline=reports[0], candidate=reports[1],
                   second_difference_rms=measure(pair))
-    if recovery:
+    if recovery or emphasis:
+        offsets = (-5, -3, 1, 5) if emphasis else (-9, -4, -2, 1)
         indices = [dict(frame=end+offset, onset=end, side=side, depth=depth)
-                   for end, depth, side in marks for offset in (-9, -4, -2, 1)]
+                   for end, depth, side in marks for offset in offsets]
         patches(tools["ffmpeg"], before, after, new["frames"], indices)
         result["paired_patches"] = indices
     if models:
@@ -143,5 +162,7 @@ if __name__ == "__main__":
     parser.add_argument("--runtime", required=True)
     parser.add_argument("--models", type=local)
     parser.add_argument("--portrait", type=local)
-    parser.add_argument("--recovery", action="store_true", help="Compare smooth to quiet returns")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--recovery", action="store_true", help="Compare smooth to quiet returns")
+    modes.add_argument("--emphasis", action="store_true", help="Compare quiet returns to speech accents")
     print(json.dumps(compare(**vars(parser.parse_args())), indent=2))
