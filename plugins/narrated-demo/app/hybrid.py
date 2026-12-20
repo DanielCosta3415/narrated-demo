@@ -1,7 +1,9 @@
-"""Compose an illustrated host beside a verified Studio v2 export. No model startup."""
+"""Compose an illustrated or explicitly pinned synthetic host. No model startup."""
 import argparse
 import json
+import math
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -24,7 +26,37 @@ def check_host(info, master_hash, count):
             and info["frames"] == (count+1)//2, "Host does not match master")
 
 
-def build(project, source, manifest_hash, host, output, runtime):
+def neural_contract(info, master, frames):
+    import neural_face as face
+    expected = dict(kind="synthetic_ditto", schema_version=1, width=512, height=512,
+                    fps=30, frames=528, sample_rate=48000, audio_samples=844800,
+                    audio_sha256=face.MASTER, portrait_sha256=face.PORTRAIT,
+                    motion="energy_spectrum", phonetic_lipsync=False, models=face.MODELS,
+                    tools=studio.BINARY_HASHES, renderer_sha256=digest(face.__file__),
+                    runtime="ort-directml-1.20.1")
+    studio.fields(info, set(expected) | {"device", "elapsed_seconds", "video_sha256"})
+    elapsed = info["elapsed_seconds"]
+    require(type(info["device"]) is int and 0 <= info["device"] <= 15
+            and type(elapsed) in (float, int) and 0 < elapsed < math.inf
+            and isinstance(info["video_sha256"], str)
+            and re.fullmatch("[a-f0-9]{64}", info["video_sha256"]), "Invalid receipt data")
+    require(master == face.MASTER and frames == 1056
+            and all(type(info.get(k)) is type(v) and info[k] == v for k, v in expected.items()),
+            "Unrecognized neural presenter or master")
+
+
+def badge(path):
+    from PIL import Image, ImageDraw, ImageFont
+    panel = Image.new("RGB", (448, 108), "#173849")
+    draw = ImageDraw.Draw(panel)
+    draw.rectangle((0, 0, 447, 3), fill="#7ee4bd")
+    draw.text((24, 18), "Dora", font=ImageFont.load_default(size=34), fill="#faf8f2")
+    draw.text((24, 64), "APRESENTADORA SINTÉTICA", font=ImageFont.load_default(size=20),
+              fill="#7ee4bd")
+    panel.save(path)
+
+
+def build(project, source, manifest_hash, host, output, runtime, neural_receipt=None):
     project, source, host, output = map(local, (project, source, host, output))
     require(not output.exists() and output.parent.is_dir(), "New destination required")
     studio.verify(project, source, runtime, manifest_hash)
@@ -34,12 +66,18 @@ def build(project, source, manifest_hash, host, output, runtime):
     frames = load(local(source/"qa.json"))["frames"]
     report = local(host/"presenter.json")
     receipt = digest(report)
+    neural = neural_receipt is not None
+    require(not neural or receipt == neural_receipt, "Unexpected neural receipt")
     original = load(report)
     info = {key: original[key] for key in ("width", "height", "frames", "sample_rate",
             "audio_samples", "fps", "schema_version", "kind", "motion", "phonetic_lipsync",
             "renderer_sha256", "audio_sha256", "video_sha256")}
     master_hash = manifest["assets"][n]["sha256"]
-    check_host(info, master_hash, frames)
+    if neural:
+        neural_contract(original, master_hash, frames)
+        info = original
+    else:
+        check_host(info, master_hash, frames)
     mp4 = local(host/"presenter.mp4")
     require(mp4.is_file() and 0 < mp4.stat().st_size <= 128*1024**2
             and digest(mp4) == info["video_sha256"], "Invalid presenter video")
@@ -49,7 +87,7 @@ def build(project, source, manifest_hash, host, output, runtime):
     stream, = json.loads(run(tools["ffprobe"], *options, "-count_frames",
                              "-show_streams", "-of", "json", mp4))["streams"]
     require(stream["codec_name"] == "h264" and stream["avg_frame_rate"] == "30/1"
-            and stream["width"] == stream["height"] == 640
+            and stream["width"] == stream["height"] == info["width"]
             and int(stream["nb_read_frames"]) == info["frames"]
             and abs(float(stream["duration"])-info["frames"]/30) < .001,
             "Invalid host duration or format")
@@ -59,8 +97,16 @@ def build(project, source, manifest_hash, host, output, runtime):
         layout = ("[0:v]scale=1440:810,pad=1920:1080:24:134:color=0x102636[canvas];"
                   "[1:v]fps=60,scale=408:408[host];"
                   "[canvas][host]overlay=1488:336:shortest=1,format=yuv420p[v]")
+        extra = []
+        if neural:
+            badge(stage/"badge.png")
+            extra = ["-f", "png_pipe", "-i", stage/"badge.png"]
+            layout = ("[0:v]scale=1376:774,pad=1920:1080:32:152:color=0x102636[canvas];"
+                      "[1:v]fps=60,scale=448:448[host];"
+                      "[canvas][host]overlay=1440:262:shortest=1[scene];"
+                      "[scene][2:v]overlay=1440:710,format=yuv420p[v]")
         run(tools["ffmpeg"], "-nostdin", "-xerror", "-n", *options, "-i", source/"final.mp4",
-            *options, "-i", mp4, "-filter_complex", layout, "-map", "[v]", "-map", "0:a:0",
+            *options, "-i", mp4, *extra, "-filter_complex", layout, "-map", "[v]", "-map", "0:a:0",
             "-c:v", "libx264", "-threads", "4", "-preset", "veryfast", "-crf", "17",
             "-fps_mode", "passthrough", "-c:a", "copy", "-movflags", "+faststart",
             "-map_metadata", "-1", "-map_chapters", "-1", video)
@@ -77,7 +123,8 @@ def build(project, source, manifest_hash, host, output, runtime):
         require(digest(mp4) == info["video_sha256"] and digest(report) == receipt
                 and digest(source/"final.mp4") == manifest["outputs"]["final.mp4"]
                 and digest(source/"manifest.json") == manifest_hash, "Changed during render")
-        save(stage/"manifest.json", {"schema_version": 1, "kind": "hybrid_illustrated",
+        kind = "hybrid_synthetic_ditto" if neural else "hybrid_illustrated"
+        save(stage/"manifest.json", {"schema_version": 1, "kind": kind,
              "source_manifest": manifest_hash, "presenter_manifest": receipt, "host": info,
              "renderer_sha256": digest(__file__), "tools": studio.BINARY_HASHES,
              "outputs": {p.name: digest(p) for p in sorted(stage.iterdir())}})
@@ -93,6 +140,7 @@ if __name__ == "__main__":
     for name in ("project", "source", "manifest_hash", "host", "output"):
         parser.add_argument(name)
     parser.add_argument("--runtime", required=True)
+    parser.add_argument("--neural-receipt", help="Trusted SHA-256 of synthetic presenter.json")
     args = parser.parse_args()
     try:
         build(**vars(args))

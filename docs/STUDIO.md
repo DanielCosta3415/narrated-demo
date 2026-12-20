@@ -55,6 +55,8 @@ A pasta de origem deve ser confiável e conter o resultado integral da v1 com QA
 
 ## Mapa do projeto
 
+- [Apresentadora neural experimental](models/NEURAL-FACE.md) · [evidências e revisão independente M8](testing/G01-FACE.md)
+
 - [Baseline e escopo](operations/BASELINE.md) · [resultados e bloqueios](testing/RESULTS.md) · [revisão G01](testing/G01.md)
 - [Inventário e matriz de tecnologias](research/REPOSITORY-INVENTORY.md) · [licenças e SBOM parcial](licensing/MATRIX.md)
 - [Requisitos, testes e roteiro M0–M11](requirements/STUDIO.md) · [C4, sequência, ADRs, contratos e ameaças](architecture/STUDIO.md)
