@@ -1,0 +1,8 @@
+# Keep hashes in Studio preview receipts stable across Windows checkouts.
+voice_*.py text eol=lf
+voice_*model.json text eol=lf
+hybrid.py text eol=lf
+presenter.py text eol=lf
+scene_cache.py text eol=lf
+studio.py text eol=lf
+tutorial_slides.py text eol=lf
