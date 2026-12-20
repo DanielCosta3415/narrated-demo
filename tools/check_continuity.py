@@ -82,6 +82,8 @@ def pixels(tool, folder, frames):
 
 
 def validate_filter(old, new, recovery, emphasis=False):
+    require(all("phrasing" not in h and "phrasing_sha256" not in h for h in (old, new)),
+            "Sentence releases change the jaw and require separate analysis")
     require(new["continuity"] == "centered_v1" and new["posture"] == "phrase_lean_v1"
             and new["continuity_sha256"] == digest(continuity.__file__), "Unexpected filter")
     require(not (recovery and emphasis), "Choose one comparison")

@@ -42,7 +42,21 @@ def take(root, scene, profile):
     return data, frames, receipt
 
 
-def assemble(plan, folder, *, document=None):
+def slower(data, percent, ffmpeg):
+    """Change tempo on verified PCM only. Pad to the next 60 Hz frame."""
+    require(type(percent) is int and 90 <= percent < 100 and ffmpeg is not None
+            and 0 < len(data) <= 1440*1600 and len(data) % 1600 == 0, "Bad speech pace")
+    result = subprocess.run([ffmpeg, "-v", "error", "-xerror", "-nostdin", "-f", "s16le",
+                             "-ar", "48000", "-ac", "1", "-i", "pipe:0",
+                             "-af", f"atempo={percent/100:.2f}", "-f", "s16le", "pipe:1"],
+                            input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            timeout=60, check=True).stdout
+    require(len(result) % 2 == 0 and len(result) >= len(data)
+            and abs(len(result)-len(data)*100/percent) <= 9600, "Unexpected tempo duration")
+    return result+bytes(-len(result) % 1600)
+
+
+def assemble(plan, folder, *, document=None, pace=100, ffmpeg=None):
     # The PT-BR adapter has already pinned the exact plan bytes. Use the
     # same snapshot for voice selection, captions and portrait binding.
     doc = load(plan) if document is None else document
@@ -56,6 +70,9 @@ def assemble(plan, folder, *, document=None):
         for i, s in enumerate(doc["scenes"]):
             fields(s, ("source", "take", "take_sha256", "caption"), ("start", "pause"))
             data, frames, receipt = take(plan.parent, s, doc["profile"])
+            if pace != 100:
+                data = slower(data, pace, ffmpeg)
+                frames = len(data)//1600
             pause = count(s.get("pause", 15), 120, 0)
             total = count(total+frames+pause)
             path = asset(plan.parent, s["source"], (".mp4", ".png"))

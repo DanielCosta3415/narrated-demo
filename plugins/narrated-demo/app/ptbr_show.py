@@ -57,11 +57,13 @@ def verify_visuals(root, scenes, visuals):
 
 def build(plan, expected, models, phones, portrait, output, runtime, device, visuals=None,
           gestures=False, cadence=False, dialogue=False, replies=False, posture=False, smooth=False,
-          recovery=False, emphasis=False):
+          recovery=False, emphasis=False, phrasing=False, pace=100):
+    require(type(pace) is int and 90 <= pace <= 100, "Expected speech pace from 90 to 100")
     modes = gestures, cadence, dialogue, replies
-    require(all(type(x) is bool for x in (*modes, posture, smooth, recovery, emphasis))
+    require(all(type(x) is bool for x in (*modes, posture, smooth, recovery, emphasis, phrasing))
             and sum(modes) <= 1,
             "Choose only one direction mode")
+    emphasis = emphasis or phrasing
     recovery = recovery or emphasis
     require(not recovery or not (gestures or dialogue or replies), "Recovery requires cadence")
     smooth = smooth or recovery
@@ -88,7 +90,8 @@ def build(plan, expected, models, phones, portrait, output, runtime, device, vis
     with tempfile.TemporaryDirectory(dir=output.parent, prefix=".ptbr-") as temp:
         stage = Path(temp)/"show"
         stage.mkdir()
-        takes = voice_show.assemble(plan, stage, document=doc)
+        tempo = dict(pace=pace, ffmpeg=tools["ffmpeg"]) if pace != 100 else {}
+        takes = voice_show.assemble(plan, stage, document=doc, **tempo)
         require(digest(plan) == expected and takes == [s["take_sha256"] for s in doc["scenes"]],
                 "Changed voice plan")
         project, source, host = stage/"project.json", stage/"studio", stage/"host"
@@ -133,6 +136,9 @@ def build(plan, expected, models, phones, portrait, output, runtime, device, vis
         if emphasis:
             import speech_focus
             cues, driver = speech_focus.prepare(tracks, cues, driver)
+        if phrasing:
+            import phrasing as phrases
+            cues, driver = phrases.prepare(tracks, [s["caption"] for s in doc["scenes"]], cues, driver)
         if smooth:
             import continuity
             cues, driver = continuity.prepare(cues, driver)
@@ -163,6 +169,11 @@ def build(plan, expected, models, phones, portrait, output, runtime, device, vis
             info.update(recovery="quiet_return_v1", recovery_sha256=digest(pause_motion.__file__))
         if emphasis:
             info.update(emphasis="speech_focus_v1", emphasis_sha256=digest(speech_focus.__file__))
+        if phrasing:
+            info.update(phrasing="sentence_release_v1", phrasing_sha256=digest(phrases.__file__))
+        if pace != 100:
+            info.update(pace_percent=pace, tempo_sha256=digest(voice_show.__file__),
+                        ffmpeg_sha256=digest(tools["ffmpeg"]))
         save(host/"presenter.json", info)
         studio.verify(project, source, runtime, signature)
         require(read_track(host/"phones.json") == record and digest(stage/"speech.wav") == audio
@@ -190,5 +201,7 @@ if __name__ == "__main__":
     parser.add_argument("--smooth", action="store_true", help="Smooth pose and brows (includes posture)")
     parser.add_argument("--recovery", action="store_true", help="Coordinate quiet pauses (smooth cadence)")
     parser.add_argument("--emphasis", action="store_true", help="Follow voiced accents (includes recovery)")
+    parser.add_argument("--phrasing", action="store_true", help="Round releases and settle sentences (includes emphasis)")
+    parser.add_argument("--pace", type=int, default=100, help="Speech tempo in percent (90–100)")
     parser.add_argument("--visuals", nargs="+", required=True, help="One trusted SHA-256 per scene")
     build(**vars(parser.parse_args()))

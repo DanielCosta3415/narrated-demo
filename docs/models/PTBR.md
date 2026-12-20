@@ -76,6 +76,14 @@ Use `--emphasis` para acrescentar mudanças breves de olhar, sobrancelha, cabeç
 
 Para comparar, gere em pastas novas uma referência com `--recovery` e outra versão com `--emphasis` usando o mesmo código, plano e arquivos. Passe as pastas e os hashes dos dois manifestos de entrega a `tools/check_continuity.py` com `--emphasis` e `--runtime`. O comparador exige ao menos um destaque. Para desativar apenas essa camada, volte a `--recovery`. Consulte o [ensaio dos pincéis](../testing/SPEECH-FOCUS.md).
 
+## Fraseado e ritmo em PT-BR
+
+Use `--phrasing` para acrescentar à direção `--emphasis` um pequeno aceno e relaxar ombros e inclinação nas terminações declarativas ou exclamativas. A regra usa a pontuação e exige uma pausa de pelo menos 260 ms entre eventos ou o fim da tomada. A abertura da mandíbula pode aumentar nos primeiros 100 ms depois de /p/ ou /b/ seguidos de vogal arredondada na mesma palavra. Ambos os eventos precisam de apoio acústico CTC. O recibo identifica a camada como `sentence_release_v1`. As restrições de combinação são as de `--emphasis`. Para voltar à direção anterior, omita `--phrasing` e use `--emphasis`.
+
+O parâmetro independente `--pace` aceita inteiros de 90 a 100. O padrão 100 conserva o áudio original. Em 94, por exemplo, FFmpeg aplica `atempo=0.94` a cada fala antes da montagem e do alinhamento. As pausas explícitas mantêm sua contagem de quadros. O recibo inclui o percentual e os hashes da ferramenta e do adaptador quando há mudança. Confira a dicção, a duração e os limites da composição após cada ajuste.
+
+Para auditar o áudio, transcreva `speech.wav` com o adaptador local e execute `python -B tools/check_diction.py PLANO SHA_PLANO PASTA_DA_ENTREGA ASR SHA_ASR` indicando a pasta que contém `show.json`. Proteja o resultado como texto privado. O relatório compara palavras com acentos, ignorando caixa e pontuação. A taxa de erros do reconhecedor não comprova a naturalidade da voz. Consulte o [ensaio da folha](../testing/PHRASING.md).
+
 ## Como interpretar a trilha
 
 Em host/phones.json os tempos estão em ms relativos à tomada. Somar start_frame/60 em segundos à posição local. peaks guarda os picos do classificador. events registra tempo, símbolo acústico, grupo visual, origem e índice de palavra a partir de zero. O alinhamento por programação dinâmica mantém a ordem. ctc preserva uma classe acústica, mapped usa o roteiro e estimated indica uma consoante labial interpolada entre duas âncoras próximas. Há rejeição por divergência elevada, com limiar heurístico sem calibração clínica ou linguística.
