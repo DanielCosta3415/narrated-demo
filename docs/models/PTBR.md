@@ -29,10 +29,19 @@ Sem opção adicional, o comando mantém a direção fonética padrão. Escolha 
 |---|---|---|
 | `--gestures` | ptbr_shoulders_v1 | Alternância de ombros e acentos regulares da [primeira versão](../testing/G01-GESTURES.md) |
 | `--cadence` | ptbr_cadence_v1 | Ênfase variável, olhar nas pausas, aceno e movimento bilateral de ombros |
+| `--dialogue` | ptbr_dialogue_v1 | Direção por cadência com preparação da pergunta e aceno na retomada da fala |
 
 A segunda opção usa a energia relativa, a proeminência em torno do pico e o contorno de frequência da fala para ordenar acentos. Dá precedência às perguntas, reserva pelo menos 1,75 s entre acentos comuns e reduz a repetição do lado dominante. O olhar se desloca em lacunas fonéticas de pelo menos 480 ms se a energia suavizada também estiver baixa. A piscada atenua esse deslocamento. A curva atravessa os cortes internos sem reiniciar. O acento breve das sobrancelhas antecede o aceno. O sentido do gesto é uma escolha de direção artística, sem análise semântica ou classificação emocional.
 
 O recibo inclui o hash de cadence.py em cadence_sha256 e o do volume 3D em body_sha256. Os dois modos aplicam o movimento ao busto sintético antes da decodificação. Os controles labiais ficam iguais, mas a pose pode alterar a boca visível. Verifique o vídeo e as legendas antes de aprovar. Para voltar à direção anterior, repita o comando com `--gestures` em outra pasta. Veja o [ensaio de cadência](../testing/CADENCE.md).
+
+### Pergunta e resposta
+
+Para uma fala com pergunta seguida de instrução, mantenha as duas partes na mesma tomada e use apenas `--dialogue`. O comando registra os hashes de dialogue.py, cadence.py e upper_body.py. A referência e a voz continuam restritas à Dora sintética. Para repetir sem a camada de diálogo, selecione `--cadence` em outra pasta.
+
+A direção procura uma interrogação alinhada e a próxima palavra da mesma tomada. Entre 180 e 1.250 ms de separação entre âncoras, com energia baixa no interior do intervalo, prepara um movimento assimétrico das sobrancelhas e dos ombros. A energia da retomada modula o aceno. Um intervalo a partir de 430 ms pode receber uma piscada se a região estiver silenciosa e não houver outra piscada próxima. O algoritmo usa pontuação e sinais acústicos. Pode interpretar uma continuação como resposta. Sem transição elegível, a pose segue a cadência anterior.
+
+Veja a [comparação com novos roteiros](../testing/DIALOGUE.md). Os tempos das âncoras incluem parte dos sons vizinhos. Para medir silêncio, examine o PCM separadamente.
 
 ## Como interpretar a trilha
 

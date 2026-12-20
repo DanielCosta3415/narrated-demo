@@ -12,7 +12,7 @@ import studio
 from studio import digest, load, local, require, run
 
 
-def controls(folder):
+def controls(folder, dialogue=False):
     """Replay current Python controls only. Does not re-run ONNX or identify pixels."""
     import cadence
     import neural_face
@@ -25,13 +25,17 @@ def controls(folder):
         pcm = np.frombuffer(audio.readframes(audio.getnframes()), dtype="<i2")
     pcm = np.pad(pcm, (0, len(pcm) % 1600))
     cues = ptbr_motion.choreography(tracks, neural_face.controls(pcm), ptbr_motion.intonation(pcm))
-    old = upper_body.schedule(tracks, cues)
-    new = cadence.schedule(tracks, cues)
+    previous, current = upper_body, cadence
+    if dialogue:
+        import dialogue as current
+        previous = cadence
+    old = previous.schedule(tracks, cues)
+    new = current.schedule(tracks, cues)
     lips = [14, 17, 19, 20]
     for i, (a, b) in enumerate(zip(old, new, strict=True)):
         first, second = np.zeros((2, 1, 21, 3), dtype=np.float32)
-        upper_body.express(i/30, a, first)
-        cadence.express(i/30, b, second)
+        previous.express(i/30, a, first)
+        current.express(i/30, b, second)
         require(np.array_equal(first[:, lips], second[:, lips]), "Changed lip targets")
 
     def brow_peaks(rows):
@@ -39,9 +43,22 @@ def controls(folder):
         return [[i, round(float(v), 3)] for i, v in enumerate(values[1:-1], 1)
                 if v > .09 and values[i-1] <= v > values[i+1]]
 
-    return dict(equal_lip_frames=len(new), baseline_brow=brow_peaks(old),
-                candidate_brow=brow_peaks(new), cadence_sha256=digest(cadence.__file__),
-                controls_sha256=hashlib.sha256(np.asarray(new, dtype="<f8").tobytes()).hexdigest())
+    report = dict(equal_lip_frames=len(new), baseline_brow=brow_peaks(old),
+                  candidate_brow=brow_peaks(new), cadence_sha256=digest(cadence.__file__),
+                  controls_sha256=hashlib.sha256(np.asarray(new, dtype="<f8").tobytes()).hexdigest())
+    if dialogue:
+        report.update(dialogue_sha256=digest(current.__file__), turns=[])
+        for end, reply, center, blink, weight in current.turns(tracks, cues):
+            start = max(0, int(end*30)-6)
+            stop = min(len(new), int(reply*30)+10)
+            def peak(column):
+                return max(range(start, stop), key=lambda i: new[i][column])
+            report["turns"].append(dict(question_ms=round(end*1000), reply_ms=round(reply*1000),
+                                        weight=round(float(weight), 3),
+                                        focus_frame=peak(13) if weight else None,
+                                        reply_frame=peak(14) if weight else None,
+                                        blink_frame=peak(4) if blink else None))
+    return report
 
 
 def checked(folder, expected, mode):
@@ -104,9 +121,12 @@ def observe(folder, tools, count):
                 mouth_mae=error, garment=stats, aac=aac.decode("ascii").strip())
 
 
-def compare(before, after, baseline, candidate, runtime):
-    old = checked(before, baseline, "ptbr_shoulders_v1")
-    new = checked(after, candidate, "ptbr_cadence_v1")
+def compare(before, after, baseline, candidate, runtime, dialogue=False):
+    old = checked(before, baseline, "ptbr_cadence_v1" if dialogue else "ptbr_shoulders_v1")
+    new = checked(after, candidate, "ptbr_dialogue_v1" if dialogue else "ptbr_cadence_v1")
+    if dialogue:
+        require(old["host"]["cadence_sha256"] == new["host"]["cadence_sha256"],
+                "Changed cadence driver")
     require(old["source_manifest"] == new["source_manifest"] and all(
         old["host"][k] == new["host"][k] for k in (
             "audio_sha256", "phones_sha256", "portrait_sha256", "plan_sha256",
@@ -117,9 +137,12 @@ def compare(before, after, baseline, candidate, runtime):
     tools = studio.tools(runtime)
     reports = [observe(folder, tools, count) for folder in (before, after)]
     require(reports[0]["aac"] == reports[1]["aac"], "Changed AAC")
-    return dict(frames=count, baseline=reports[0], candidate=reports[1],
-                rendered_cadence_sha256=new["host"]["cadence_sha256"],
-                current_control_replay=controls(after))
+    report = dict(frames=count, baseline=reports[0], candidate=reports[1],
+                  rendered_cadence_sha256=new["host"]["cadence_sha256"],
+                  current_control_replay=controls(after, dialogue))
+    if dialogue:
+        report["rendered_dialogue_sha256"] = new["host"]["dialogue_sha256"]
+    return report
 
 
 if __name__ == "__main__":
@@ -129,4 +152,5 @@ if __name__ == "__main__":
     parser.add_argument("baseline")
     parser.add_argument("candidate")
     parser.add_argument("--runtime", required=True)
+    parser.add_argument("--dialogue", action="store_true", help="Compare cadence to dialogue")
     print(json.dumps(compare(**vars(parser.parse_args())), indent=2))

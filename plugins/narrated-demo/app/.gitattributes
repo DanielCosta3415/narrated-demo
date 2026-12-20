@@ -7,6 +7,7 @@ scene_cache.py text eol=lf
 studio.py text eol=lf
 tutorial_slides.py text eol=lf
 cadence.py text eol=lf
+dialogue.py text eol=lf
 ptbr_show.py text eol=lf
 upper_body.py text eol=lf
 ptbr_motion.py text eol=lf
