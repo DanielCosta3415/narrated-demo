@@ -184,6 +184,8 @@ def compare(before, after, baseline, candidate, runtime, dialogue=False, replies
     index = 2 if replies else int(dialogue)
     old = checked(before, baseline, modes[1 if posture else index])
     new = checked(after, candidate, modes[index+1])
+    require(all("continuity" not in d["host"] for d in (old, new)),
+            "Use check_continuity for smoothed motion")
     require("posture" not in old["host"] and ("posture" in new["host"]) == posture,
             "Unexpected posture or order")
     if posture:

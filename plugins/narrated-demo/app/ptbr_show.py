@@ -54,10 +54,11 @@ def verify_visuals(root, scenes, visuals):
 
 
 def build(plan, expected, models, phones, portrait, output, runtime, device, visuals=None,
-          gestures=False, cadence=False, dialogue=False, replies=False, posture=False):
+          gestures=False, cadence=False, dialogue=False, replies=False, posture=False, smooth=False):
     modes = gestures, cadence, dialogue, replies
-    require(all(type(x) is bool for x in (*modes, posture)) and sum(modes) <= 1,
+    require(all(type(x) is bool for x in (*modes, posture, smooth)) and sum(modes) <= 1,
             "Choose only one direction mode")
+    posture = posture or smooth
     if posture and not any(modes):
         cadence = True
         modes = gestures, cadence, dialogue, replies
@@ -116,6 +117,9 @@ def build(plan, expected, models, phones, portrait, output, runtime, device, vis
             import posture as stance
             cues = stance.schedule(tracks, cues)
             driver, volume = stance.wrap(driver), stance.volume
+        if smooth:
+            import continuity
+            cues, driver = continuity.prepare(cues, driver)
         video = face.encode(host, tools, models, photo, cues, device, driver, volume)
         info = dict(schema_version=1, kind="synthetic_dora_ptbr", motion="script_ctc_ptbr_v2",
                     audio_sha256=audio, portrait_sha256=face.PORTRAIT, video_sha256=digest(video),
@@ -137,6 +141,8 @@ def build(plan, expected, models, phones, portrait, output, runtime, device, vis
                 info.update(motion="ptbr_replies_v1", replies_sha256=digest(direction.__file__))
         if posture:
             info.update(posture="phrase_lean_v1", posture_sha256=digest(stance.__file__))
+        if smooth:
+            info.update(continuity="centered_v1", continuity_sha256=digest(continuity.__file__))
         save(host/"presenter.json", info)
         studio.verify(project, source, runtime, signature)
         require(read_track(host/"phones.json") == record and digest(stage/"speech.wav") == audio
@@ -161,5 +167,6 @@ if __name__ == "__main__":
     modes.add_argument("--dialogue", action="store_true", help="Dora question and response accents")
     modes.add_argument("--replies", action="store_true", help="Dora isolated sim and não responses")
     parser.add_argument("--posture", action="store_true", help="Add phrase shifts (defaults to cadence)")
+    parser.add_argument("--smooth", action="store_true", help="Smooth pose and brows (includes posture)")
     parser.add_argument("--visuals", nargs="+", required=True, help="One trusted SHA-256 per scene")
     build(**vars(parser.parse_args()))
