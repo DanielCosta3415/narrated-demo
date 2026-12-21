@@ -54,6 +54,32 @@ def compare(reference, transcript):
                 wer=costs[n][m]/n, edits=edits[::-1], **counts)
 
 
+def review_points(scenes, tracks, edits):
+    """Locate reference-side ASR differences, without inventing insertion times."""
+    import ptbr_motion
+    locations = []
+    for scene_no, (scene, track) in enumerate(zip(scenes, tracks, strict=True), 1):
+        tokens = words(scene["caption"])
+        lexicon, _ = ptbr_motion.lexicon(scene["caption"])
+        if tokens != [w.rstrip("?!") for w in lexicon]:
+            # The lexical score also accepts foreign words. Never guess
+            # their word indices or shift the anchors in later scenes.
+            locations.extend([None]*len(tokens))
+            continue
+        start = track["start_frame"]*1000/60
+        anchors = [[] for _ in tokens]
+        for ms, _, _, source, word in track["events"]:
+            require(0 <= word < len(tokens) and 0 <= ms < track["duration_ms"], "Bad event")
+            if source == "ctc":
+                anchors[word].append(round(start+ms))
+        for i, times in enumerate(anchors):
+            locations.append(dict(scene=scene_no, word=i+1,
+                                  first_ctc_ms=min(times) if times else None,
+                                  last_ctc_ms=max(times) if times else None))
+    return [None if edit["operation"] == "insertions" else locations[edit["reference_index"]]
+            for edit in edits]
+
+
 def pinned(path, expected):
     path = local(path)
     require(path.is_file() and path.stat().st_size <= 65536 and digest(path) == expected,
@@ -101,10 +127,20 @@ def check(plan, plan_hash, folder, asr, asr_hash):
         require(type(start) is type(end) is int and last <= start < end <= duration
                 and type(text) is str and text.isprintable() and text.strip(), "Invalid segment")
         last = end
+    report = compare(reference, " ".join(s["text"] for s in segments))
+    if "phones_sha256" in host:
+        import ptbr_show
+        path = local(folder/"host/phones.json")
+        require(digest(path) == host["phones_sha256"], "Wrong phonetic track")
+        record = ptbr_show.read_track(path)
+        require(digest(path) == host["phones_sha256"] and record["timebase"] == 60
+                and record["audio_sha256"] == audio_hash
+                and record["plan_sha256"] == plan_hash, "Unrelated phonetic track")
+        report["review_points"] = review_points(scenes, record["tracks"], report["edits"])
     return dict(status="review_required", note="Divergência ASR. A dicção exige revisão auditiva.",
                 plan_sha256=plan_hash, asr_sha256=asr_hash, audio_sha256=audio_hash,
                 delivery_sha256=show["delivery"], model=draft["model"], revision=draft["revision"],
-                **compare(reference, " ".join(s["text"] for s in segments)))
+                **report)
 
 
 if __name__ == "__main__":

@@ -57,12 +57,13 @@ def verify_visuals(root, scenes, visuals):
 
 def build(plan, expected, models, phones, portrait, output, runtime, device, visuals=None,
           gestures=False, cadence=False, dialogue=False, replies=False, posture=False, smooth=False,
-          recovery=False, emphasis=False, phrasing=False, pace=100):
+          recovery=False, emphasis=False, phrasing=False, pace=100, narrative=False):
     require(type(pace) is int and 90 <= pace <= 100, "Expected speech pace from 90 to 100")
     modes = gestures, cadence, dialogue, replies
-    require(all(type(x) is bool for x in (*modes, posture, smooth, recovery, emphasis, phrasing))
+    require(all(type(x) is bool for x in (*modes, posture, smooth, recovery, emphasis, phrasing, narrative))
             and sum(modes) <= 1,
             "Choose only one direction mode")
+    phrasing = phrasing or narrative
     emphasis = emphasis or phrasing
     recovery = recovery or emphasis
     require(not recovery or not (gestures or dialogue or replies), "Recovery requires cadence")
@@ -139,6 +140,9 @@ def build(plan, expected, models, phones, portrait, output, runtime, device, vis
         if phrasing:
             import phrasing as phrases
             cues, driver = phrases.prepare(tracks, [s["caption"] for s in doc["scenes"]], cues, driver)
+        if narrative:
+            import narrative as story
+            cues, driver = story.prepare(tracks, cues, driver)
         if smooth:
             import continuity
             cues, driver = continuity.prepare(cues, driver)
@@ -171,6 +175,8 @@ def build(plan, expected, models, phones, portrait, output, runtime, device, vis
             info.update(emphasis="speech_focus_v1", emphasis_sha256=digest(speech_focus.__file__))
         if phrasing:
             info.update(phrasing="sentence_release_v1", phrasing_sha256=digest(phrases.__file__))
+        if narrative:
+            info.update(narrative="scene_lead_v1", narrative_sha256=digest(story.__file__))
         if pace != 100:
             info.update(pace_percent=pace, tempo_sha256=digest(voice_show.__file__),
                         ffmpeg_sha256=digest(tools["ffmpeg"]))
@@ -202,6 +208,7 @@ if __name__ == "__main__":
     parser.add_argument("--recovery", action="store_true", help="Coordinate quiet pauses (smooth cadence)")
     parser.add_argument("--emphasis", action="store_true", help="Follow voiced accents (includes recovery)")
     parser.add_argument("--phrasing", action="store_true", help="Round releases and settle sentences (includes emphasis)")
+    parser.add_argument("--narrative", action="store_true", help="Lead scene changes and ease lip peaks (includes phrasing)")
     parser.add_argument("--pace", type=int, default=100, help="Speech tempo in percent (90–100)")
     parser.add_argument("--visuals", nargs="+", required=True, help="One trusted SHA-256 per scene")
     build(**vars(parser.parse_args()))

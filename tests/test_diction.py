@@ -71,6 +71,25 @@ class Diction(unittest.TestCase):
         with self.assertRaises(ValueError):
             qa.compare("sim", "sim "*1921)
 
+    def test_reference_anchors_skip_insertions_and_estimates(self):
+        scenes = [{"caption": "Agora!"}, {"caption": "Pinte bem."}]
+        tracks = [dict(start_frame=0, duration_ms=600, events=[]),
+                  dict(start_frame=61, duration_ms=900,
+                       events=[[22, "p", "MBP", "ctc", 0], [72, "i", "I", "ctc", 0],
+                               [403, "b", "MBP", "estimated", 1]])]
+        edits = [{"operation": kind, "reference_index": i} for i, kind in
+                 enumerate(("omissions", "substitutions", "omissions", "insertions"))]
+        points = qa.review_points(scenes, tracks, edits)
+        self.assertEqual(points[1], dict(scene=2, word=1, first_ctc_ms=1039, last_ctc_ms=1089))
+        self.assertIsNone(points[0]["first_ctc_ms"])
+        self.assertIsNone(points[2]["last_ctc_ms"])
+        self.assertIsNone(points[3])
+        foreign = qa.review_points([{"caption": "naïve"}, scenes[1]], tracks, edits)
+        self.assertIsNone(foreign[0])
+        self.assertEqual(foreign[1], points[1])
+        with self.assertRaises(ValueError):
+            qa.review_points(scenes, tracks[:1], edits)
+
     def test_changed_files_rejected(self):
         for name in ("plan.json", "draft.json", "host/presenter.json", "delivery/manifest.json",
                      "speech.wav"):

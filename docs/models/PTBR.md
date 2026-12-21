@@ -84,6 +84,14 @@ O parâmetro independente `--pace` aceita inteiros de 90 a 100. O padrão 100 co
 
 Para auditar o áudio, transcreva `speech.wav` com o adaptador local e execute `python -B tools/check_diction.py PLANO SHA_PLANO PASTA_DA_ENTREGA ASR SHA_ASR` indicando a pasta que contém `show.json`. Proteja o resultado como texto privado. O relatório compara palavras com acentos, ignorando caixa e pontuação. A taxa de erros do reconhecedor não comprova a naturalidade da voz. Consulte o [ensaio da folha](../testing/PHRASING.md).
 
+## Narração com várias cenas
+
+Use `--narrative` para incluir o fraseado e preparar a entrada de cada cena a partir da segunda. A primeira âncora fonética de cada tomada orienta um olhar breve, uma mudança assimétrica das sobrancelhas e uma transferência de peso entre os ombros. O lado alterna entre cenas. Não há rastreamento de objetos nem controle dos braços. O filtro reduz os picos locais de abertura lateral em até 0,12 unidade de controle. Exige três amostras consecutivas da mesma tomada sem fechamento ou contato significativo. Não altera o áudio.
+
+O recibo registra `narrative=scene_lead_v1` e o hash do módulo. Para remover apenas essa camada, use `--phrasing` no lugar de `--narrative`. As opções de ritmo e as restrições de combinação são as mesmas. A ferramenta `tools/check_phrasing.py` separa o efeito das duas camadas no relatório. Consulte o [ensaio de outono](../testing/NARRATIVE.md).
+
+Quando há trilha fonética vinculada ao recibo, `tools/check_diction.py` acrescenta `review_points` na ordem das edições, com cena e palavra contadas a partir de um. Os tempos em milissegundos são os extremos das âncoras CTC da palavra de referência no áudio montado. Não delimitam todo o som. Inserções e tokenizações incompatíveis ficam sem localização. Palavras sem âncoras conservam índices e recebem tempos nulos.
+
 ## Como interpretar a trilha
 
 Em host/phones.json os tempos estão em ms relativos à tomada. Somar start_frame/60 em segundos à posição local. peaks guarda os picos do classificador. events registra tempo, símbolo acústico, grupo visual, origem e índice de palavra a partir de zero. O alinhamento por programação dinâmica mantém a ordem. ctc preserva uma classe acústica, mapped usa o roteiro e estimated indica uma consoante labial interpolada entre duas âncoras próximas. Há rejeição por divergência elevada, com limiar heurístico sem calibração clínica ou linguística.
