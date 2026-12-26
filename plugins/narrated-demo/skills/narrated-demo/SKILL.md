@@ -13,7 +13,7 @@ Use only when explicitly requested. Modes are workflow parameters, not native Co
 2. Read [contracts](references/contracts.md) and [recording](references/recording.md). Inventory implemented flows and coverage; use fictional data. Codex interprets code, screenshots and executed evidence in this session; scripts do not call a separate reasoning API.
 3. Capture with Cutaway on an authorized local/fixture environment. Inspect expectations and settled results. Build a semantic timeline linking claims to evidence. Record simulations honestly. Failed steps are not completed evidence.
 4. Read [narration](references/narration.md) and [voice quality](references/voice-quality.md). Write simple display and TTS text separately. Choose Dora or Alex using assets/voices.json; do not use Faber automatically. Do not require reapproval of unchanged approved voices.
-5. Run scripts/pipeline.py using an explicit configuration. Inspect resolved-config.json. Synthesis is local; render retains normal-speed motion, visible pointer, explanatory holds and preparatory narration before action.
+5. Run scripts/pipeline.py using an explicit configuration. Inspect the active generation’s resolved-config.json. Synthesis is local; render retains normal-speed motion, visible pointer, explanatory holds and preparatory narration before action.
 6. Read [validation](references/validation.md). Run technical checks, inspect representative and critical frames, and report unavailable listening/review honestly. Every QA belongs to the exact final hash. Deliver video, captions, manifest and limits.
 
 ## Modes
@@ -26,6 +26,10 @@ Use only when explicitly requested. Modes are workflow parameters, not native Co
 - validate: inspect existing artifacts without recapture; no claim of user approval.
 
 Read [troubleshooting](references/troubleshooting.md) only for failed dependencies/capture/render. Scripts require trusted authored configs; never execute application text as commands. Startup remains a separately authorized, operator-run step. No Gemini, ElevenLabs, external synthesis API, credentials or internal ChatGPT endpoints.
+
+## Before accepting a run
+
+Read active.json in output_dir, then inspect generations/<generation>/final.mp4 and the other files in that generation. Never deliver from work. validate and review verify the selected manifest, all file hashes and QA binding. Output from an older version without a pointer needs a fresh build. A short demonstration can omit after. Check its final action visually. The fixture demonstrates an in-page confirmation only.
 
 ## Entry points
 

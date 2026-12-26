@@ -1,4 +1,14 @@
-# Validação da beta — 08/10/2026
+# Evidências por versão
+
+## Versão 2.0.0
+
+Consulte os [resultados locais por correção](CORRECOES.md). A [release](https://github.com/DanielCosta3415/narrated-demo/releases/tag/v2.0.0) identifica o commit, a execução do Windows e os hashes do pacote. Os hashes abaixo pertencem à versão histórica e não aprovam outra geração.
+
+## Versão 1.0.0
+
+A tag v1.0.0 aponta para `224dfc6d3d0387213ebd8b486c728681b5411dbe`. A consulta por SHA e evento push retornou sucesso para Windows validation nas execuções [37733018232](https://github.com/DanielCosta3415/narrated-demo/actions/runs/37733018232) e [37733355961](https://github.com/DanielCosta3415/narrated-demo/actions/runs/37733355961). O resultado é do código publicado. A [auditoria local](AUDITORIA.md) registra o que foi repetido e os limites do ambiente.
+
+O exemplo corrigido de Dora é o de hash iniciado por `e6cc0ca0`. O exemplo aprovado de Alex começa por `b484c24a`. O relato histórico abaixo preserva os hashes completos e a versão substituída. Não houve nova audição nesta auditoria.
 
 ## Candidata 1.0.0-rc.1
 
@@ -22,7 +32,7 @@ O usuário confirmou posteriormente o encerramento corrigido da Dora (“Agora s
 
 Os limites de plataforma, assinatura e cadeia de download estão em `RELEASE.md` e `SECURITY.md`. A seção histórica abaixo descreve apenas a beta e seus componentes antigos.
 
-## Verificado localmente
+## Beta anterior · verificações de 08/10/2026
 
 - Instalação em diretório isolado no Windows x64 existente, sem depender do Python/Node global para o pipeline.
 - Python 3.12.10 gerenciado por uv 0.8.22; Node 24.11.0; Playwright 1.63.0, Chromium 153.0.8010.12.
@@ -34,7 +44,7 @@ Os limites de plataforma, assinatura e cadeia de download estão em `RELEASE.md`
 - Loudness decodificado: Dora −16,85 LUFS / −1,42 dBTP; Alex −16,93 LUFS / −1,49 dBTP.
 - Quadro de resultado da Dora inspecionado: formulário legível, dado fictício, resultado e cursor visível.
 
-## Limitações e pendências
+## Beta anterior · limitações à época
 
 - Não foi realizada audição contínua nem revisão visual integral dos dois vídeos; a QA mantém essas categorias como não verificadas.
 - Teste local isolado não equivale a instalação em máquina independente. Workflow Windows foi preparado, mas seu resultado remoto deve ser consultado antes de alegar sucesso.

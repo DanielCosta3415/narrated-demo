@@ -1,12 +1,38 @@
 name: Windows validation
 on:
   workflow_dispatch:
+  pull_request:
   push:
-    paths: ['tools/**', 'installer/**', 'tests/**', 'plugins/**', '.github/workflows/**']
 permissions:
   contents: read
 jobs:
+  documentation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      runtime: ${{ steps.scope.outputs.runtime }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check local links, manifests, examples and diagrams
+        run: python3 tools/check_docs.py
+      - name: Skip downloads only for documentation-only changes
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          runtime=true
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch && -n "$BASE" ]] &&
+             git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null &&
+             git diff --quiet "$BASE" HEAD -- . ':(exclude)docs/**' ':(exclude,top,glob)*.md'; then
+            runtime=false
+          fi
+          echo "runtime=$runtime" >> "$GITHUB_OUTPUT"
   isolated-runtime:
+    needs: documentation
+    if: needs.documentation.outputs.runtime == 'true'
     runs-on: windows-2025
     timeout-minutes: 30
     steps:
@@ -19,6 +45,12 @@ jobs:
         run: |
           $runtime = Get-Content -LiteralPath "$env:RUNNER_TEMP/NarratedDemo/runtime/runtime.json" -Raw | ConvertFrom-Json
           & $runtime.python tests/test_distribution.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $runtime.python tests/test_delivery.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $runtime.python tests/test_capture.py "$env:RUNNER_TEMP/NarratedDemo/runtime/runtime.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $runtime.python tests/test_media.py "$env:RUNNER_TEMP/NarratedDemo/runtime/runtime.json"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $runtime.python plugins/narrated-demo/skills/narrated-demo/scripts/test_pipeline.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

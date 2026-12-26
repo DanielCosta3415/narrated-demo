@@ -8,6 +8,7 @@ if spec.get("schema_version")!=1 or not spec.get("segments"): raise ValueError("
 out=None; clock=0; provenance=[]
 for item in spec["segments"]:
     path=(Path(a.spec).resolve().parent/item["timeline"]).resolve(); raw=p.read(path)
+    if raw.get("device") or raw.get("input") == "touch": raise ValueError("Desktop capture required")
     if raw.get("version")!=1: raise ValueError("Cutaway v1 required")
     n=item.get("completed_steps",len(raw["steps"]))
     if type(n) is not int or not 0<n<=len(raw["steps"]): raise ValueError("Invalid completed prefix")

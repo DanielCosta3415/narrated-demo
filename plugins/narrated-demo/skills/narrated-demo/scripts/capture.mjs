@@ -1,5 +1,4 @@
 // Uses the vendored Cutaway API, not invented CLI flags.
-import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 const [plan, output, deps, locale='pt-BR'] = process.argv.slice(2);
 if (!plan || !output || !deps) throw new Error('Expected PLAN OUTPUT NODE_RUNTIME [LOCALE]');

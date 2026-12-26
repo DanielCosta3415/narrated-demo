@@ -1,0 +1,74 @@
+# Primeiro tutorial e diagnóstico
+
+[Início](../README.md) · [Fluxos](ARQUITETURA.md) · [Validação](VALIDATION.md)
+
+## Como testar sem acessar um aplicativo real?
+
+Use PowerShell na raiz do checkout em Windows x64 com a instalação já autorizada e concluída. Para outro destino, ajuste apenas a primeira linha. O exemplo cria uma saída exclusiva no diretório temporário. Antes de limpar arquivos temporários, guarde o que desejar conservar.
+
+```powershell
+$arquivo = "$env:LOCALAPPDATA/NarratedDemo/runtime/runtime.json"
+$app = "./plugins/narrated-demo/app"
+$runtime = Get-Content -LiteralPath $arquivo -Raw -ErrorAction Stop | ConvertFrom-Json
+$saida = Join-Path $env:TEMP ("narrated-" + [guid]::NewGuid().ToString("N"))
+& $runtime.python "$app/runtime.py" doctor --runtime $arquivo
+if ($LASTEXITCODE) { throw 'Diagnóstico falhou' }
+& $runtime.python "$app/self_test.py" $arquivo $saida
+if ($LASTEXITCODE) { throw 'Autoteste falhou' }
+$saida
+```
+
+O teste tenta salvar em branco, digita uma descrição e espera o texto final. Examine `recording/timeline.json`, em especial `validationMessages`. Se não houver mensagem no primeiro clique, registre essa lacuna. Use o ponteiro active.json de cada voz para encontrar o MP4 na geração correta. A repetição interna de build verifica reaproveitamento. Uma nova captura exige outra pasta.
+
+## O que entregar?
+
+1. Compare voz e legendas com as ações. Confira preparação, movimento e último estado de cada cena. Na demonstração curta, a fala final é opcional. Confira se o movimento terminou.
+2. Gere amostras e confira o hash do MP4 usando as variáveis da seção anterior.
+
+```powershell
+foreach ($voz in 'Dora','Alex') {
+    & $runtime.python "$app/runtime.py" review --runtime $arquivo --config "$saida/config-$voz.json"
+    if ($LASTEXITCODE) { throw "Falha na revisão de $voz" }
+    $ativo = Get-Content "$saida/$voz/active.json" -Raw -ErrorAction Stop | ConvertFrom-Json
+    $pasta = "$saida/$voz/generations/$($ativo.generation)"
+    $qa = Get-Content "$pasta/qa.json" -Raw -ErrorAction Stop | ConvertFrom-Json
+    $manifesto = Get-Content "$pasta/manifest.json" -Raw | ConvertFrom-Json
+    $hash = (Get-FileHash "$pasta/final.mp4" -Algorithm SHA256).Hash
+    if ($hash -ne $qa.sha256 -or $hash -ne $manifesto.output_sha256) { throw "Revisões divergentes para $voz" }
+    $qa.technical.status
+    "$pasta/final.mp4"
+}
+```
+
+3. Abra as amostras de `review/<id da geração>` na pasta de cada voz e ouça o vídeo completo. O hash acima cobre somente o MP4. Confira também `captions.srt`, `captions.vtt`, a timeline de saída e os tempos finais. Registre o que foi visto e ouvido, o hash e as pendências.
+4. Preserve o conjunto revisado. Para compartilhar, separe mídia e legendas dos arquivos internos com caminhos, dados de tela e roteiro. A publicação depende de decisão própria do responsável.
+
+### E se eu já tiver vídeos da versão 1.0.0?
+
+Preserve os arquivos antigos. Esta revisão lê active.json, confere o manifesto v2 e exige a configuração usada na geração. Um conjunto antigo sem ponteiro não é promovido automaticamente. Execute build com os originais em uma saída dedicada. O cache sem versão é recalculado. A validação técnica em separado não altera o QA arquivado.
+
+Se houver falha, leia a geração que active.json identifica. Não publique arquivos de work nem uma geração não referenciada. Depois de verificar e arquivar uma entrega, defina com o responsável quais versões e capturas reter. O plugin não apaga automaticamente gerações. A trava build.lock é liberada ao fechar o processo, embora o arquivo permaneça.
+
+## Como usar outra aplicação?
+
+Confirme permissão, ambiente e dados. Use o plano criado pelo autoteste como referência de formato. Substitua URL, ações e expectativas. A partir da raiz do plugin, execute cada linha apenas após conferir a saída anterior. Os nomes em maiúsculas representam caminhos a substituir. Use o Python indicado em runtime.json.
+
+```text
+python app/runtime.py capture --runtime RUNTIME --plan PLANO --output CAPTURA_NOVA
+python app/configure.py --runtime RUNTIME --recording CAPTURA_NOVA/timeline.json --units UNIDADES --output SAIDA_NOVA --config CONFIG_NOVA --voice Dora
+python app/runtime.py build --runtime RUNTIME --config CONFIG_NOVA
+python app/runtime.py validate --runtime RUNTIME --config CONFIG_NOVA
+python app/runtime.py review --runtime RUNTIME --config CONFIG_NOVA
+```
+
+Escreva [unidades](../plugins/narrated-demo/skills/narrated-demo/references/contracts.md) depois de conferir a captura. Ajuste project, module, coverage e léxico antes do build. Guarde a configuração fora da árvore do plugin. Se mudar a voz, reveja também a apresentação e a concordância do encerramento.
+
+## O que fazer quando falhar?
+
+| Sintoma | Primeira verificação | Decisão |
+|---|---|---|
+| PowerShell não carrega Common.ps1 | Consulte Get-ExecutionPolicy -List no shell afetado e procure PSSecurityException. | Siga a política do ambiente. Um erro de carregamento invalida testes de rejeição. |
+| Doctor falha | Confira o destino e o primeiro componente ausente. | Preserve a instalação atual. Repare somente com autorização. |
+| EEXIST em frames | Examine o destino da captura. | Escolha diretório novo. Mantenha a captura anterior. |
+| Fala ou cena incompleta | Compare source_span, lead, visual_duration e duration em timeline.json. | Verifique trilhas e diagnóstico em [correções](CORRECOES.md). |
+| Falha após mudança do texto | Verifique active.json e use a configuração da última entrega. | Isole a tentativa. Não combine o MP4 anterior com legendas recém-geradas. |

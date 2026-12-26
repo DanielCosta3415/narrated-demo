@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Como uma geração se torna ativa",
+    "output": "instalacao.html"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "label": "Operador",
+      "type": "frontend"
+    },
+    {
+      "id": "p1",
+      "label": "Instalador",
+      "type": "backend"
+    },
+    {
+      "id": "p2",
+      "label": "Geração",
+      "type": "backend"
+    },
+    {
+      "id": "p3",
+      "label": "Diagnóstico",
+      "type": "backend"
+    },
+    {
+      "id": "p4",
+      "label": "Raiz gerida",
+      "type": "database"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m0",
+      "from": "p0",
+      "to": "p1",
+      "y": 170,
+      "label": "Autoriza o destino"
+    },
+    {
+      "id": "m1",
+      "from": "p1",
+      "to": "p4",
+      "y": 255,
+      "label": "Obtém trava externa exclusiva"
+    },
+    {
+      "id": "m2",
+      "from": "p1",
+      "to": "p2",
+      "y": 340,
+      "label": "Instala em versions"
+    },
+    {
+      "id": "m3",
+      "from": "p1",
+      "to": "p3",
+      "y": 425,
+      "label": "Verifica arquivos e dependências"
+    },
+    {
+      "id": "m4",
+      "from": "p3",
+      "to": "p1",
+      "y": 510,
+      "label": "Confirma importação e versões"
+    },
+    {
+      "id": "m5",
+      "from": "p1",
+      "to": "p4",
+      "y": 595,
+      "label": "Preserva a configuração anterior"
+    },
+    {
+      "id": "m6",
+      "from": "p1",
+      "to": "p4",
+      "y": 680,
+      "label": "Ativa runtime.json"
+    },
+    {
+      "id": "m7",
+      "from": "p1",
+      "to": "p0",
+      "y": 765,
+      "label": "Libera trava e informa destino"
+    }
+  ]
+}

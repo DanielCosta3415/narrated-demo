@@ -14,6 +14,12 @@ Inspect native validationMessage language before major capture. Use isolated gen
 
 Recover partial capture by selecting completed steps only, retaining source hashes and seam state. Join monotonic timelines with explicit offsets, normalized slow-motion and file references. Do not reuse a segment after relevant product/data changes without validating its evidence.
 
-Merge spec: schema_version1, segments array of objects with timeline path and optional completed_steps prefix count. scripts/merge_capture.py rejects incomplete prefixes and mismatched viewport/scale; the operator must verify state continuity and initial pointer seams. Install browser outside sandbox if required by permission policy; PLAYWRIGHT_BROWSERS_PATH can point to an existing authorized browser installation.
+Merge spec: schema_version 1, segments array of objects with timeline path and optional completed_steps prefix count. scripts/merge_capture.py rejects incomplete prefixes and mismatched viewport/scale; the operator must verify state continuity and initial pointer seams. Install browser outside sandbox if required by permission policy; PLAYWRIGHT_BROWSERS_PATH can point to an existing authorized browser installation.
 
 Pointer mapping: CSS position / viewport -> encoded source pixels -> aspect-preserving fit/pad -> output. Overlay arrow/I-beam and click halo, check bounds. Distinguish browser screencast cadence from final CFR encoding and reconstructed pointer cadence.
+
+## What does the bundled page prove?
+
+The [fixture](../assets/fixture.html) runs locally. Step 0 submits an empty required field. Check validationMessages for an actual message. Step 1 types “Pedido fictício” into #description. Step 2 clicks #save and expects “Pedido fictício salvo: Pedido fictício” in #result. This is a DOM change. Persistence requires separate evidence from the target system.
+
+Use a fresh capture directory. Start with a desktop viewport and pointer trace. This plugin rejects device settings and mobile gestures. Use an absolute HTTP, HTTPS or file URL and a nonempty upload path or list of regular files. The self-test checks expectValidation against #description and an empty #result before typing. Keep the capture timeline separate from the composed timeline described in [contracts](contracts.md).

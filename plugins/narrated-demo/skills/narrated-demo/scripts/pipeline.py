@@ -75,6 +75,7 @@ def mapped(t, slow):
     return t-sum(max(0,min(t,s["end"])-s["start"])*(1-1/s["factor"]) for s in slow)
 def capture(c):
     raw=read(c["recording"])
+    if raw.get("device") or raw.get("input") == "touch": raise ValueError("Desktop capture required")
     if raw.get("version")!=1 or raw.get("status")!="complete": raise ValueError("Only completed Cutaway v1 timeline accepted")
     t=copy.deepcopy(raw); slow=t.get("slowMotion",[])
     if not finite(t.get("duration")) or t["duration"]<=0: raise ValueError("capture duration")
@@ -112,7 +113,9 @@ def units(c,t):
         for phase in ("before","during","after"):
             for key in ("text_display","text_tts"):
                 if not isinstance(u.get(phase,{}).get(key),str): raise ValueError("Narration contract")
-            if c["mode"]=="tutorial" and phase!="during" and not u[phase]["text_display"]: raise ValueError("Tutorial before/after required")
+            if c["mode"]=="tutorial" and phase!="during":
+                if not all(u[phase][k].strip() for k in ("text_display","text_tts")):
+                    raise ValueError("Tutorial before/after required")
         if not u.get("grounding"): raise ValueError("Grounding required")
         for g in u["grounding"]:
             if g.get("status") not in {"confirmed","supported_with_limits","unverified"} or not g.get("claim") or not g.get("evidence"): raise ValueError("Grounding contract")
@@ -123,10 +126,14 @@ def units(c,t):
 def cached(path,sig):
     side=Path(str(path)+".cache.json")
     if not Path(path).is_file() or not side.is_file(): return False
-    data=read(side); return data.get("signature")==sig and data.get("sha256")==digest(path)
-def mark(path,sig): write(str(path)+".cache.json",{"signature":sig,"sha256":digest(path)})
+    try: data=read(side)
+    except ValueError: return False
+    return isinstance(data,dict) and data.get("schema_version")==1 and data.get("signature")==sig and data.get("sha256")==digest(path)
+def mark(path,sig): write(str(path)+".cache.json",{"schema_version":1,"signature":sig,"sha256":digest(path)})
 def synthesize(c,p,text,out):
     import importlib.metadata as md
+    from native_runtime import prepare
+    prepare()
     import soundfile as sf
     from kokoro_onnx import Kokoro
     if md.version("kokoro-onnx") != p["engine_version"]:
@@ -134,7 +141,7 @@ def synthesize(c,p,text,out):
     spoken=text
     for a,b in c["lexicon"].items(): spoken=spoken.replace(a,b)
     sig=signature({"profile":p,"model":digest(c["model"]),"voices":digest(c["voices"]),"text":spoken})
-    target=out/"audio"/(sig+".wav"); target.parent.mkdir(exist_ok=True)
+    target=out/"audio"/(sig+".wav"); target.parent.mkdir(parents=True, exist_ok=True)
     if not cached(target,sig):
         if not hasattr(synthesize,"engines"): synthesize.engines={}
         key=(c["model"],c["voices"])
@@ -174,7 +181,8 @@ def schedule(c,t,us,out,p):
         during=lead+q((visual-dw)/2) if visual-dw>4 else lead+.1
         after=max(lead+visual+.18,during+dw+.18 if dw else 0)
         offsets={"before":.15,"during":during,"after":after}
-        duration=q(max(offsets[k]+a["window"] for k,a in voices.items())+.25)
+        speech_end=max(offsets[k]+a["window"] for k,a in voices.items())
+        duration=q(max(lead+visual,speech_end)+.25)
         part={"id":u["id"],"chapter":u["chapter"],"title":u["title"],"start":clock,"duration":duration,"source_span":[begin,end],"lead":lead,"visual_duration":visual,"utterances":[],"grounding":u["grounding"]}
         for k,a in voices.items():
             a=dict(a,phase=k,start=clock+offsets[k],end=clock+offsets[k]+a["duration"])
@@ -235,6 +243,8 @@ def measure(c,path):
     result=execute([c["ffmpeg"],"-hide_banner","-i",path,"-vn","-af",f"loudnorm=I={c['lufs']}:TP={c['true_peak']}:LRA=11:print_format=json","-f","null","-"])
     text=result.stderr; return json.loads(text[text.rfind("{"):text.rfind("}")+1])
 def render(c,t,tl,out):
+    from native_runtime import prepare
+    prepare()
     import numpy as np
     import soundfile as sf
     master=source(c,t,out); clips=[]
@@ -277,6 +287,39 @@ def render(c,t,tl,out):
     validate(c,out/"final.new.mp4",tl,out/"qa.new.json")
     (out/"final.new.mp4").replace(out/"final.mp4"); qa=read(out/"qa.new.json"); qa["output"]=str(out/"final.mp4"); write(out/"qa.json",qa)
     return out/"final.mp4"
+def decoded_frames(c, path, stream):
+    result = execute([c["ffprobe"], "-v", "error", "-select_streams", stream,
+                      "-show_frames", "-show_entries",
+                      "frame=best_effort_timestamp_time,nb_samples", "-of", "json", path])
+    return json.loads(result.stdout)["frames"]
+
+def check_track_bounds(pts, fps, audio, rate, tl):
+    # CFR video ends one frame after the last presentation timestamp.
+    # AAC may include up to one padded frame at 48 kHz.
+    epsilon = 1e-5
+    if len(pts) < 2 or not all(map(math.isfinite, pts)) or any(
+            abs(b-a-1/fps) > epsilon for a,b in zip(pts,pts[1:])):
+        raise ValueError("Decoded cadence mismatch")
+    video_end = pts[-1] + 1/fps
+    if abs(pts[0]) > epsilon or abs(video_end-tl["duration"]) > epsilon:
+        raise ValueError("Decoded video bounds mismatch")
+    if not audio or rate <= 0:
+        raise ValueError("Missing decoded audio")
+    start = end = float(audio[0]["best_effort_timestamp_time"])
+    for frame in audio:
+        at = float(frame["best_effort_timestamp_time"])
+        samples = int(frame["nb_samples"])
+        if not math.isfinite(at) or samples <= 0 or abs(at-end) > 1/rate + epsilon:
+            raise ValueError("Invalid decoded audio continuity")
+        end = at + samples/rate
+    tolerance = 1024/rate + epsilon
+    if abs(start) > tolerance or abs(end-tl["duration"]) > tolerance:
+        raise ValueError("Decoded audio bounds mismatch")
+    if any(s["start"] < start-epsilon or s["end"] > end+epsilon for s in tl["speech"]):
+        raise ValueError("Speech outside decoded audio")
+    return {"video_start": pts[0], "video_end": video_end,
+            "audio_start": start, "audio_end": end, "audio_tolerance": tolerance}
+
 def validate(c,path,tl,target):
     for part in tl["parts"]:
         preparatory=[u for u in part["utterances"] if u["phase"]=="before"]
@@ -287,9 +330,10 @@ def validate(c,path,tl,target):
     v=next(z for z in info["streams"] if z["codec_type"]=="video")
     if (v["width"],v["height"])!=(c["width"],c["height"]): raise ValueError("Resolution mismatch")
     if abs(float(info["format"]["duration"])-tl["duration"])>.2: raise ValueError("Duration mismatch")
-    frames=json.loads(execute([c["ffprobe"],"-v","error","-select_streams","v:0","-show_frames","-show_entries","frame=best_effort_timestamp_time","-of","json",path]).stdout)["frames"]
+    frames=decoded_frames(c,path,"v:0")
     pts=[float(z["best_effort_timestamp_time"]) for z in frames]
-    if len(pts)<2 or any(abs(b-a-1/c["fps"])>1e-5 for a,b in zip(pts,pts[1:])): raise ValueError("Decoded cadence mismatch")
+    rate=int(next(z["sample_rate"] for z in info["streams"] if z["codec_type"]=="audio"))
+    bounds=check_track_bounds(pts,c["fps"],decoded_frames(c,path,"a:0"),rate,tl)
     for key in ("speech","captions"):
         rows=tl[key]
         if any(z["start"]<0 or z["end"]<=z["start"] or z["end"]>tl["duration"]+.001 for z in rows): raise ValueError("Invalid windows")
@@ -297,6 +341,7 @@ def validate(c,path,tl,target):
     m=measure(c,path)
     if abs(float(m["input_i"])-c["lufs"])>1 or float(m["input_tp"])>c["true_peak"]: raise ValueError("Loudness mismatch")
     qa={"schema_version":1,"output":str(path),"sha256":digest(path),"config_sha256":signature(c),"timeline_sha256":signature(tl),"verified_at":datetime.now(timezone.utc).isoformat(),"technical":{"status":"pass","decode":"pass","decoded_frames":len(pts),"cadence":"pass","metadata":info,"loudness":m},"visual_sampling":{"status":"not_verified"},"continuous_audiovisual":{"status":"not_verified"},"perceptual_listening":{"status":"not_verified"},"user_approval":{"status":"not_verified"}}
+    qa["technical"]["decoded_bounds"]=bounds
     write(target,qa); return qa
 def environment(c):
     import importlib.metadata as md
@@ -305,20 +350,66 @@ def environment(c):
         try: versions[name]=md.version(name)
         except md.PackageNotFoundError: versions[name]="missing"
     return {"python":sys.version,"executables":{k:c[k] for k in ("ffmpeg","ffprobe")},"versions":versions}
+def build(c, config_path):
+    from delivery import build_lock, publish
+    root = Path(c["output_dir"])
+    with build_lock(root):
+        work = root / "work"
+        script_hash = digest(__file__)
+        inputs = {key: digest(c[key]) for key in ("recording", "units", "model", "voices")}
+        p = profile(c)
+        write(work / "resolved-config.json", dict(c, resolved_profile=p))
+        t = capture(c)
+        us = units(c, t)
+        tl = schedule(c, t, us, work, p)
+        render(c, t, tl, work)
+        if script_hash != digest(__file__) or any(digest(c[k]) != h for k, h in inputs.items()):
+            raise ValueError("Inputs changed during build")
+        stages = [work / "source.mp4"]
+        stages.extend(work / f"clip-{i:03}.mp4" for i in range(len(tl["parts"])))
+        for speech in tl["speech"]:
+            audio = Path(speech["audio"])
+            stages.extend((audio, audio.with_suffix(".48k.wav")))
+        cache = {str(file.relative_to(work).as_posix()): read(str(file)+".cache.json")
+                 for file in sorted(set(stages))}
+        manifest = {
+            "stage": "complete", "status": "pass", "environment": environment(c),
+            "config": c, "resolved_profile": p, "inputs": inputs, "stages": cache,
+            "script_sha256": script_hash,
+            "capture_origin": "CDP variable cadence, pointer reconstructed at output cadence",
+            "coverage": c.get("coverage", []),
+            "command": ["python", "pipeline.py", "build", str(Path(config_path).resolve())],
+        }
+        return publish(work, c, manifest)
+
+
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument("command",choices=["build","validate","sample","doctor"]); ap.add_argument("config"); a=ap.parse_args()
-    c=load_config(a.config); require_tools(c,a.command in {"build","sample"}); out=Path(c["output_dir"]); out.mkdir(parents=True,exist_ok=True)
-    if a.command=="doctor": print(json.dumps(environment(c),indent=2)); return
-    if a.command=="validate": validate(c,out/"final.mp4",read(out/"timeline.json"),out/"qa.json"); return
-    if a.command=="build" and c["mode"] in {"validate","select-voice"}:
-        raise ValueError("Use validate/sample command for the chosen non-build mode")
-    p=profile(c); write(out/"resolved-config.json",dict(c,resolved_profile=p))
-    if a.command=="sample":
-        text=c.get("sample_text",f"Olá, o meu nome é {p['display_name']}. Neste vídeo apresentarei um sistema de exemplo.")
-        print(json.dumps(synthesize(c,p,text,out),ensure_ascii=False)); return
-    t=capture(c); us=units(c,t); tl=schedule(c,t,us,out,p); final=render(c,t,tl,out)
-    manifest={"schema_version":1,"stage":"complete","status":"pass","environment":environment(c),"config":c,"resolved_profile":p,"inputs":{k:digest(c[k]) for k in ("recording","units","model","voices")},"script_sha256":digest(__file__),"output":str(final),"output_sha256":digest(final),"capture_origin":"CDP variable cadence, pointer reconstructed at output cadence","coverage":c.get("coverage",[]),"command":["python","pipeline.py","build",str(Path(a.config).resolve())]}
-    write(out/"manifest.json",manifest); print(str(final))
+    from delivery import active, build_lock
+    ap = argparse.ArgumentParser()
+    ap.add_argument("command", choices=["build", "validate", "sample", "doctor"])
+    ap.add_argument("config")
+    a = ap.parse_args()
+    c = load_config(a.config)
+    require_tools(c, a.command in {"build", "sample"})
+    root = Path(c["output_dir"])
+    if a.command == "doctor":
+        print(json.dumps(environment(c), indent=2))
+    elif a.command == "validate":
+        out = active(c)
+        with tempfile.TemporaryDirectory(dir=root) as temp:
+            validate(c, out/"final.mp4", read(out/"timeline.json"), Path(temp)/"qa.json")
+        print("Verified", out/"final.mp4")
+    elif a.command == "sample":
+        p = profile(c)
+        text = c.get("sample_text", f"Olá, o meu nome é {p['display_name']}. Neste vídeo apresentarei um sistema de exemplo.")
+        with build_lock(root):
+            print(json.dumps(synthesize(c, p, text, root/"samples"), ensure_ascii=False))
+    else:
+        if c["mode"] in {"validate", "select-voice"}:
+            raise ValueError("Use validate/sample command for the chosen non-build mode")
+        print(build(c, a.config))
+
+
 if __name__=="__main__":
     try: main()
     except Exception as e: print(f"{type(e).__name__}: {e}",file=sys.stderr); sys.exit(1)

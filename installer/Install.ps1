@@ -6,6 +6,9 @@ $pluginRoot = if (Test-Path -LiteralPath "$sourceRoot/plugin.json") { $sourceRoo
 if ($env:OS -ne 'Windows_NT' -or -not [Environment]::Is64BitOperatingSystem -or $env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { throw 'Supported platform: Windows x64.' }
 if (-not $AcceptDownloads -and (Read-Host 'Baixar Python, Node, Chromium, bibliotecas e modelos locais? Digite SIM') -ne 'SIM') { throw 'Instalação cancelada.' }
 $managedRoot = Get-SafeRoot $Destination
+$savedEnv = @{}
+$lock = Enter-InstallationLock $managedRoot
+try {
 if ((Test-Path -LiteralPath $managedRoot) -and @(Get-ChildItem -LiteralPath $managedRoot -Force).Count -gt 0) { $null = Assert-Owned $managedRoot }
 New-Item -ItemType Directory -Force -Path $managedRoot | Out-Null
 if (-not (Test-Path -LiteralPath "$managedRoot/.narrated-demo-owner.json")) { Write-JsonAtomic "$managedRoot/.narrated-demo-owner.json" @{app='narrated-demo';root=$managedRoot;schema_version=1} }
@@ -14,10 +17,7 @@ $generation = [Guid]::NewGuid().ToString('N').Substring(0,8)
 $installRoot = Get-SafeRoot (Join-Path $managedRoot "versions/$version-$generation")
 New-Item -ItemType Directory -Force -Path $installRoot | Out-Null
 New-Item -ItemType Directory -Force -Path "$managedRoot/downloads" | Out-Null
-$lock = [IO.File]::Open("$managedRoot/install.lock", 'OpenOrCreate', 'ReadWrite', 'None')
-$savedEnv = @{}
 foreach ($name in @('UV_PYTHON_INSTALL_DIR','UV_CACHE_DIR','UV_PYTHON_BIN_DIR','PLAYWRIGHT_BROWSERS_PATH')) { $savedEnv[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
-try {
 function Download-Verified($Url, $Name, $Hash) {
     $target = Join-Path $managedRoot "downloads/$Name"
     if ((Test-Path -LiteralPath $target) -and (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -eq $Hash) { return $target }
@@ -63,6 +63,7 @@ Write-JsonAtomic "$managedRoot/runtime.json" $config
 Write-Host "Dependencias instaladas. Configuracao: $managedRoot/runtime.json"
 Write-Host 'Codex integration and audiovisual review are separate steps.'
 } finally {
-    foreach ($name in $savedEnv.Keys) { [Environment]::SetEnvironmentVariable($name, $savedEnv[$name], 'Process') }
-    $lock.Dispose()
+    try {
+        foreach ($name in $savedEnv.Keys) { [Environment]::SetEnvironmentVariable($name, $savedEnv[$name], 'Process') }
+    } finally { $lock.Dispose() }
 }

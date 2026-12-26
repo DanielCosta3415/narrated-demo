@@ -1,5 +1,12 @@
 # Histórico
 
+## 2.0.0
+
+- [Treze correções](docs/CORRECOES.md) com testes de regressão para captura, tempo, voz, entrega e manutenção.
+- A entrega ativa agora fica em `generations/<id>`, apontada por `active.json`. Guarde os arquivos anteriores e execute um novo build para obter um manifesto v2.
+- A captura aceita somente desktop. A validação rejeita fases obrigatórias sem texto ou fala, trilhas incompletas e alterações de legendas.
+- A integração contínua verifica documentação em PRs e pushes. [Mapas de arquitetura](docs/ARQUITETURA.md) e [operação](docs/OPERACAO.md) atualizados.
+
 ## 1.0.0
 
 - Concordância do encerramento: Dora diz “Obrigada”; Alex mantém “Obrigado”, com teste de regressão.

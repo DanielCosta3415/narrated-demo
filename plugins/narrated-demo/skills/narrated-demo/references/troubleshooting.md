@@ -8,3 +8,11 @@
 - Cache mismatch: dependent stage signature changes; retain old artifact, create replacement atomically. Never trust presence alone.
 - Font missing: configured installed fallback; no Windows font redistribution.
 - Cadence violation/decode failure: do not deliver as passed; preserve valid prior video and report precise stage.
+
+## Which files should I keep after a failure?
+
+- EEXIST under recording/frames means the recorder found an existing folder. Use a new output path and keep the old capture intact.
+- If the last action disappears, inspect lead, visual_duration and duration in timeline.json. Compare decoded_bounds with the intended timing and inspect the final frame.
+- If a render fails, do not pair the remaining video with newly written captions. Compare the previous manifest and QA with the retained delivery. Follow [validation](validation.md) before reuse.
+
+If review reports a mismatch, preserve the entire generation, inspect active.json, and rebuild from trusted inputs. Do not edit the recorded hashes. A native import failure needs a working Microsoft Visual C++ x64 environment. Run doctor with the installed Python and check the reported runtime.

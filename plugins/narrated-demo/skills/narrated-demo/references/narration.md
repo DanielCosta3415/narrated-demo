@@ -9,3 +9,7 @@ Prepare normal-speed source spans; lead hold lasts through preparatory speech an
 Greeting and closing are authored units linked to an appropriate still frame; don't claim unseen implemented integrations. Short demo may omit during commentary. Reuse valid capture for revise-narration, but regenerate affected captions, sync and QA.
 
 Check grammatical agreement in both narration and captions: Dora closes with “Obrigada por acompanhar”; Alex closes with “Obrigado por acompanhar”. Changing the narrator requires reviewing these authored phrases, not only switching the voice profile.
+
+## How do I check the last action?
+
+Use the [fixture example](../assets/units.example.json) only after matching its steps to your capture. For the full three-step example, say “A página mostra a confirmação do pedido fictício” only after observing the final message. Avoid claiming that a server stored data. In demo mode, after is optional. The scheduler reserves the longer of the full action including its lead and the speech windows, plus an ending margin. Confirm the last state visually.

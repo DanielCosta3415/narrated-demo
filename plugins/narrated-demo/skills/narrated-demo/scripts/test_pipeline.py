@@ -2,6 +2,9 @@
 import copy, json, os, tempfile, unittest
 from pathlib import Path
 import pipeline as p
+import subprocess
+import sys
+from unittest.mock import patch
 
 class Contracts(unittest.TestCase):
     def setUp(self):
@@ -53,6 +56,67 @@ class Contracts(unittest.TestCase):
             p.schedule(c,t,[u],out,p.profile(c)); self.assertNotEqual(old,p.digest(out/"captions.srt"))
             self.assertTrue((out/"captions.vtt").read_text().startswith("WEBVTT"))
         finally: p.synthesize=original
+    def test_short_speech_preserves_visual_end(self):
+        c=p.load_config(self.config())
+        c["mode"]="demo"
+        t={"steps":[{"start":0,"expectationEnd":10}]}
+        for active in ("before","during"):
+            u=p.read(p.ROOT/"assets/units.example.json")["units"][0]
+            for phase in ("before","during","after"):
+                text="Oi" if phase==active else ""
+                u[phase]={"text_display":text,"text_tts":text}
+            with patch.object(p,"synthesize",return_value={"duration":.5}):
+                part=p.schedule(c,t,[u],self.root,p.profile(c))["parts"][0]
+            self.assertGreaterEqual(part["duration"],part["lead"]+10+.25)
+
+    def test_tutorial_requires_both_text_fields(self):
+        c=p.load_config(self.config())
+        c["units"]=str(self.root/"units.json")
+        for phase in ("before","after"):
+            for key in ("text_display","text_tts"):
+                for value in ("","   "):
+                    u=p.read(p.ROOT/"assets/units.example.json")
+                    u["units"][0][phase][key]=value
+                    p.write(c["units"],u)
+                    with self.assertRaisesRegex(ValueError,"Tutorial before/after"):
+                        p.units(c,{"steps":[{}]})
+
+    def test_decoded_track_bounds(self):
+        pts=[i/60 for i in range(60)]
+        audio=[{"best_effort_timestamp_time":round(i*1024/48000,6),"nb_samples":1024}
+               for i in range(47)]
+        tl={"duration":1,"speech":[{"start":.15,"end":.99}]}
+        bounds=p.check_track_bounds(pts,60,audio,48000,tl)
+        self.assertAlmostEqual(bounds["video_end"],1)
+        self.assertGreater(bounds["audio_end"],1)
+        for video,sound,error in (
+            (pts[:-1],audio,"video bounds"),
+            ([x+.1 for x in pts],audio,"video bounds"),
+            (pts,audio[:-10],"audio bounds"),
+            (pts,audio[:-1],"Speech outside"),
+            (pts,audio[:12]+audio[13:],"continuity"),
+            (pts,[],"Missing decoded audio"),
+        ):
+            with self.assertRaisesRegex(ValueError,error):
+                p.check_track_bounds(video,60,sound,48000,tl)
+
+    def test_source_provenance(self):
+        left=self.root/"left"
+        right=self.root/"right"
+        left.mkdir()
+        right.mkdir()
+        for name in ("v5_build.py","v5_merge.py","v5_review.py"):
+            (left/name).write_bytes(b"a")
+        (right/"v5_build.py").write_bytes(b"a")
+        (right/"v5_merge.py").write_bytes(b"b")
+        (right/"v5_voice.py").write_bytes(b"c")
+        report=self.root/"report.json"
+        subprocess.run([sys.executable,str(Path(__file__).with_name("audit_sources.py")),
+                        str(left),str(right),str(report)],check=True)
+        rows=p.read(report)
+        self.assertEqual([r["status"] for r in rows],["equal","different","missing","missing","missing"])
+        self.assertEqual([r["same"] for r in rows],[True,False,False,False,False])
+
     def test_demo_tutorial_contract(self):
         c=p.load_config(self.config()); c["units"]=str(self.root/"units.json")
         u=p.read(p.ROOT/"assets/units.example.json"); u["units"][0]["before"]={"text_display":"","text_tts":""}; p.write(c["units"],u)

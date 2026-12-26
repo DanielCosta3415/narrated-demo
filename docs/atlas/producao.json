@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Da captura ao vídeo revisado",
+    "output": "producao.html"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "label": "Autor",
+      "type": "frontend"
+    },
+    {
+      "id": "p1",
+      "label": "Cutaway",
+      "type": "backend"
+    },
+    {
+      "id": "p2",
+      "label": "Pipeline",
+      "type": "backend"
+    },
+    {
+      "id": "p3",
+      "label": "FFmpeg",
+      "type": "backend"
+    },
+    {
+      "id": "p4",
+      "label": "Entrega",
+      "type": "database"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m0",
+      "from": "p0",
+      "to": "p1",
+      "y": 170,
+      "label": "Envia plano desktop"
+    },
+    {
+      "id": "m1",
+      "from": "p1",
+      "to": "p0",
+      "y": 255,
+      "label": "Retorna imagens e evidências"
+    },
+    {
+      "id": "m2",
+      "from": "p0",
+      "to": "p2",
+      "y": 340,
+      "label": "Associa passos, falas e voz"
+    },
+    {
+      "id": "m3",
+      "from": "p2",
+      "to": "p4",
+      "y": 425,
+      "label": "Reserva saída com build.lock"
+    },
+    {
+      "id": "m4",
+      "from": "p2",
+      "to": "p3",
+      "y": 510,
+      "label": "Compõe cenas e áudio em work"
+    },
+    {
+      "id": "m5",
+      "from": "p3",
+      "to": "p2",
+      "y": 595,
+      "label": "Retorna vídeo e medições"
+    },
+    {
+      "id": "m6",
+      "from": "p2",
+      "to": "p4",
+      "y": 680,
+      "label": "Grava geração após validar trilhas"
+    },
+    {
+      "id": "m7",
+      "from": "p2",
+      "to": "p4",
+      "y": 765,
+      "label": "Confere hashes e troca active.json"
+    },
+    {
+      "id": "m8",
+      "from": "p4",
+      "to": "p0",
+      "y": 850,
+      "label": "Disponibiliza revisão por geração"
+    }
+  ]
+}

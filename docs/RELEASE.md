@@ -4,6 +4,12 @@
 
 Distribuição Windows x64 do plugin, runtime local e pipeline de tutoriais PT-BR com Dora/Alex. Não é uma garantia de ausência de bugs nem uma certificação universal para todos os agentes e sistemas operacionais.
 
+## Versão 2.0.0
+
+A publicação exige os dois jobs de Windows validation aprovados na revisão entregue, inclusive instalação isolada, captura, síntese das duas vozes, reparo e rollback. Compare o SHA da tag e do manifesto, valide cada arquivo e os hashes baixados. Interrompa se houver divergência, teste obrigatório omitido ou dado privado no pacote. As notas da release registram os resultados específicos da revisão. A distribuição inclui código e documentação. Os vídeos de teste ficam fora do pacote. As aprovações de áudio da versão anterior permanecem restritas aos hashes históricos.
+
+Para voltar à 1.0.0, preserve as saídas, escolha o plugin da tag anterior e use o runtime compatível em destino próprio. O rollback do instalador troca a geração do runtime, sem reverter o código do plugin ou converter os manifestos. Confira o diagnóstico e execute o autoteste antes de voltar a usar a instalação. Se houver falha após a publicação, sinalize a versão afetada e publique uma correção com nova tag.
+
 ## Gate para 1.0.0
 
 - Testes de distribuição e pipeline aprovados no commit exato.
@@ -16,3 +22,16 @@ Distribuição Windows x64 do plugin, runtime local e pipeline de tutoriais PT-B
 - Versão da integração testada e limites documentados. Publicação no diretório universal, assinatura Authenticode e outros sistemas são canais/compatibilidades separados, não condições ficticiamente concluídas.
 
 Não promover a candidata se qualquer gate relevante falhar. Revisões de voz devem registrar o hash do vídeo aprovado; qualquer alteração posterior no vídeo invalida essa aprovação. Uma atualização de componentes requer novos testes.
+
+## Que evidências guardar para outra versão?
+
+| Verificação | Evidência mínima |
+|---|---|
+| Revisão | SHA da tag, árvore limpa e link para a execução de [Windows validation](../.github/workflows/test.yml) no mesmo SHA. PR e push validam documentação. Despacho manual executa também o Windows. |
+| Instalação | Destino novo, resultado do diagnóstico, caminho de geração antes e depois do reparo, rollback e teste de arquivo recuperável. |
+| Mídia | Por voz, MP4 e SHA-256, QA, legendas, revisão do último estado e registro do que foi efetivamente ouvido. |
+| Distribuição | Em checkout limpo, execute `python tools/package_release.py`. Compare entradas do ZIP com FILES.json e o hash do ZIP com SHA256SUMS.txt. Inclua os [avisos](../THIRD_PARTY.md). |
+
+Registre a decisão sobre cada risco aberto na [auditoria](AUDITORIA.md). Um novo pacote que inclua estes guias terá conteúdo diferente do ZIP histórico. Mantenha separados os resultados por revisão.
+
+Consulte os [testes de regressão e resultados locais](CORRECOES.md). Antes de uma nova versão, revise a mudança de caminho de saída com os consumidores e repita os testes sobre o SHA de publicação.

@@ -19,6 +19,19 @@ function Get-SafeRoot([string]$Path) {
     }
     return $resolved
 }
+function Enter-InstallationLock([string]$Root) {
+    # Keep the lock outside the runtime so archiving can hold it through the move.
+    # Never unlink it after closing: a new owner could already have opened it.
+    $Root = Get-SafeRoot $Root
+    $path = Get-SafeRoot "$Root.narrated-demo.lock"
+    $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($path))
+    try {
+        return [IO.File]::Open($path, 'OpenOrCreate', 'ReadWrite', 'None')
+    } catch [IO.IOException] {
+        if (($_.Exception.HResult -band 0xffff) -ne 32) { throw }
+        throw 'Narrated Demo maintenance is already in progress for this destination.'
+    }
+}
 function Assert-Owned([string]$Root) {
     $Root = Get-SafeRoot $Root
     $marker = Join-Path $Root '.narrated-demo-owner.json'

@@ -2,9 +2,10 @@
 import argparse, json
 from pathlib import Path
 import pipeline as p
+from delivery import active
 ap=argparse.ArgumentParser(); ap.add_argument("config"); a=ap.parse_args()
-c=p.load_config(a.config); out=Path(c["output_dir"]); video=out/"final.mp4"; timeline=p.read(out/"timeline.json")
-root=out/"review"; root.mkdir(exist_ok=True); samples=[]
+c=p.load_config(a.config); out=active(c); video=out/"final.mp4"; timeline=p.read(out/"timeline.json")
+root=Path(c["output_dir"])/"review"/out.name; root.mkdir(parents=True, exist_ok=True); samples=[]
 for i,part in enumerate(timeline["parts"]):
     for label,at in (("before",part["start"]+.2),("result",min(part["start"]+part["lead"]+part["visual_duration"]+.1,part["start"]+part["duration"]-.1))):
         target=root/f"{i:03}-{label}.png"

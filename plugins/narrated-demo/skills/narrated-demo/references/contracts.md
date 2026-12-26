@@ -1,6 +1,6 @@
 # Contracts v1
 
-All owned JSON uses schema_version: 1. External Cutaway v0.2.0 timeline uses version: 1; adapt deliberately, do not relabel it as a skill contract.
+Configuration, units, output timeline, active.json, cache entries and QA use schema_version 1. The delivery manifest uses schema_version 2. Unversioned cache entries are rebuilt. External Cutaway v0.2.0 timeline uses version: 1; adapt deliberately, do not relabel it as a skill contract.
 
 Config: assets/config.example.json; paths relative to configuration file. Executables are explicit paths or PATH names, never shell strings. No credentials or arbitrary startup hooks. Resolved configuration and hashes are persisted per run. Mode enum: demo/tutorial/revise-narration/select-voice/resume/validate.
 
@@ -12,6 +12,23 @@ Capture: frames with t/file; pointer points t/x/y in CSS pixels; clicks; cursors
 
 Output timeline contains parts, source spans, holds, global speech/caption windows and total duration. Before speech must finish before motion starts. Speech/captions ordered and nonoverlapping. Time mapping normalizes explicit Cutaway slowdown only; not arbitrary speed-up.
 
-Manifest: exact tool versions, input/output hashes, config, stage signatures and status. Cache hit requires input signature AND output hash. Model/voice/text => audio; capture => source; pacing/text => composition; subtitles/output => final QA. A changed final file invalidates all prior whole-file QA.
+manifest.json records environment, resolved profile, configuration, input hashes for recording, units, model and voices, pipeline hash, final MP4 hash, coverage and status. stages lists the active cache signatures and digests. artifacts binds the MP4, QA, timeline, resolved configuration and SRT, VTT and ASS files. active.json binds the manifest digest and generation ID. Consumers must resolve the pointer once and verify the selected generation. Cache hit requires input signature AND output hash. Model/voice/text => audio; capture => source; pacing/text => composition; subtitles/output => final QA. A changed final file invalidates all prior whole-file QA.
 
 QA status enum: pass/fail/not_verified. Categories: technical integrity, visual sampling, continuous audiovisual review, perceptual listening, user approval. Technical success never upgrades other categories. Reuse visual review only with identical visual-clips/layout hashes and disclose reuse.
+
+## Which file belongs to which step?
+
+| File | Producer | Consumer |
+|---|---|---|
+| recording/timeline.json and frames | capture.mjs | pipeline.capture reads the Cutaway version, complete status and PNG paths |
+| units.json | Author | pipeline.units checks ordered step indices, phases and grounding fields |
+| config.json | configure.py or author | pipeline.load_config resolves paths relative to the config |
+| timeline.json and captions | pipeline.schedule | render, validate and review use the scheduled timeline |
+| final.mp4 and qa.json | render and validate | Reviewer checks the video hash, configuration and schedule |
+| manifest.json | Successful build | Delivery owner checks inputs and final hash |
+
+Use zero-based steps. The [example units](../assets/units.example.json) cover only the first click of the self-test. For the entire example, use steps [0, 1, 2] and author the typing and confirmation as in app/self_test.py. Confirm the expectation in your recording before changing grounding to confirmed or marking coverage demonstrated. Configuration mode and command are separate. Use build for tutorial, demo, resume or revise-narration, sample for voice comparison, and validate for existing output. Tutorial mode requires both display text and speech after trimming whitespace for before and after. Verify that both express the same meaning.
+
+## Storage and migration
+
+Build locks output_dir/build.lock, reuses intermediates in work and copies the finished set to generations/<id>. The pointer changes only after verification. The old layout stays untouched. Retain your original capture and units, then build a new generation before validate or review. Review samples are separate in review/<id>. Sample WAVs are in samples/audio. Inputs and intermediate paths are provenance, not portable media dependencies.

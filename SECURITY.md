@@ -9,3 +9,11 @@ Python e npm possuem locks; arquivos diretos são verificados por hash. uv e Pla
 O instalador recusa raízes amplas, junctions e pastas não identificadas como da ferramenta. Cada reparo prepara outra geração e só ativa o resultado depois do diagnóstico. A desinstalação é recuperável. Não execute a instalação como administrador por padrão.
 
 Relate problemas sem dados sensíveis pela seção Issues do repositório. Não publique um segredo ou exploração detalhada em uma issue pública: primeiro contate o mantenedor pelos canais do perfil GitHub. Não há promessa de prazo de atendimento ou auditoria independente de segurança.
+
+## O que revisar antes de compartilhar uma pasta?
+
+O plano pode conter URLs e textos digitados. PNGs e a gravação mostram a tela. As timelines podem incluir mensagens de validação e caminhos. A configuração resolvida e o manifesto apontam para arquivos locais. Confira também cópias antigas, arquivos temporários e a pasta arquivada pela desinstalação.
+
+Separe os arquivos destinados ao público, revise tela, áudio e legendas e combine a retenção com o responsável pelos dados. A remoção do plugin não elimina automaticamente as saídas. Para recuperar uma execução sem misturar versões, consulte o [guia de operação](docs/OPERACAO.md).
+
+A ativação local usa hashes para identificar arquivos da mesma geração. Eles não autenticam quem escreveu a pasta. Restrinja o acesso ao destino. A manutenção usa trava externa e o build usa uma trava por saída. Use sempre pastas locais confiáveis e preserve também os dados de trabalho conforme a política de retenção.

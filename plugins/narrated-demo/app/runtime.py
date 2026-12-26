@@ -42,8 +42,14 @@ def doctor(runtime):
         versions[key] = result.stdout.splitlines()[0]
     if "3.12.10" not in versions["python"] or versions["node"] != "v24.11.0":
         raise ValueError("Unsupported Python/Node version")
-    imports = "import kokoro_onnx,soundfile,numpy,PIL,onnxruntime; from importlib.metadata import version; assert version('kokoro-onnx')=='0.6.1'"
-    subprocess.run([runtime["python"], "-c", imports], check=True)
+    probe = subprocess.run([runtime["python"], str(SKILL / "scripts/native_runtime.py")],
+                           capture_output=True, text=True)
+    if probe.returncode:
+        raise ValueError(f"Native import probe failed ({probe.returncode}). Check Visual C++ x64 runtime. {probe.stderr[-500:]}")
+    versions["native_runtime"] = probe.stdout.strip()
+    versions["onnxruntime"] = "1.30.0"
+    if probe.stderr:
+        print(probe.stderr[-500:], file=sys.stderr)
     browser_root = Path(runtime["browsers"])
     if not list(browser_root.glob("chromium-1243/**/chrome.exe")):
         raise ValueError("Chromium 1243 missing")
