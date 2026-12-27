@@ -10,7 +10,7 @@ Continuação local do checkpoint 35, revisão 73055f5. A referência para as am
 - Picos próximos competem por intensidade num intervalo de 940 ms. A função calcula as curvas antes de dividir o trabalho em janelas CUDA. Os gestos continuam entre cenas adjacentes com apresentador. Uma cena sem apresentador interrompe essa sequência.
 - O pico do comando das sobrancelhas antecede em 85 ms o pico selecionado do áudio. A cabeça acompanha com atraso de 75 ms. A amostragem a 30 Hz e a rede neural influenciam o movimento percebido. Esses tempos descrevem os controles, sem garantir que um detector encontre os mesmos instantes.
 - No [renderizador](../studio/portrait_worker.py), cada piscada recebe uma duração determinística própria, com variação de até 14% no parâmetro de largura. O olhar varia levemente durante uma fixação. A assimetria das sobrancelhas responde ao olhar. A rotação periódica de fundo tem menor amplitude.
-- A função de projeção labial e os pesos de articulação da v5 foram mantidos. Os controles de ênfase são acrescentados depois do cálculo dos lábios. O áudio não recebe processamento da animação. O verificador de linha do tempo lê movimento v2 a v6 e o verificador de duração aceita v4 a v6.
+- A função de projeção labial e os pesos de articulação da v5 foram mantidos. Os controles de ênfase são acrescentados depois do cálculo dos lábios. O áudio não recebe processamento da animação. Na v6 o verificador de linha do tempo lia v2 a v6 e o de duração aceitava v4 a v6.
 
 ## Verificação
 
@@ -35,4 +35,4 @@ A variação das sobrancelhas externas aumentou discretamente. O arredondamento 
 
 Os perfis Kokoro pm_alex e pf_dora, hashes do modelo e do banco de vozes, tempos das falas e visemas coincidem com a referência. Os hashes individuais das seis falas mudaram durante a ressíntese. Os arquivos ../show11/recheck/Alex-metrics.txt e ../show11/Dora-metrics.txt registram as medições. Os relatórios *-face.json nos mesmos diretórios vinculam as medições às mídias e às linhas do tempo.
 
-Os comparativos usam o áudio da v6 e foram decodificados integralmente. A página ../show11/index.html foi verificada offline com Playwright, incluindo seleção dos dois vídeos, meia velocidade, atalho de piscada e largura móvel. Resultado em ../show11/review.log. Os vídeos longos da v6 e a preferência visual ainda não foram avaliados.
+Os comparativos usam o áudio da v6 e foram decodificados integralmente. A página ../show11/index.html foi verificada offline com Playwright, incluindo seleção dos dois vídeos, meia velocidade, atalho de piscada e largura móvel. Resultado em ../show11/review.log. Não houve ensaio longo da v6 isolada. A v7 foi comparada com a v5 em discursos longos e com a v6 em amostras curtas. A preferência visual permanece em aberto.

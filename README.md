@@ -1,32 +1,25 @@
 # Narrated Demo
 
-Consulte a [recalibração labial e os ensaios de três e cinco minutos da v7](docs/MOVIMENTO-V7.md).
+Crie tutoriais narrados em português no Windows x64. O processamento é local. Dora e Alex usam o Kokoro sem chave de API de voz. A gravação, o roteiro e a revisão continuam sob o controle do autor.
 
-Consulte a [prévia v6 de microexpressões e gestos guiados pela fala](docs/MOVIMENTO-V6.md).
+## Qual fluxo usar?
 
-Veja a [calibração do arredondamento dos lábios e das expressões na v5](docs/MOVIMENTO-V5.md).
+| Objetivo | Ponto de partida | Onde abrir o vídeo |
+|---|---|---|
+| Gravar uma jornada no navegador com o Codex | [Plugin estável 2.0.0](docs/OPERACAO.md), com Cutaway e cursor visível | Consulte `active.json` e abra a geração selecionada |
+| Combinar slides, PNG e trechos de MP4 | [Studio 3.0.0 em prévia](docs/STUDIO.md), via CLI no checkout | Abra `final.mp4` na nova pasta de saída |
+| Adicionar retrato ou voz por referência | [Autorizações e requisitos](docs/PRESENTER.md) e [ambiente neural](docs/NEURAL.md) | Revise o vídeo e as legendas antes de compartilhar |
 
-Consulte os [ensaios de três e cinco minutos com movimento v4](docs/ENSAIOS-LONGOS.md).
+A versão [v7 do movimento facial](docs/MOVIMENTO-V7.md) ajusta o arredondamento dos lábios e mantém os gestos guiados pela fala da [v6](docs/MOVIMENTO-V6.md). Esses números identificam a animação. O plugin distribuído permanece na 2.0.0. Instalar o plugin dessa tag não instala o Studio nem os modelos experimentais.
 
-Na prévia 3.0.0, [realismo facial, LAM e medição com MediaPipe](docs/REALISMO.md) estão disponíveis para os perfis originais da Dora e do Alex.
+## Guias e evidências
 
-Na prévia Windows, [Dora e Alex usam as vozes originais com retratos neurais opcionais](docs/NEURAL.md).
+- [Arquitetura e oito mapas Archify](docs/ARQUITETURA.md) · [Decisões do Studio](docs/architecture/STUDIO.md) · [Requisitos](docs/architecture/REQUIREMENTS.md)
+- [Contratos da skill](plugins/narrated-demo/skills/narrated-demo/references/contracts.md) · [Resultados do Studio](docs/STUDIO-RESULTADOS.md) · [Validações da distribuição](docs/VALIDATION.md)
+- [Auditoria documental e manutenção](docs/DOCUMENTACAO.md) · [Inventário atual](docs/inventario.csv) · [Pesquisa de 25 projetos](docs/research/REPOSITORY-INVENTORY.md)
+- [Histórico](CHANGELOG.md) · [Critérios de liberação](docs/RELEASE.md) · [Segurança](SECURITY.md) · [Terceiros](THIRD_PARTY.md)
 
-Tutoriais de software com gravação Cutaway, cursor visível, narração local em português com Dora ou Alex e saída 1080p/60 FPS. A integração com Codex auxilia na elaboração do roteiro e na revisão das evidências; não exige chave de uma API de síntese.
-
-A [prévia local do Studio 3.0.0](docs/STUDIO.md) combina slides e trechos de vídeo em uma linha do tempo editável. O módulo de [voz por referência e retrato animado](docs/PRESENTER.md) funciona no checkout com referências sintéticas e ambientes separados. A prévia ainda está em desenvolvimento.
-
-## Por onde começar?
-
-| Objetivo | Guia |
-|---|---|
-| Executar o primeiro tutorial com dados fictícios | [Operação no Windows](docs/OPERACAO.md) |
-| Entender como o vídeo é produzido | [Arquitetura e mapas do Archify](docs/ARQUITETURA.md) |
-| Escrever falas com evidências | [Contratos da skill](plugins/narrated-demo/skills/narrated-demo/references/contracts.md) |
-| Conferir limitações antes de entregar | [Auditoria](docs/AUDITORIA.md) e [validações por versão](docs/VALIDATION.md) |
-| Preparar uma distribuição | [Critérios de liberação](docs/RELEASE.md), [segurança](SECURITY.md) e [terceiros](THIRD_PARTY.md) |
-
-O exemplo de pedidos roda no navegador e altera somente a página. Para gravar seu aplicativo, prepare um ambiente autorizado e um roteiro próprio. A duração de cada cena cobre a ação inteira e as falas. Cada build bem-sucedido ativa uma geração nova. Veja [como encontrar o MP4 e verificar os hashes](docs/OPERACAO.md).
+O exemplo de pedidos altera apenas a página de demonstração. Para testar um aplicativo real, use um ambiente autorizado e dados de teste.
 
 ## Estado da distribuição
 

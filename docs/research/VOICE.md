@@ -1,5 +1,7 @@
 # M1 · Voz local e clonagem autorizada
 
+> **Evolução após M1.** A prévia 3.0.0 mantém [Dora e Alex em Kokoro](../../studio/original.py) e usa [tempos de fonemas](../../studio/visemes.py) no fluxo neural. O [ensaio sintético de R06](../../experiments/voice/README.md) e a [clonagem autorizada no Studio](../PRESENTER.md) têm entradas distintas. A execução com uma referência sintética não mede fidelidade a uma pessoa nem concede autorização para usar a voz dela.
+
 Pesquisa S26 para A00. Escopo de Windows nativo, sem WSL, RTX 4050 com 6141 MiB. A revisão de fontes é parcial (PARTIALLY_VERIFIED). Os links de código fixam a revisão consultada em cada repositório, com arquivos selecionados em research3/Rxx/selected.json no ambiente de pesquisa. Cartões externos podem mudar. Antes de instalar, fixar também revisões, hashes e termos dos pesos, vetores, tokenizadores e dependências transitivas. Esta triagem não constitui parecer jurídico.
 
 **Decisão proposta** — preservar a narração atual R12. Primeiro ensaio de clonagem com R06 Base 0.6B em processo local opcional. Comparar R21 após verificar o carregamento do checkpoint brasileiro. Nenhum peso foi instalado ou executado por esta pesquisa. Compatibilidade binária, consumo de memória, qualidade, latência e operação offline permanecem NOT VERIFIED para os candidatos.

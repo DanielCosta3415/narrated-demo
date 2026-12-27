@@ -16,8 +16,12 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Check local links, manifests, examples and diagrams
-        run: python3 tools/check_docs.py
+      - name: Check documentation, research, Archify and inventory
+        run: |
+          python3 -B tools/check_docs.py
+          python3 -B tools/check_research.py
+          python3 -B -m unittest discover -s tests -p 'test_documentation.py'
+          python3 -B tools/inventory.py
       - name: Skip downloads only for documentation-only changes
         id: scope
         env:

@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Studio · Autorização de imagem e voz",
+    "output": "consentimento.html"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "label": "Operador",
+      "type": "frontend"
+    },
+    {
+      "id": "p1",
+      "label": "Studio CLI",
+      "type": "backend"
+    },
+    {
+      "id": "p2",
+      "label": "Consentimento",
+      "type": "backend"
+    },
+    {
+      "id": "p3",
+      "label": "Renderizador",
+      "type": "backend"
+    },
+    {
+      "id": "p4",
+      "label": "Arquivos locais",
+      "type": "database"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m0",
+      "from": "p0",
+      "to": "p1",
+      "y": 170,
+      "label": "Indica projeto e declaração"
+    },
+    {
+      "id": "m1",
+      "from": "p1",
+      "to": "p2",
+      "y": 255,
+      "label": "Solicita foto ou voz autorizada"
+    },
+    {
+      "id": "m2",
+      "from": "p2",
+      "to": "p4",
+      "y": 340,
+      "label": "Confere escopo, validade e hashes"
+    },
+    {
+      "id": "m3",
+      "from": "p2",
+      "to": "p1",
+      "y": 425,
+      "label": "Rejeita se revogada ou alterada"
+    },
+    {
+      "id": "m4",
+      "from": "p1",
+      "to": "p3",
+      "y": 510,
+      "label": "Inicia com insumos conferidos"
+    },
+    {
+      "id": "m5",
+      "from": "p1",
+      "to": "p2",
+      "y": 595,
+      "label": "Revalida antes de cada janela"
+    },
+    {
+      "id": "m6",
+      "from": "p2",
+      "to": "p1",
+      "y": 680,
+      "label": "Se mudou, interrompe"
+    },
+    {
+      "id": "m7",
+      "from": "p3",
+      "to": "p1",
+      "y": 765,
+      "label": "Conclui o processamento"
+    },
+    {
+      "id": "m8",
+      "from": "p1",
+      "to": "p2",
+      "y": 850,
+      "label": "Reconfere antes da entrega"
+    },
+    {
+      "id": "m9",
+      "from": "p1",
+      "to": "p4",
+      "y": 935,
+      "label": "Renomeia se válido"
+    }
+  ]
+}

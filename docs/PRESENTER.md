@@ -1,10 +1,10 @@
 # Voz por referência e retrato animado · prévia local
 
-Para os controles faciais a partir do checkpoint 17, consulte [movimento neural e validação](REALISMO.md).
+Consulte os mapas Archify de [autorização](atlas/consentimento.html) e [voz](atlas/voz.html). A [calibração v7](MOVIMENTO-V7.md) foi medida com LivePortrait e as vozes originais de Dora e Alex.
 
 O contrato abaixo descreve o modo padrão de relevo. Para presenter_engine igual a liveportrait, consulte os [parâmetros do motor neural](NEURAL.md), inclusive o novo significado de --avatar-runtime.
 
-O [exemplo](../studio/presenter.json) usa três cenas e uma referência sintética. A versão de desenvolvimento roda no checkout Windows da branch feature/studio-v3. O plugin distribuído continua na versão anterior. Os pacotes de voz e OpenGL ficam em diretórios separados.
+O [exemplo](../studio/presenter.json) usa três cenas e uma referência sintética. A prévia 3.0.0 roda no checkout Windows. O plugin distribuído permanece na versão 2.0.0. Os pacotes de voz e OpenGL ficam em diretórios separados.
 
 ## Contrato da CLI
 
@@ -16,7 +16,7 @@ O [exemplo](../studio/presenter.json) usa três cenas e uma referência sintéti
 | --voice-lab | Ambiente local Qwen confiável preparado conforme o [laboratório](../experiments/voice/README.md). Obrigatório apenas com QwenClone |
 | --avatar-runtime | Pasta de módulos ModernGL 5.12.0 e glcontext 3.0.0 para CPython 3.12 Windows x64. Obrigatória somente com presenter. O verificador compara os módulos com [hashes locais](../studio/graphics.json) |
 
-A captura de exemplo é o master sem legendas de uma execução com formulário fictício. Cada produção deve usar uma nova pasta de destino. Execute da raiz da árvore de trabalho. O caminho do runtime abaixo corresponde ao laboratório desta máquina.
+A captura de exemplo é o master sem legendas de uma execução com formulário fictício. Cada produção deve usar uma nova pasta de destino. Execute da raiz da árvore de trabalho. Substitua os caminhos privados abaixo. Copie o JSON de exemplo para uma pasta com o MP4 correspondente, prepare o arquivo de autorização em outra pasta e use ambientes já provisionados.
 
 ~~~powershell
 $runtime = (Get-Item ../rt/runtime.json).FullName
@@ -30,11 +30,11 @@ if ($LASTEXITCODE) { throw 'Entrega interrompida' }
 & $rt.python -B -m studio --verify ../show4/nova-saida
 ~~~
 
-A autorização de ensaio expira em três horas a partir da emissão. Uma autorização vencida bloqueia uma nova execução. A verificação dos arquivos já produzidos continua disponível. Para validar uma entrega prévia use --verify ../show4/studio. O parâmetro --preview reduz o tamanho do vídeo para 960×540 e ainda gera fala e retrato. O modelo experimental QwenLab continua aceitando somente seu vetor original fixo.
+O ensaio usou três horas de validade. O [validador](../studio/consent.py) exige expires_at futuro, em ISO 8601 com fuso explícito, conforme o relógio local. Uma autorização vencida bloqueia uma nova execução. A verificação dos arquivos já produzidos continua disponível. Para validar uma entrega prévia use --verify ../show4/studio. O parâmetro --preview reduz o tamanho do vídeo para 960×540 e ainda gera fala e retrato. O modelo experimental QwenLab continua aceitando somente seu vetor original fixo.
 
 ## Autorização e privacidade
 
-A declaração deve ficar em pasta privada fora do projeto de mídia, com as referências como arquivos locais vizinhos. O exemplo abaixo é intencionalmente inativo. Somente o operador com autorização para as referências, o roteiro, o contexto e a finalidade pode declarar o uso. Não grave amostras, permissões ou pesos no Git.
+A declaração em UTF-8 tem limite de 16.384 bytes. Inclua voice apenas para QwenClone e photo apenas quando houver presenter. O uso conjunto exige ambos. O fluxo protegido recusa --reuse e --synthetic-probe. A declaração deve ficar em pasta privada fora do projeto de mídia, com as referências como arquivos locais vizinhos. O exemplo abaixo é intencionalmente inativo. Somente o operador com autorização para as referências, o roteiro, o contexto e a finalidade pode declarar o uso. Não grave amostras, permissões ou pesos no Git.
 
 ~~~json
 {
@@ -59,9 +59,9 @@ A declaração deve ficar em pasta privada fora do projeto de mídia, com as ref
 }
 ~~~
 
-Use Get-FileHash -Algorithm SHA256 para conferir arquivos. O JSON identifica os nomes e os hashes de todas as entradas externas das cenas em assets. Omita assets se não houver entradas externas. Um arquivo alterado exige nova conferência. A referência de áudio deve ser WAV PCM16 mono com 3 a 15 segundos e taxa de 16 a 48 kHz. A foto deve ser PNG quadrada RGB ou RGBA de 256 a 2048 pixels, frontal, com lábios fechados e luz uniforme. As coordenadas começam no canto superior esquerdo. mouth contém x e y da junção dos lábios e largura da boca. eyes contém os dois centros oculares em ordem da esquerda para a direita na imagem. As coordenadas do exemplo correspondem exclusivamente ao retrato fictício de 1254 pixels da demonstração.
+Use Get-FileHash -Algorithm SHA256 para conferir arquivos. O JSON identifica os nomes e os hashes de todas as entradas externas das cenas em assets. Omita assets se não houver entradas externas. Um arquivo alterado exige nova conferência. A transcrição deve ter conteúdo e até 500 caracteres imprimíveis. A referência de áudio deve ser WAV PCM16 mono de até 2.000.000 bytes, com 3 a 15 segundos e taxa de 16 a 48 kHz. A foto deve ser PNG de quadro único, até 16 MiB, quadrada RGB ou RGBA de 256 a 2048 pixels, frontal, com lábios fechados e luz uniforme. Os nomes das referências aceitam de 1 a 72 letras ASCII, dígitos, hífens ou sublinhados antes de .wav ou .png. As coordenadas inteiras positivas começam no canto superior esquerdo. mouth contém x e y da junção dos lábios e largura da boca. eyes contém os dois centros oculares em ordem da esquerda para a direita na imagem. As coordenadas do exemplo correspondem exclusivamente ao retrato fictício de 1254 pixels da demonstração.
 
-O processo revisa o escopo antes de inferir voz, antes da animação e antes de promover o diretório temporário. Para retirar o consentimento marque revoked como verdadeiro. A checagem ocorre nessas fronteiras. Para interromper a execução em curso, use Ctrl+C. A revogação não apaga arquivos já entregues. Intermediários ficam em pasta temporária no volume de destino e são removidos no encerramento normal. Uma falha abrupta pode deixar arquivos residuais. A entrega contém fala, rosto, texto, hashes e perfil técnico. Mantenha acesso restrito à pasta inteira.
+O processo revisa o escopo antes de inferir voz, antes da animação e antes de promover o diretório temporário. Para retirar o consentimento marque revoked como verdadeiro. LivePortrait também verifica a permissão antes de cada janela CUDA. Para interromper a execução em curso, use Ctrl+C. A revogação não apaga arquivos já entregues. Intermediários ficam em pasta temporária no volume de destino e são removidos no encerramento normal. Uma falha abrupta pode deixar arquivos residuais. A entrega contém fala, rosto, texto, hashes e perfil técnico. Mantenha acesso restrito à pasta inteira.
 
 A declaração registra a decisão do operador. Não há assinatura de terceiro nem comprovação de titularidade. Os diretórios do runtime, laboratório, autorizações e saída devem ser locais, confiáveis e protegidos contra alteração. Os controles Python de rede e subprocessos não comprovam isolamento das bibliotecas nativas. A cadeia completa das dependências ainda não foi homologada. Use somente referências sintéticas nesta prévia.
 

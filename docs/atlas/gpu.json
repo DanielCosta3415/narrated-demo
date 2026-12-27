@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Studio · Janelas na RTX 4050",
+    "output": "gpu.html"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "label": "Operador",
+      "type": "frontend"
+    },
+    {
+      "id": "p1",
+      "label": "Studio CLI",
+      "type": "backend"
+    },
+    {
+      "id": "p2",
+      "label": "LivePortrait",
+      "type": "backend"
+    },
+    {
+      "id": "p3",
+      "label": "FFmpeg",
+      "type": "backend"
+    },
+    {
+      "id": "p4",
+      "label": "Disco local",
+      "type": "database"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m0",
+      "from": "p0",
+      "to": "p1",
+      "y": 170,
+      "label": "Define lote e codificador"
+    },
+    {
+      "id": "m1",
+      "from": "p1",
+      "to": "p4",
+      "y": 255,
+      "label": "Confere espaço para a janela"
+    },
+    {
+      "id": "m2",
+      "from": "p1",
+      "to": "p2",
+      "y": 340,
+      "label": "Até 1.800 poses por janela"
+    },
+    {
+      "id": "m3",
+      "from": "p2",
+      "to": "p1",
+      "y": 425,
+      "label": "Interrompe se faltar VRAM"
+    },
+    {
+      "id": "m4",
+      "from": "p2",
+      "to": "p4",
+      "y": 510,
+      "label": "Projeta os lábios v7 e grava RGB"
+    },
+    {
+      "id": "m5",
+      "from": "p1",
+      "to": "p3",
+      "y": 595,
+      "label": "Confere tamanho e pede codificação"
+    },
+    {
+      "id": "m6",
+      "from": "p3",
+      "to": "p4",
+      "y": 680,
+      "label": "Clipes por cena via NVENC"
+    },
+    {
+      "id": "m7",
+      "from": "p1",
+      "to": "p4",
+      "y": 765,
+      "label": "Libera RGB e repete por janela"
+    },
+    {
+      "id": "m8",
+      "from": "p1",
+      "to": "p3",
+      "y": 850,
+      "label": "Compõe em 60 fps"
+    },
+    {
+      "id": "m9",
+      "from": "p3",
+      "to": "p4",
+      "y": 935,
+      "label": "MP4 temporário para QA"
+    }
+  ]
+}

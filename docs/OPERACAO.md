@@ -2,6 +2,8 @@
 
 [Início](../README.md) · [Fluxos](ARQUITETURA.md) · [Validação](VALIDATION.md)
 
+Este roteiro usa o plugin 2.0.0 em Windows x64 e identifica a entrega por `active.json`. Para a prévia 3.0.0, siga o [guia do Studio](STUDIO.md). O Studio grava `receipt.json` e aceita `python -m studio --verify PASTA` na raiz do checkout.
+
 ## Como testar sem acessar um aplicativo real?
 
 Use PowerShell na raiz do checkout em Windows x64 com a instalação já autorizada e concluída. Para outro destino, ajuste apenas a primeira linha. O exemplo cria uma saída exclusiva no diretório temporário. Antes de limpar arquivos temporários, guarde o que desejar conservar.
@@ -9,7 +11,7 @@ Use PowerShell na raiz do checkout em Windows x64 com a instalação já autoriz
 ```powershell
 $arquivo = "$env:LOCALAPPDATA/NarratedDemo/runtime/runtime.json"
 $app = "./plugins/narrated-demo/app"
-$runtime = Get-Content -LiteralPath $arquivo -Raw -ErrorAction Stop | ConvertFrom-Json
+$runtime = Get-Content -LiteralPath $arquivo -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json
 $saida = Join-Path $env:TEMP ("narrated-" + [guid]::NewGuid().ToString("N"))
 & $runtime.python "$app/runtime.py" doctor --runtime $arquivo
 if ($LASTEXITCODE) { throw 'Diagnóstico falhou' }
@@ -18,23 +20,26 @@ if ($LASTEXITCODE) { throw 'Autoteste falhou' }
 $saida
 ```
 
-O teste tenta salvar em branco, digita uma descrição e espera o texto final. Examine `recording/timeline.json`, em especial `validationMessages`. Se não houver mensagem no primeiro clique, registre essa lacuna. Use o ponteiro active.json de cada voz para encontrar o MP4 na geração correta. A repetição interna de build verifica reaproveitamento. Uma nova captura exige outra pasta.
+O teste tenta salvar em branco, digita uma descrição e espera a confirmação na página fictícia local. A captura precisa ter três passos e estado `complete`. Em `recording/timeline.json`, confira se `steps[0].validation` contém `label` igual a `Descrição` e `resultEmpty` igual a `true`. Sem essa evidência, o autoteste interrompe antes da síntese. A mensagem final comprova o comportamento da página local, sem testar persistência em servidor.
+
+Em cada pasta de voz, consulte `integration-tests.json` para verificar o reaproveitamento dos estágios no segundo build. Uma nova captura exige outra pasta.
 
 ## O que entregar?
 
-1. Compare voz e legendas com as ações. Confira preparação, movimento e último estado de cada cena. Na demonstração curta, a fala final é opcional. Confira se o movimento terminou.
+1. Compare voz e legendas com as ações. Confira preparação, movimento e último estado de cada cena. No modo `tutorial` do autoteste, cada unidade exige texto e fala antes e depois da ação. No modo `demo`, a fala final é opcional.
 2. Gere amostras e confira o hash do MP4 usando as variáveis da seção anterior.
 
 ```powershell
 foreach ($voz in 'Dora','Alex') {
     & $runtime.python "$app/runtime.py" review --runtime $arquivo --config "$saida/config-$voz.json"
     if ($LASTEXITCODE) { throw "Falha na revisão de $voz" }
-    $ativo = Get-Content "$saida/$voz/active.json" -Raw -ErrorAction Stop | ConvertFrom-Json
+    $ativo = Get-Content -LiteralPath "$saida/$voz/active.json" -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json
     $pasta = "$saida/$voz/generations/$($ativo.generation)"
-    $qa = Get-Content "$pasta/qa.json" -Raw -ErrorAction Stop | ConvertFrom-Json
-    $manifesto = Get-Content "$pasta/manifest.json" -Raw | ConvertFrom-Json
-    $hash = (Get-FileHash "$pasta/final.mp4" -Algorithm SHA256).Hash
-    if ($hash -ne $qa.sha256 -or $hash -ne $manifesto.output_sha256) { throw "Revisões divergentes para $voz" }
+    $qa = Get-Content -LiteralPath "$pasta/qa.json" -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json
+    $manifesto = Get-Content -LiteralPath "$pasta/manifest.json" -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json
+    $amostras = Get-Content -LiteralPath "$saida/$voz/review/$($ativo.generation)/samples.json" -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json
+    $hash = (Get-FileHash -LiteralPath "$pasta/final.mp4" -Algorithm SHA256 -ErrorAction Stop).Hash
+    if ($hash -ne $qa.sha256 -or $hash -ne $manifesto.output_sha256 -or $hash -ne $amostras.video_sha256) { throw "Revisões divergentes para $voz" }
     $qa.technical.status
     "$pasta/final.mp4"
 }

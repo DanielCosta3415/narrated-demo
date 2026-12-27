@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "sequence",
   "meta": {
-    "title": "Da captura ao vídeo revisado",
+    "title": "Plugin 2.0.0 · Da captura à entrega",
     "output": "producao.html"
   },
   "participants": [
@@ -80,7 +80,7 @@
       "from": "p2",
       "to": "p4",
       "y": 680,
-      "label": "Grava geração após validar trilhas"
+      "label": "Só grava geração após validar"
     },
     {
       "id": "m7",

@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Studio · Verificação local da entrega",
+    "output": "qualidade.html"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "label": "Revisor",
+      "type": "frontend"
+    },
+    {
+      "id": "p1",
+      "label": "Studio CLI",
+      "type": "backend"
+    },
+    {
+      "id": "p2",
+      "label": "FFmpeg",
+      "type": "backend"
+    },
+    {
+      "id": "p3",
+      "label": "MediaPipe",
+      "type": "backend"
+    },
+    {
+      "id": "p4",
+      "label": "Entrega",
+      "type": "database"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m0",
+      "from": "p1",
+      "to": "p2",
+      "y": 170,
+      "label": "Decodifica e mede cadência e áudio"
+    },
+    {
+      "id": "m1",
+      "from": "p2",
+      "to": "p1",
+      "y": 255,
+      "label": "Falha impede a entrega"
+    },
+    {
+      "id": "m2",
+      "from": "p1",
+      "to": "p4",
+      "y": 340,
+      "label": "Confere recibo antes de renomear"
+    },
+    {
+      "id": "m3",
+      "from": "p0",
+      "to": "p1",
+      "y": 425,
+      "label": "Solicita verificação do resultado"
+    },
+    {
+      "id": "m4",
+      "from": "p1",
+      "to": "p4",
+      "y": 510,
+      "label": "Verifica hashes e linha do tempo"
+    },
+    {
+      "id": "m5",
+      "from": "p0",
+      "to": "p3",
+      "y": 595,
+      "label": "Análise facial opcional"
+    },
+    {
+      "id": "m6",
+      "from": "p3",
+      "to": "p4",
+      "y": 680,
+      "label": "Confere hashes do vídeo e dos dados"
+    },
+    {
+      "id": "m7",
+      "from": "p3",
+      "to": "p2",
+      "y": 765,
+      "label": "Pede recortes a cada duas imagens"
+    },
+    {
+      "id": "m8",
+      "from": "p2",
+      "to": "p3",
+      "y": 850,
+      "label": "Uma imagem por pose"
+    },
+    {
+      "id": "m9",
+      "from": "p3",
+      "to": "p0",
+      "y": 935,
+      "label": "Mede cobertura, boca e transições"
+    }
+  ]
+}

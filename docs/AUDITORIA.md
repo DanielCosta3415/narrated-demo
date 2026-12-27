@@ -1,8 +1,8 @@
 # Auditoria consultiva de Narrated Demo 1.0.0
 
-> Histórico da versão 1.0.0. Os achados, exemplos e limites abaixo descrevem a base anterior às mudanças. Consulte a [implementação e verificação atuais](CORRECOES.md).
+> Histórico da versão 1.0.0. Os achados, exemplos e limites abaixo descrevem a base anterior às mudanças. Consulte a [correções da versão 2.0.0](CORRECOES.md) e a [auditoria documental atual](DOCUMENTACAO.md).
 
-[Início](../README.md) · [Arquitetura](ARQUITETURA.md) · [132 capacidades](COBERTURA.md) · [Inventário](inventario.csv) · [Resultados históricos](VALIDATION.md)
+[Início](../README.md) · [Arquitetura](ARQUITETURA.md) · [132 capacidades](COBERTURA.md) · [Inventário histórico](inventario-v1.csv) · [Resultados históricos](VALIDATION.md)
 
 Base de 26/12/2026 · tag v1.0.0 e main em `224dfc6d3d0387213ebd8b486c728681b5411dbe`. O inventário cobre os 88 arquivos da árvore Git desse commit. Inclui dependências incorporadas, exemplos, integração, licenças, automação e 15 Markdown. Hash e análise de sintaxe identificam arquivos e erros de leitura. A análise semântica se concentra nos caminhos de execução e contratos abaixo. Não houve validação comportamental individual de cada arquivo.
 

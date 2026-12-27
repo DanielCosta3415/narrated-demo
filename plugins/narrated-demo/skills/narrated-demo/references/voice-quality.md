@@ -6,6 +6,6 @@ Model files remain external; expected SHA256 is in assets/voices.json. Inspect m
 
 Default new-run target -16 LUFS ±1LU, true peak <=-1dBTP; preserve project-approved overrides. Two-pass loudnorm then decode final AAC and measure again. STT/correlation cannot establish naturalness or pronunciation.
 
-Subtitles: UTF-8 SRT/VTT separate; <=2 lines segmented by sense. external/selectable/burned-in/both configurable. Do not use licensed Windows fonts as redistributed assets; allow installed fallback. Confirm final legibility and reading time visually.
+The scheduler wraps text at 43 characters, groups up to two lines per cue and divides the window in proportion to cue length. Rewrite any word that leaves a line over the limit. Check meaning across line breaks, legibility and reading time visually. Keep separate UTF-8 SRT/VTT files and choose the configured subtitle mode (external, selectable, burned-in or both). Use installed fonts without redistributing licensed Windows font files.
 
 To compare voices, keep the same sample_text and select each profile in a separate configuration. Check the spoken name, dates, acronyms and ending in context. The sample command produces a WAV. Measure the final encoded file separately using the [delivery checks](validation.md).

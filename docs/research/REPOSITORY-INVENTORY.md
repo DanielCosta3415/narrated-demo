@@ -1,5 +1,7 @@
 # Inventário e matriz de licenças · 26/12/2026
 
+Este inventário preserva as 25 revisões da triagem M1. Leia as decisões junto aos estudos de [núcleo](CORE.md), [edição](EDITING.md), [voz](VOICE.md) e [avatar](AVATAR.md). Para identificar os componentes efetivamente usados depois da triagem, consulte os [avisos de terceiros](../../THIRD_PARTY.md) e a [arquitetura do Studio](../architecture/STUDIO.md). A classificação de um candidato como opcional não implica instalação ou aprovação dos pesos.
+
 Acesso público verificado por API GitHub, árvore e amostra de blobs em cada revisão. PARTIALLY_VERIFIED limita a análise a essa amostra. Links fixam autoria organizacional, nome e versão. Tags indicam a última release retornada, não a revisão executada. Maturidade aproximada pela presença de release e testes por nome de caminho. Só a base local e seu runtime foram exercitados nesta coleta. Compatibilidade externa, ambientes sem SO indicado, pesos sem licença explícita e execução de testes upstream permanecem NOT_VERIFIED. Prioridade 1 para o núcleo, 2 para ensaios e 3 para referências ou exclusões. Travessão indica pesos não aplicáveis.
 
 ## R01 · [DanielCosta3415/narrated-demo](https://github.com/DanielCosta3415/narrated-demo/tree/f1ecb02f52bc870ce1ee4dac21c46ad728a19c64)

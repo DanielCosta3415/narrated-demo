@@ -1,5 +1,7 @@
 # Movimento v7 · Recalibração dos lábios
 
+A [sequência facial](atlas/facial.html) mostra o caminho dos visemas às poses. A [renderização](atlas/gpu.html) aplica a projeção. Os diretórios show citados abaixo são evidências privadas da execução original, ausentes do repositório. Para uma execução nova, use os comandos dos [ensaios longos](ENSAIOS-LONGOS.md) e os dois projetos versionados.
+
 Continuação do checkpoint 37 sobre o commit b105c16 do checkpoint 38. A mudança incide no deslocamento em profundidade dos pontos latentes 17 e 20 do LivePortrait. A [v6](MOVIMENTO-V6.md) continua responsável pelos gestos guiados pela intensidade da fala, pelo olhar e pelas piscadas.
 
 ## O que mudou

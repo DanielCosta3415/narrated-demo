@@ -1,5 +1,11 @@
 # Evidências por versão
 
+## Studio 3.0.0 · prévia local
+
+Consulte os [resultados do Studio](STUDIO-RESULTADOS.md), a [referência v6](MOVIMENTO-V6.md) e os [ensaios de movimento v7](MOVIMENTO-V7.md). Os resultados valem para as configurações e mídias descritas em cada ensaio.
+
+Na raiz do checkout, execute `python -B -m unittest discover -s tests -p "test_*3.py" -v` com as dependências do [Studio](STUDIO.md). Para os casos que exigem mídia real, aponte `NARRATED_DEMO_RUNTIME` para o caminho absoluto de `runtime.json`. Registre separadamente falhas e casos ignorados. A descoberta de testes por si só não reproduz os ensaios longos em GPU nem a avaliação humana.
+
 ## Versão 2.0.0
 
 Consulte os [resultados locais por correção](CORRECOES.md). A [release](https://github.com/DanielCosta3415/narrated-demo/releases/tag/v2.0.0) identifica o commit, a execução do Windows e os hashes do pacote. Os hashes abaixo pertencem à versão histórica e não aprovam outra geração.
@@ -30,7 +36,7 @@ Em 08/10/2026 foi registrado o retorno humano: ambos os exemplos acima estão cl
 
 O usuário confirmou posteriormente o encerramento corrigido da Dora (“Agora sim”), aprovando o arquivo regenerado identificado acima. Alex permanece aprovado com seu hash original. O commit de correção passou no runner independente: https://github.com/DanielCosta3415/narrated-demo/actions/runs/37732485192 . A publicação estável exige também sucesso do workflow no commit que define a versão 1.0.0; o resultado deve ser consultado nesse commit. As aprovações humanas estão registradas aqui, separadas da QA automática. A inspeção visual de quadros foi amostral, não integral; não há alegação de revisão contínua pelo agente.
 
-Os limites de plataforma, assinatura e cadeia de download estão em `RELEASE.md` e `SECURITY.md`. A seção histórica abaixo descreve apenas a beta e seus componentes antigos.
+Os limites de plataforma, assinatura e cadeia de download estão em [RELEASE.md](RELEASE.md) e [SECURITY.md](../SECURITY.md). A seção histórica abaixo descreve apenas a beta e seus componentes antigos.
 
 ## Beta anterior · verificações de 08/10/2026
 

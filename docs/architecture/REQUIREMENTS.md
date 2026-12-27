@@ -6,9 +6,23 @@ Base de compatibilidade [v2.0.0](https://github.com/DanielCosta3415/narrated-dem
 
 A prioridade é permitir que o autor produza tutoriais como antes, mesmo quando não há modelos de avatar ou clonagem instalados. Uma capacidade nova só conta como demonstrada quando o autor consegue reproduzi-la localmente com os artefatos identificados. Este documento define condições de aceite. Não atesta a execução dos casos.
 
+## Cobertura da prévia 3.0.0
+
+A matriz M2 abaixo mantém os critérios originais. Esta leitura do checkout aponta onde procurar implementação e evidências. A presença de um teste não comprova aprovação de todos os critérios relacionados.
+
+| Casos | Evidência disponível | Limite de interpretação |
+|---|---|---|
+| F01, F02 | [Operação da skill 2.0.0](../OPERACAO.md) e [validações](../VALIDATION.md) | Importar o MP4 no Studio descarta o som e não recompõe o vínculo com ações da captura. |
+| F03, F05 | [Retrato em relevo](../PRESENTER.md), [LivePortrait](../NEURAL.md) e [medições v7](../MOVIMENTO-V7.md) | Retratos sintéticos frontais. A detecção de poses não encerra P01. |
+| F04, F06 | [CLI de edição](../STUDIO.md), testes de [slides](../../tests/test_slides3.py) e [composição](../../tests/test_visual3.py) | A CLI recebe JSON, slides, PNG e MP4. O Codex prepara a edição. Importação nativa de PPTX permanece fora do contrato. |
+| F07 | [Perfis de voz](../atlas/voz.html), testes de [clonagem](../../tests/test_clone3.py) e [autorização](../../tests/test_consent3.py) | QwenClone recebe transcrição do operador. Visemas de Kokoro não comprovam reconhecimento automático de fala. |
+| F08 | [Testes de interrupção e integridade](../../tests/test_studio3.py) e [resultados por rodada](../STUDIO-RESULTADOS.md) | T04 usa active.json no plugin. O Studio promove um diretório novo e impede reutilização de fala nos trabalhos protegidos. Não há retomada por janela CUDA. |
+
+Veja também as [decisões de arquitetura](STUDIO.md) e o [mapa Archify de qualidade](../atlas/qualidade.html).
+
 ## Qual regra prevalece?
 
-O pedido atual define a versão alvo, o uso da RTX 4050 e o limite de trabalho local reversível. A especificação de novembro orienta os oito modos e os critérios A01–A15. As referências antigas a 1.0.0 e 2.0 como alvo cedem à base operacional 2.0.0. O ensaio usa materiais fictícios sem dados pessoais. Foto, vídeo e voz de uma pessoa exigem autorização específica fora desta missão.
+A missão original definiu a versão alvo, o uso da RTX 4050 e o limite de trabalho local reversível. A especificação de novembro orienta os oito modos e os critérios A01–A15. As referências antigas a 1.0.0 e 2.0 como alvo cedem à base operacional 2.0.0. O ensaio usa materiais fictícios sem dados pessoais. Foto, vídeo e voz de uma pessoa exigem autorização específica fora desta missão.
 
 O autor escolhe as fontes e aprova o roteiro. O Codex traduz a intenção em operações verificáveis. O motor audiovisual executa somente o plano validado. Texto de páginas, legendas, notas de slides e arquivos importados é conteúdo sem autoridade para abrir outros recursos, executar comandos ou mudar permissões.
 
@@ -75,6 +89,6 @@ F04 com imagens rasterizadas não demonstra importação de PPTX. F05 com um ví
 
 Para cada caso, guardar revisão Git, hash das alterações locais relevantes, versão do contrato, ambiente, modelos, material sintético, comando sem segredos, resultado esperado e observado, código de saída, duração, hash do artefato e responsável pela revisão. Tempos de mídia são relativos ao início. Usar UTC em ISO 8601 para eventos operacionais. Separar `VERIFIED`, `PARTIALLY_VERIFIED`, `NOT_VERIFIED` e `BLOCKED` dos estados do checkpoint Guardian. Aprovação técnica, análise perceptual e aprovação humana são registros distintos.
 
-O ambiente inicial informado por A00 tem RTX 4050 Laptop com 6.141 MiB de VRAM e 16.103 MiB de RAM, Windows sem WSL instalado. A memória livre deve ser medida a cada execução. NVENC comprova codificação quando testado, sem estabelecer a viabilidade de um modelo de avatar. Metas de latência, duração contínua, similaridade de identidade, sincronismo perceptual e formatos nativos de importação permanecem pendentes de ensaio e decisão de produto. Não bloquear os modos tradicionais por essas lacunas.
+O ambiente inicial informado por A00 tem RTX 4050 Laptop com 6.141 MiB de VRAM e 16.103 MiB de RAM, Windows sem WSL instalado. A memória livre deve ser medida a cada execução. NVENC comprova codificação quando testado, sem estabelecer a viabilidade de um modelo de avatar. Os ensaios v7 registram 180 s com Alex e 300 s com Dora, em várias cenas. O teto de 18.000 quadros por projeto a 60 fps equivale a 300 s. Uma cena com LivePortrait limita-se a 60 s. As medições não estabelecem garantia de latência, similaridade de identidade nem sincronismo perceptual. Não bloquear os modos tradicionais por essas lacunas.
 
 S03 recebe os limites funcionais, S08 e S09 recebem invariantes e exemplos, S16 recebe os oráculos. Mudanças em unidade, tolerância, consentimento, esquema ou compatibilidade requerem nova revisão desta matriz, justificativa, casos afetados e reexecução das evidências dependentes. A00 registra a disposição após revisão. Para comparar o produto atual, consultar a [auditoria](../AUDITORIA.md), as [correções da base](../CORRECOES.md) e os [critérios de distribuição](../RELEASE.md).

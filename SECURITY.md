@@ -10,6 +10,12 @@ O instalador recusa raízes amplas, junctions e pastas não identificadas como d
 
 Relate problemas sem dados sensíveis pela seção Issues do repositório. Não publique um segredo ou exploração detalhada em uma issue pública: primeiro contate o mantenedor pelos canais do perfil GitHub. Não há promessa de prazo de atendimento ou auditoria independente de segurança.
 
+## Como proteger voz e foto no Studio 3.0.0?
+
+Na prévia do [Studio](docs/STUDIO.md), para clonar voz ou animar uma foto, mantenha a declaração local de autorização fora da pasta do projeto e indique seu caminho com `--grant`. O [controle de autorização](studio/consent.py) confere a finalidade `local-studio-render`, os indicadores de autorização e revogação, a validade com fuso horário e os hashes do projeto e dos insumos aplicáveis. Verifique a origem e o alcance da autorização com o responsável antes do uso.
+
+Restrinja o acesso à declaração, foto, áudio de referência, transcrição, cenas e saídas. Proteja também as falas Kokoro preservadas com `--keep-speech`. O modo de clonagem rejeita essa opção e o reaproveitamento de falas. A verificação de integridade com `--verify` não comprova consentimento nem permissão de publicação. Uma revogação não apaga arquivos já gerados. Revise com o responsável a retenção de cópias e derivados. Veja o [guia do apresentador](docs/PRESENTER.md).
+
 ## O que revisar antes de compartilhar uma pasta?
 
 O plano pode conter URLs e textos digitados. PNGs e a gravação mostram a tela. As timelines podem incluir mensagens de validação e caminhos. A configuração resolvida e o manifesto apontam para arquivos locais. Confira também cópias antigas, arquivos temporários e a pasta arquivada pela desinstalação.

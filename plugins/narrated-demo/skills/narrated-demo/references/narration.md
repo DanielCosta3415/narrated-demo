@@ -4,7 +4,7 @@ Codex of the current session reads evidence and authors semantic units; scripts 
 
 Preserve official spelling in text_display; use separately verified phonetic forms in text_tts or a project lexicon. Expand dates, money and acronyms understandably without changing meaning. A project's product names and foreign terms belong in its own lexicon, not global defaults.
 
-Prepare normal-speed source spans; lead hold lasts through preparatory speech and readability window. Put useful commentary centrally in a longer action; after begins only after both action and during window. Holds are intentional reading time, not accidental freezes. Never atempo audio to force fit. Rewrite or extend visuals.
+Prepare normal-speed source spans. The lead hold covers preparatory speech and its readability window. The scheduler centers commentary when the action exceeds the commentary window by more than four seconds. Otherwise commentary starts 0.1 seconds into the action. The after phase waits for both the action and the commentary window to finish. Holds provide reading time. Never atempo audio to force fit. Rewrite or extend visuals.
 
 Greeting and closing are authored units linked to an appropriate still frame; don't claim unseen implemented integrations. Short demo may omit during commentary. Reuse valid capture for revise-narration, but regenerate affected captions, sync and QA.
 

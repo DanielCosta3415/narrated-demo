@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Studio · Caminhos de narração",
+    "output": "voz.html"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "label": "Autor",
+      "type": "frontend"
+    },
+    {
+      "id": "p1",
+      "label": "Studio CLI",
+      "type": "backend"
+    },
+    {
+      "id": "p2",
+      "label": "Kokoro",
+      "type": "backend"
+    },
+    {
+      "id": "p3",
+      "label": "QwenClone",
+      "type": "backend"
+    },
+    {
+      "id": "p4",
+      "label": "Área temporária",
+      "type": "database"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m0",
+      "from": "p0",
+      "to": "p1",
+      "y": 170,
+      "label": "Seleciona um perfil por projeto"
+    },
+    {
+      "id": "m1",
+      "from": "p1",
+      "to": "p2",
+      "y": 255,
+      "label": "Dora ou Alex em português"
+    },
+    {
+      "id": "m2",
+      "from": "p2",
+      "to": "p4",
+      "y": 340,
+      "label": "Gera fala com o perfil original"
+    },
+    {
+      "id": "m3",
+      "from": "p2",
+      "to": "p1",
+      "y": 425,
+      "label": "Com LivePortrait, entrega tempos"
+    },
+    {
+      "id": "m4",
+      "from": "p1",
+      "to": "p0",
+      "y": 510,
+      "label": "Para clonar, recusa cache ou mais de 8 cenas"
+    },
+    {
+      "id": "m5",
+      "from": "p1",
+      "to": "p3",
+      "y": 595,
+      "label": "Alternativa com voz autorizada"
+    },
+    {
+      "id": "m6",
+      "from": "p3",
+      "to": "p4",
+      "y": 680,
+      "label": "Gera fala a partir da referência"
+    },
+    {
+      "id": "m7",
+      "from": "p4",
+      "to": "p1",
+      "y": 765,
+      "label": "Lê o áudio da rota escolhida"
+    },
+    {
+      "id": "m8",
+      "from": "p1",
+      "to": "p4",
+      "y": 850,
+      "label": "Alinha PCM mono a 48 kHz"
+    }
+  ]
+}

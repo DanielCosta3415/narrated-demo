@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Studio · Articulação e expressão",
+    "output": "facial.html"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "label": "Direção",
+      "type": "frontend"
+    },
+    {
+      "id": "p1",
+      "label": "Studio CLI",
+      "type": "backend"
+    },
+    {
+      "id": "p2",
+      "label": "Visemas",
+      "type": "backend"
+    },
+    {
+      "id": "p3",
+      "label": "LAM em CPU",
+      "type": "backend"
+    },
+    {
+      "id": "p4",
+      "label": "Poses",
+      "type": "database"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m0",
+      "from": "p0",
+      "to": "p1",
+      "y": 170,
+      "label": "Seleciona Kokoro e LivePortrait"
+    },
+    {
+      "id": "m1",
+      "from": "p1",
+      "to": "p0",
+      "y": 255,
+      "label": "Recusa LAM sem ambos"
+    },
+    {
+      "id": "m2",
+      "from": "p1",
+      "to": "p2",
+      "y": 340,
+      "label": "Passa tempos por cena"
+    },
+    {
+      "id": "m3",
+      "from": "p2",
+      "to": "p4",
+      "y": 425,
+      "label": "Antecipação e fechamento labial"
+    },
+    {
+      "id": "m4",
+      "from": "p1",
+      "to": "p3",
+      "y": 510,
+      "label": "Opcional, cópia do áudio a 16 kHz"
+    },
+    {
+      "id": "m5",
+      "from": "p3",
+      "to": "p4",
+      "y": 595,
+      "label": "Modula mandíbula e projeção"
+    },
+    {
+      "id": "m6",
+      "from": "p4",
+      "to": "p1",
+      "y": 680,
+      "label": "Retorna poses para suavização"
+    },
+    {
+      "id": "m7",
+      "from": "p1",
+      "to": "p4",
+      "y": 765,
+      "label": "Gestos v6 em cenas contíguas"
+    },
+    {
+      "id": "m8",
+      "from": "p1",
+      "to": "p4",
+      "y": 850,
+      "label": "Prepara controles para a projeção v7"
+    },
+    {
+      "id": "m9",
+      "from": "p4",
+      "to": "p1",
+      "y": 935,
+      "label": "Envia para o processo CUDA"
+    }
+  ]
+}

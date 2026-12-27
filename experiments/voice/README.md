@@ -2,6 +2,8 @@
 
 Este diretório documenta a experiência em laboratório. A skill distribuída permanece independente de CUDA e Qwen. Os scripts esperam uma pasta de trabalho privada separada do Git. Não forneça arquivos de pessoas. Um WAV externo escolhido pelo usuário e qualquer texto livre ficam fora do contrato.
 
+Na prévia 3.0.0, [QwenLab](../../studio/synthetic.py) aceita somente o WAV de saída aprovado por SHA-256 para uma cena com a frase fixa. Uma nova execução pode passar nos testes de áudio deste laboratório e produzir bytes diferentes. Preserve o hash de aprovação. [QwenClone](../../studio/clone.py) segue o [fluxo separado de autorização](../../docs/PRESENTER.md). Os [perfis originais de Dora e Alex](../../studio/original.py) continuam em Kokoro.
+
 ## Procedência e isolamento
 
 - [Modelo Base 0.6B e tokenizador incorporado](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base/tree/5d83992436eae1d760afd27aff78a71d676296fc), cartão Apache-2.0. Usamos apenas JSON, vocabulário, merges e os dois safetensors da revisão. Os hashes originais LFS e identificadores Git foram confrontados com os arquivos no download. [Manifesto de SHA-256](weights.json) para a execução local. Nenhum código do repositório de pesos é necessário.
@@ -13,16 +15,16 @@ Este diretório documenta a experiência em laboratório. A skill distribuída p
 
 A pasta irmã voice-lab3 contém o ambiente virtual isolado e os insumos verificados. O script synthetic.py usa o espeakng_loader do runtime original. O teste gera uma referência de frase fixa com 5,72 s a 22.050 Hz. O script probe.py aceita apenas os bytes correspondentes ao hash dessa referência, lê a mesma memória, escolhe português, BF16 e SDPA em CUDA e gera outra frase com a transcrição da referência. O limite de 144 tokens contém a duração da resposta. A memória de pico relatada pelo alocador do Torch exclui outros processos e reservas externas.
 
-Para repetir sem substituir o ensaio anterior, prepare um novo diretório privado e use os caminhos absolutos dos dois ambientes. No bloco abaixo, comece na raiz do checkout. O diretório novo recebe uma cópia local de cerca de 2,51 GB em pesos.
+O [ensaio](probe.py) exige CUDA disponível, `4050` no nome da GPU e mais de 3.900 MiB de memória livre na placa. O [lançador Windows](windows_probe.py) exige VCLibs Desktop verificado. Para repetir sem substituir o ensaio anterior, prepare um novo diretório privado e use os caminhos absolutos dos dois ambientes. No bloco abaixo, comece na raiz do checkout. O diretório novo recebe uma cópia local de cerca de 2,51 GB em pesos.
 
 ~~~powershell
 $experimento = (Get-Item experiments/voice).FullName
 $lab = (Get-Item ../voice-lab3).FullName
 $rt = Get-Content ../rt/runtime.json -Raw | ConvertFrom-Json
 $novo = New-Item -ItemType Directory ../ensaio-sintetico -ErrorAction Stop
-Copy-Item "$lab/weights" $novo -Recurse
-Copy-Item "$lab/sox.tar.gz" $novo
-Push-Location $novo
+Copy-Item "$lab/weights" $novo -Recurse -ErrorAction Stop
+Copy-Item "$lab/sox.tar.gz" $novo -ErrorAction Stop
+Push-Location $novo -ErrorAction Stop
 try {
     & $rt.python -B "$experimento/synthetic.py"
     if ($LASTEXITCODE) { throw 'Falha na referência' }

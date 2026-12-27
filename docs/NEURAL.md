@@ -1,20 +1,18 @@
 # Dora e Alex com retratos neurais · prévia Windows
 
-Consulte os [ensaios de três e cinco minutos com movimento v4](ENSAIOS-LONGOS.md).
-
-As orientações de movimento e duração das versões anteriores são históricas. Consulte [a implementação dos marcos 18 a 26](REALISMO.md) para a versão anterior.
+O [mapa Archify de movimento facial](atlas/facial.html) mostra o fluxo atual da prévia 3.0.0. Veja a [calibração v7](MOVIMENTO-V7.md), o [uso opcional do LAM](REALISMO.md) e os [ensaios longos](ENSAIOS-LONGOS.md). Os resultados abaixo preservam os limites das versões ensaiadas.
 
 A opção de voz é independente do retrato. Dora usa pf_dora e Alex usa pm_alex com Kokoro ONNX 0.6.1, modelo v1.0 em pt-br na CPU. Mantivemos velocidade 1, trim desativado e pausas adicionais zeradas. Os roteiros usam frases breves e pontuação conversacional. [A validação](../studio/original.py) compara o perfil da versão 2 e confere os hashes do modelo e do banco no recibo. Não há clonagem nesses dois perfis.
 
-## Sincronização após o checkpoint 14
+## Sincronização com as vozes originais
 
-Os comandos abaixo continuam válidos. Em novas produções com LivePortrait e Dora ou Alex, a mesma chamada create_timed do Kokoro 0.6.1 produz a fala e a duração dos símbolos. A CLI usa a voz original e não altera a velocidade. A [conversão em visemas](../studio/visemes.py) associa os sons a nove classes de posição da boca, incluindo pausa. O projeto não precisa de novos campos. Para estes perfis a ausência de tempos interrompe a produção. QwenClone continua com controle acústico. Os recibos anteriores continuam legíveis.
+Em novas produções com LivePortrait e Dora ou Alex, a mesma chamada create_timed do Kokoro 0.6.1 produz a fala e a duração dos símbolos. A CLI usa a voz original e não altera a velocidade. A [conversão em visemas](../studio/visemes.py) associa os sons a nove classes de posição da boca, incluindo pausa. O projeto não precisa de novos campos. Para estes perfis a ausência de tempos interrompe a produção. QwenClone continua com controle acústico. O [verificador](../studio/neural.py) aceita versões 2 a 7 do campo neural.motion.version quando presente e confere as revisões do motor.
 
-O campo neural.alignment recebe kokoro-visemes-v1. Cada entrada de cuts[].visemes contém início, fim e classe em amostras relativas ao início da fala a 48 kHz. O relógio inclui os seis quadros de folga apenas uma vez. Avaliamos o centro de cada pose de 30 Hz com antecipação de 20 ms e interpolação dos vizinhos. Nos encontros de /p/, /b/ e /m/ o alvo é a posição de repouso da foto. Prefira lábios fechados em repouso. O arredondamento reduz a abertura sem mover a boca para a frente de forma independente. A cabeça segue movimentos suaves e as piscadas têm intervalos distintos e abertura mais lenta. O ciclo de piscadas se repete a cada 16 s.
+O campo neural.alignment recebe kokoro-visemes-v1. Nas cenas com retrato, cada entrada de cuts[].visemes contém início, fim e classe em amostras relativas ao início da fala a 48 kHz. O relógio inclui os seis quadros de folga apenas uma vez. Avaliamos o centro de cada pose de 30 Hz com antecipação de 20 ms e interpolação dos vizinhos. Nos encontros de /p/, /b/ e /m/ o alvo é a posição de repouso da foto. Prefira lábios fechados em repouso. Na v7, o controle de arredondamento desloca os pontos latentes 17 e 20 em profundidades opostas. A projeção cessa quando a mandíbula fecha. As piscadas seguem um relógio global com intervalos variáveis e semente por perfil. Os [gestos da v6](MOVIMENTO-V6.md) acompanham a intensidade da fala.
 
-### Comparação com os mesmos projetos sintéticos
+### Comparação histórica após o checkpoint 14
 
-Os arquivos novos ficam em ../show6/Dora e ../show6/Alex. Os comparativos em ../show6 usam o áudio novo nos dois lados. As produções precederam o ajuste na chamada do fluxo sem alinhamento e o reforço do verificador, que foi reexecutado nas quatro entregas. O protocolo sugerido por S16 compara o centro de cada evento com deslocamentos de quatro poses em cada sentido. G01 inspecionou a integração e os dados da Dora. A00 conferiu também o Alex e incorporou a exigência de 48 kHz e 60 fps, com testes negativos.
+Os arquivos deste ensaio ficaram em ../show6/Dora e ../show6/Alex. Os comparativos em ../show6 usam o áudio novo nos dois lados. As produções precederam o ajuste na chamada do fluxo sem alinhamento e o reforço do verificador, que foi reexecutado nas quatro entregas. O protocolo sugerido por S16 compara o centro de cada evento com deslocamentos de quatro poses em cada sentido. G01 inspecionou a integração e os dados da Dora. A00 conferiu também o Alex e incorporou a exigência de 48 kHz e 60 fps, com testes negativos.
 
 | Medida | Dora | Alex |
 |---|---:|---:|
@@ -23,7 +21,7 @@ Os arquivos novos ficam em ../show6/Dora e ../show6/Alex. Os comparativos em ../
 | Tempo da etapa do avatar em segundos | 60,14 | 60,88 |
 | Bilabiais e vogais abertas examinadas | 9 e 17 | 9 e 16 |
 | Contraste anterior em pontos percentuais | −2,65 | −1,07 |
-| Contraste atual em pontos percentuais | +3,20 | +0,44 |
+| Contraste após alinhamento em pontos percentuais | +3,20 | +0,44 |
 | Quatro poses antes e depois, em pontos percentuais | +0,82 e −1,09 | 0 e −0,23 |
 | Correlação do áudio PCM decodificado | 0,9941 | 0,9933 |
 | RMS da diferença em dBFS | −36,35 | −35,82 |
@@ -48,9 +46,9 @@ Evidências locais em ../show6/qa, ../show6/tests.log (70 testes do Studio aprov
 
 ## Reproduzir no laboratório
 
-Use os projetos locais ../show5/Dora.json ou ../show5/Alex.json ao lado de demo.mp4. O projeto seleciona "presenter_engine": "liveportrait" na raiz e a posição em presenter por cena. Sem a chave de motor, o retrato continua no modo de relevo OpenGL. Uma falha no motor escolhido interrompe a produção.
+Use os roteiros de slides [Dora](../experiments/long/Dora.json) ou [Alex](../experiments/long/Alex.json). Os caminhos de runtime, permissões e ambientes são exemplos privados. Substitua-os por caminhos locais válidos. O projeto seleciona "presenter_engine": "liveportrait" na raiz e a posição em presenter por cena. Sem a chave de motor, o retrato continua no modo de relevo OpenGL. Uma falha no motor escolhido interrompe a produção.
 
-Prepare uma [declaração privada](PRESENTER.md) válida por projeto, apenas com o bloco de foto e os vínculos exigidos aos arquivos exatos. Omita o bloco de voz. As autorizações das demonstrações expiram. Use PNG frontal quadrado com rosto centralizado. Os pontos manuais ainda integram o contrato da foto, mas o motor neural usa a imagem inteira.
+Prepare uma [declaração privada](PRESENTER.md) válida por projeto, apenas com o bloco de foto e os vínculos exigidos aos arquivos exatos. Nestes dois projetos, omita voice e assets na declaração, pois não há clonagem nem arquivos externos nas cenas. As autorizações das demonstrações expiram. Use PNG frontal quadrado com rosto centralizado. Os pontos manuais ainda integram o contrato da foto, mas o motor neural usa a imagem inteira.
 
 O laboratório usa PyTorch 2.8.0 cu128, NumPy 2.2.6 e PyYAML em um ambiente local confiável. A pasta de pacotes é compartilhada com o laboratório de voz, sem carregar o Qwen. Na raiz do checkout, para preparar uma cópia nova dos ativos já disponíveis, execute uma vez
 
@@ -60,15 +58,15 @@ $r = Get-Content ../rt/runtime.json -Raw | ConvertFrom-Json
 if ($LASTEXITCODE) { throw 'Erro no preparo' }
 ~~~
 
-Para verificar a cópia existente e renderizar em um destino novo, selecione Dora ou Alex
+Para verificar a cópia existente e renderizar em um destino novo, selecione Dora ou Alex. O exemplo usa visemas sem LAM. Para reproduzir o perfil medido na v7, siga a [produção com LAM](REALISMO.md).
 
 ~~~powershell
 $r = Get-Content ../rt/runtime.json -Raw | ConvertFrom-Json
 $v = 'Dora'
 & $r.python -B -m studio.doctor --liveportrait ../portrait-runtime5
 if ($LASTEXITCODE) { throw 'Ativos incompatíveis' }
-$out = "../show5/$v-$(New-Guid)"
-& $r.python -B -m studio "../show5/$v.json" --runtime ../rt/runtime.json --out $out --encoder h264_nvenc --grant "../rights5/$v.json" --avatar-runtime ../portrait-runtime5 --torch-packages ../voice-lab3/venv/Lib/site-packages
+$out = "../ensaio-$v-$(New-Guid)"
+& $r.python -B -m studio "experiments/long/$v.json" --runtime ../rt/runtime.json --out $out --encoder h264_nvenc --grant "../permissoes/$v.json" --avatar-runtime ../portrait-runtime5 --torch-packages ../voice-lab3/venv/Lib/site-packages
 if ($LASTEXITCODE) { throw 'Produção interrompida' }
 & $r.python -B -m studio --verify $out
 ~~~
@@ -92,7 +90,7 @@ SHA-256 de final.mp4
 - Dora `702186c00370f05517a8ba4044d35b24a36b91fa9f0bc726d9fe6f34921a2c0f`
 - Alex `d3fadb64a768610ad430d06d2b75d8e629e35de366c44797b5a1592c91557d22`
 
-A RTX 4050 Laptop executou a animação neural e a codificação. O tempo inclui processamento offline. O pico do PyTorch exclui outras alocações da placa. A cada dois quadros finais calculamos uma pose, arredondando para cima por cena. O limite é de 30 segundos por cena neural e 1800 poses na produção. Energia e espectro da fala controlam a boca, com piscadas e movimentos de cabeça programados. A sincronização fonética e a naturalidade percebida ainda precisam de avaliação humana. Os dois retratos são fictícios.
+A RTX 4050 Laptop executou a animação neural e a codificação. O tempo inclui processamento offline. O pico do PyTorch exclui outras alocações da placa. A cada dois quadros finais calculamos uma pose, arredondando para cima por cena. O limite naquele ensaio era de 30 segundos por cena neural e 1.800 poses na produção. Hoje são 60 segundos por cena animada e 1.800 poses por janela, com até cinco minutos no projeto. Naquele ensaio, energia e espectro da fala controlavam a boca, com piscadas e movimentos de cabeça programados. A sincronização fonética e a naturalidade percebida ainda precisam de avaliação humana. Os dois retratos são fictícios.
 
 ## Procedência e limites
 

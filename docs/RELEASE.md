@@ -4,6 +4,10 @@
 
 Distribuição Windows x64 do plugin, runtime local e pipeline de tutoriais PT-BR com Dora/Alex. Não é uma garantia de ausência de bugs nem uma certificação universal para todos os agentes e sistemas operacionais.
 
+O [Studio 3.0.0](STUDIO.md) está em prévia no checkout. O [empacotador](../tools/package_release.py) obtém a versão do manifesto do plugin e inclui os arquivos rastreados de `HEAD`, inclusive o Studio quando presente. O nome do ZIP pode, portanto, repetir o da versão 2.0.0 com conteúdo diferente. Para inspeção local, use uma árvore limpa e `python tools/package_release.py --output PASTA_NOVA`. Preserve o ZIP e a tag históricos.
+
+O [workflow](../.github/workflows/test.yml) separa a conferência documental em Ubuntu do teste do runtime em Windows. Se o job do Windows tiver sido pulado, execute o despacho manual na revisão candidata. Esses jobs não exercitam o render neural em CUDA nem publicam uma release.
+
 ## Versão 2.0.0
 
 A publicação exige os dois jobs de Windows validation aprovados na revisão entregue, inclusive instalação isolada, captura, síntese das duas vozes, reparo e rollback. Compare o SHA da tag e do manifesto, valide cada arquivo e os hashes baixados. Interrompa se houver divergência, teste obrigatório omitido ou dado privado no pacote. As notas da release registram os resultados específicos da revisão. A distribuição inclui código e documentação. Os vídeos de teste ficam fora do pacote. As aprovações de áudio da versão anterior permanecem restritas aos hashes históricos.

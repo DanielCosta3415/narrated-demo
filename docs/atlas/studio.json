@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Studio 3.0.0 · Composição híbrida",
+    "output": "studio.html"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "label": "Autor",
+      "type": "frontend"
+    },
+    {
+      "id": "p1",
+      "label": "Studio CLI",
+      "type": "backend"
+    },
+    {
+      "id": "p2",
+      "label": "Narração",
+      "type": "backend"
+    },
+    {
+      "id": "p3",
+      "label": "FFmpeg",
+      "type": "backend"
+    },
+    {
+      "id": "p4",
+      "label": "Destino",
+      "type": "database"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m0",
+      "from": "p0",
+      "to": "p1",
+      "y": 170,
+      "label": "Abre projeto e runtime locais"
+    },
+    {
+      "id": "m1",
+      "from": "p1",
+      "to": "p4",
+      "y": 255,
+      "label": "Exige destino inexistente"
+    },
+    {
+      "id": "m2",
+      "from": "p1",
+      "to": "p0",
+      "y": 340,
+      "label": "Se inválido, interrompe"
+    },
+    {
+      "id": "m3",
+      "from": "p1",
+      "to": "p2",
+      "y": 425,
+      "label": "Envia texto das cenas preparadas"
+    },
+    {
+      "id": "m4",
+      "from": "p2",
+      "to": "p1",
+      "y": 510,
+      "label": "Fala e cortes a 60 fps"
+    },
+    {
+      "id": "m5",
+      "from": "p1",
+      "to": "p3",
+      "y": 595,
+      "label": "Compõe cenas e avatar opcional"
+    },
+    {
+      "id": "m6",
+      "from": "p3",
+      "to": "p1",
+      "y": 680,
+      "label": "MP4 com áudio e vídeo"
+    },
+    {
+      "id": "m7",
+      "from": "p1",
+      "to": "p4",
+      "y": 765,
+      "label": "Após QA, ativa a pasta nova"
+    },
+    {
+      "id": "m8",
+      "from": "p4",
+      "to": "p0",
+      "y": 850,
+      "label": "MP4, legendas e recibo"
+    }
+  ]
+}

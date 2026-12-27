@@ -4,7 +4,7 @@
 
 O [ensaio ONNX](../tools/claire_probe.py) executou de fato a rede oficial [NVIDIA Audio2Face-3D Claire 2.3.1](https://huggingface.co/nvidia/Audio2Face-3D-v2.3.1-Claire/tree/a46eafb067adfdd7cc8f5c7941586b309004561c) e o LAM convertido pela Myned AI. Foi usado ONNX Runtime 1.30.0, provedor CPU, três threads por sessão. O operador aceitou a [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/) para o ensaio local. Os pesos ficam fora do repositório. O ensaio não depende do SDK completo ou de conta externa.
 
-A [configuração oficial](https://huggingface.co/nvidia/Audio2Face-3D-v2.3.1-Claire/blob/main/network_info.json) informa janelas de 8.320 amostras a 16 kHz, deslocamento de 4.160 amostras, 16 controles implícitos e dez explícitos. Usamos emoções zeradas e um centro de janela por pose no relógio global de 30 Hz. O Claire devolveu 169 números por pose. O LAM produziu 52 controles. A trilha de áudio é extraída uma vez de cada MP4 do checkpoint 17, com o mesmo PCM de entrada para ambos os modelos, e os hashes do vídeo e PCM ficam no relatório. O preenchimento de contexto varia conforme a arquitetura.
+A [configuração oficial](https://huggingface.co/nvidia/Audio2Face-3D-v2.3.1-Claire/blob/a46eafb067adfdd7cc8f5c7941586b309004561c/network_info.json) informa janelas de 8.320 amostras a 16 kHz, deslocamento de 4.160 amostras, 16 controles implícitos e dez explícitos. Usamos emoções zeradas e um centro de janela por pose no relógio global de 30 Hz. O Claire devolveu 169 números por pose. O LAM produziu 52 controles. A trilha de áudio é extraída uma vez de cada MP4 do checkpoint 17, com o mesmo PCM de entrada para ambos os modelos, e os hashes do vídeo e PCM ficam no relatório. O preenchimento de contexto varia conforme a arquitetura.
 
 | Projeto | Poses globais | Tempo Claire | Tempo LAM | Correlação das respostas |
 |---|---:|---:|---:|---:|
@@ -17,20 +17,21 @@ O Studio manteve LivePortrait como renderizador de fotos. Uma comparação visua
 
 ## Reprodução na árvore de desenvolvimento
 
-Preparar os pesos uma vez em pasta nova, somente sob autorização do operador e termos aceitos. O modelo tem 159.044.772 bytes. A opção de confirmação registra uma condição já atendida. O programa não aceita termos em nome do operador.
+Este ensaio de CPU é separado da [renderização v7](MOVIMENTO-V7.md). Execute os comandos a partir da raiz do checkout com o runtime local, as duas produções originais em `../show6` e o LAM em `../lam7`. Esses insumos privados ficam fora do Git. Prepare os pesos em pasta nova somente sob autorização do operador e termos aceitos. O modelo tem 159.044.772 bytes. A opção de confirmação registra uma condição já atendida. O programa não aceita termos em nome do operador.
 
 ~~~powershell
 $r = Get-Content ../rt/runtime.json -Raw | ConvertFrom-Json
-& $r.python -B -m tools.prepare_motion claire --download --out ../claire-local --nvidia-terms-confirmed
+& $r.python -B -m tools.prepare_motion claire --source ../a2f7 --out ../claire-local --nvidia-terms-confirmed
+if ($LASTEXITCODE) { throw 'Falha ao verificar Claire' }
 ~~~
 
-O laboratório existente já contém ../a2f7/network.onnx. Para repetir o ensaio em uma pasta nova, usar o exemplo abaixo. Os resultados originais estão em ../a2f7/Dora-motion.json e ../a2f7/Alex-motion.json. O utilitário limita o clipe a 30 s e exige todos os grupos fonéticos avaliados.
+O comando verifica uma cópia local de `../a2f7/network.onnx`. Se não houver uma cópia e o acesso externo estiver autorizado, substitua `--source ../a2f7` por `--download`. Os resultados originais estão em ../a2f7/Dora-motion.json e ../a2f7/Alex-motion.json. O utilitário limita o clipe a 30 s e exige todos os grupos fonéticos avaliados.
 
 ~~~powershell
 $r = Get-Content ../rt/runtime.json -Raw | ConvertFrom-Json
-$dest = New-Item -ItemType Directory "../claire-$(New-Guid)"
+$dest = New-Item -ItemType Directory "../claire-$(New-Guid)" -ErrorAction Stop
 foreach ($v in 'Dora','Alex') {
-    & $r.python -B -m tools.claire_probe --folder "../show6/$v" --model ../a2f7/network.onnx --lam ../lam7 --ffmpeg $r.ffmpeg --out "$dest/$v.json"
+    & $r.python -B -m tools.claire_probe --folder "../show6/$v" --model ../claire-local/network.onnx --lam ../lam7 --ffmpeg $r.ffmpeg --out "$dest/$v.json"
     if ($LASTEXITCODE) { throw 'Ensaio interrompido' }
 }
 ~~~

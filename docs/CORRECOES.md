@@ -1,6 +1,6 @@
 # Correções posteriores à 1.0.0
 
-[Início](../README.md) · [Auditoria de origem](AUDITORIA.md) · [Operação](OPERACAO.md) · [Mapas](ARQUITETURA.md)
+[Início](../README.md) · [Auditoria de origem](AUDITORIA.md) · [Operação](OPERACAO.md) · [Mapas atuais](ARQUITETURA.md) · [Ensaios posteriores do Studio](MOVIMENTO-V7.md)
 
 Correções da versão 2.0.0, avaliadas localmente em 26/12/2026 sobre `224dfc6d3d0387213ebd8b486c728681b5411dbe`. Os resultados abaixo identificam a árvore revisada. A tag v1.0.0 identifica a base anterior.
 
@@ -73,4 +73,4 @@ Repita o [autoteste completo](OPERACAO.md) em seguida. O runtime usa o diretóri
 
 O primeiro diagnóstico encontrou uma interrupção nativa ao importar ONNX Runtime com a biblioteca de sistema 14.28. O teste local passou com a biblioteca Microsoft VCLibs Desktop 14.40 já instalada e assinada. O seletor não instala componentes do Windows. Uma máquina sem biblioteca compatível ainda pode exigir intervenção do administrador.
 
-A interface do catálogo Codex, cargas longas, falha física de disco e aplicações de clientes permanecem **NOT VERIFIED**. Os dois mapas passaram pelo Archify e abriram localmente no Chromium, com 8 e 9 relações, sem erros de página. A conferência visual foi amostral. A seleção de arquivos da CI foi exercitada localmente com documentação, instalador, Install.cmd e marketplace. O conjunto de testes é local e não substitui a decisão de lançamento.
+A interface do catálogo Codex, cargas longas, falha física de disco e aplicações de clientes permanecem **NOT VERIFIED**. Os dois mapas da distribuição 2.0.0 passaram pelo Archify e abriram localmente no Chromium, com 8 e 9 relações, sem erros de página. A conferência visual foi amostral. A seleção de arquivos da CI foi exercitada localmente com documentação, instalador, Install.cmd e marketplace. O conjunto de testes é local e não substitui a decisão de lançamento.

@@ -2,7 +2,7 @@
 
 Cutaway v0.2.0 sources are vendored with MIT notice. Adapted capture preserves full Chromium channel, configurable locale, initial pointer seam, empty/date input handling and validationMessage logs. Product-specific API fixtures are not bundled. Do not put tokens/storage states in manifests.
 
-Install external Node dependencies in a dedicated runtime (Node >=22, Playwright recovered 1.63.0). Install full Chromium, not just headless shell. Keep binaries external. Use:
+The Windows plugin's `doctor` checks Node 24.11.0, Playwright 1.63.0 and the full Chromium executable under revision 1243. Keep binaries in the dedicated runtime. For direct invocation from the skill directory, use the configured Node executable and set `PLAYWRIGHT_BROWSERS_PATH` to the runtime's browser directory.
 
 ```text
 node scripts/capture.mjs PLAN.json OUTPUT_DIRECTORY NODE_RUNTIME_DIRECTORY pt-BR
@@ -22,4 +22,6 @@ Pointer mapping: CSS position / viewport -> encoded source pixels -> aspect-pres
 
 The [fixture](../assets/fixture.html) runs locally. Step 0 submits an empty required field. Check validationMessages for an actual message. Step 1 types “Pedido fictício” into #description. Step 2 clicks #save and expects “Pedido fictício salvo: Pedido fictício” in #result. This is a DOM change. Persistence requires separate evidence from the target system.
 
-Use a fresh capture directory. Start with a desktop viewport and pointer trace. This plugin rejects device settings and mobile gestures. Use an absolute HTTP, HTTPS or file URL and a nonempty upload path or list of regular files. The self-test checks expectValidation against #description and an empty #result before typing. Keep the capture timeline separate from the composed timeline described in [contracts](contracts.md).
+Use a fresh capture directory. Start with a desktop viewport and pointer trace. This plugin rejects device settings and mobile gestures. Use an absolute HTTP, HTTPS or file URL. The plan loader also resolves `file:./` URLs relative to the plan directory. Only an `upload` step takes a `file` field. Supply one regular file or a nonempty list of regular files. Relative paths resolve from the plan directory and are checked before the browser opens.
+
+The self-test checks expectValidation against #description and an empty #result before typing. Keep the capture timeline separate from the composed timeline described in [contracts](contracts.md).

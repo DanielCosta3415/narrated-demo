@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "sequence",
   "meta": {
-    "title": "Como uma geração se torna ativa",
+    "title": "Plugin 2.0.0 · Ativação do runtime",
     "output": "instalacao.html"
   },
   "participants": [
@@ -66,7 +66,7 @@
       "from": "p3",
       "to": "p1",
       "y": 510,
-      "label": "Confirma importação e versões"
+      "label": "Só avança se o diagnóstico passar"
     },
     {
       "id": "m5",

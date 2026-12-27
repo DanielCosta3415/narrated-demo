@@ -1,12 +1,10 @@
 # Studio 3.0.0 · Realismo facial e produção prolongada
 
-Veja a [calibração do arredondamento dos lábios e das expressões na v5](MOVIMENTO-V5.md).
+A prévia Windows 3.0.0 usa o [movimento v7](MOVIMENTO-V7.md), com [microexpressões da v6](MOVIMENTO-V6.md) e calibração labial por perfil. Consulte os mapas Archify de [uso da GPU](atlas/gpu.html) e [qualidade](atlas/qualidade.html). Para conferir os discursos de três e cinco minutos, veja o [protocolo dos ensaios longos](ENSAIOS-LONGOS.md).
 
-Consulte os [ensaios de três e cinco minutos com movimento v4](ENSAIOS-LONGOS.md).
+## Histórico dos marcos 18 a 26
 
-Prévia Windows local de 26 de dezembro de 2026. Este documento atualiza os limites e os controles descritos no [histórico](NEURAL.md). Não houve publicação ou mudança na versão distribuída.
-
-## O que mudou
+A tabela registra o estágio de 26 de dezembro de 2026. A medição curta e a produção de 78,533 s abaixo correspondem ao movimento v3. A partir da v6, a ênfase passou a usar a intensidade da fala.
 
 | Marco | Implementação e evidência |
 |---|---|
@@ -24,7 +22,7 @@ Prévia Windows local de 26 de dezembro de 2026. Este documento atualiza os limi
 
 Executar na raiz de desenvolvimento. Usar somente diretórios privados locais, com o runtime aprovado, [ambiente LivePortrait](NEURAL.md) e [autorização de foto](PRESENTER.md) válida e vinculada ao projeto e aos arquivos. Não inserir referência de voz nos perfis Dora e Alex. As declarações temporárias do laboratório expiram. Não habilitar automaticamente rede, credenciais ou download durante uma produção.
 
-Os ambientes desta máquina já foram provisionados. Para uma nova instalação, preparar primeiro os ativos opcionais com os comandos abaixo em destinos inéditos. A opção --source permite copiar de um espelho local em vez de --download. Os downloads desta rodada foram conferidos pelos mesmos hashes. O novo utilitário teve o caminho de cópia local ensaiado. Uma instalação integral do zero permanece sem qualificação.
+O laboratório já tinha os ambientes provisionados. O bloco de preparação abaixo usa rede para downloads e instalação via pip. Execute-o apenas se houver autorização para obter essas dependências. Para uma nova instalação, preparar primeiro os ativos opcionais com os comandos abaixo em destinos inéditos. A opção --source permite copiar de um espelho local em vez de --download. Os downloads desta rodada foram conferidos pelos mesmos hashes. O novo utilitário teve o caminho de cópia local ensaiado. Uma instalação integral do zero permanece sem qualificação.
 
 ~~~powershell
 $r = Get-Content ../rt/runtime.json -Raw | ConvertFrom-Json
@@ -39,13 +37,13 @@ if ($LASTEXITCODE) { throw 'Falha ao instalar pacotes' }
 & ../mp7/venv/Scripts/python.exe -B -m pip check
 ~~~
 
-Para uma nova produção com os ambientes existentes, selecionar Dora ou Alex. A análise é uma segunda etapa explícita. O relatório fica fora da pasta de entrega para preservar o recibo. Os caminhos nesta demonstração referem-se às pastas do laboratório.
+Para uma nova produção com os ambientes existentes, selecionar Dora ou Alex. A análise é uma segunda etapa explícita. O relatório fica fora da pasta de entrega para preservar o recibo. Os [roteiros de slides](../experiments/long) estão no checkout. Substitua os caminhos privados dos ambientes e das permissões. Vincule a autorização aos bytes exatos do roteiro escolhido, com photo e sem voice ou assets.
 
 ~~~powershell
 $r = Get-Content ../rt/runtime.json -Raw | ConvertFrom-Json
 $v = 'Dora'
-$out = "../show7/$v-$(New-Guid)"
-& $r.python -B -m studio "../show5/$v.json" --runtime ../rt/runtime.json --out $out --encoder h264_nvenc --grant "../rights5/$v.json" --avatar-runtime ../portrait-runtime5 --torch-packages ../voice-lab3/venv/Lib/site-packages --portrait-batch 2 --lam-runtime ../lam7
+$out = "../ensaio-$v-$(New-Guid)"
+& $r.python -B -m studio "experiments/long/$v.json" --runtime ../rt/runtime.json --out $out --encoder h264_nvenc --grant "../permissoes/$v.json" --avatar-runtime ../portrait-runtime5 --torch-packages ../voice-lab3/venv/Lib/site-packages --portrait-batch 2 --lam-runtime ../lam7
 if ($LASTEXITCODE) { throw 'Produção interrompida' }
 & $r.python -B -m studio --verify $out
 if ($LASTEXITCODE) { throw 'Recibo inválido' }
@@ -53,7 +51,7 @@ if ($LASTEXITCODE) { throw 'Recibo inválido' }
 if ($LASTEXITCODE) { throw 'Falha na medição facial' }
 ~~~
 
-Omitir --lam-runtime conserva o controle nativo de fonemas. O parâmetro LAM exige LivePortrait e Kokoro original. A falha de um motor solicitado interrompe a produção. O perfil Qwen e o caminho de relevo continuam separados. O operador pode selecionar --portrait-batch 1 com menos memória disponível. Não há ajuste silencioso de motor ou voz. Para o roteiro longo, trocar o projeto por ../show7/long/Dora.json e a autorização por ../show7/fixture/Dora.json enquanto válida. O roteiro usa apenas imagens sintéticas, slides e dados fictícios.
+Omitir --lam-runtime conserva o controle nativo de fonemas. O parâmetro LAM exige LivePortrait e Kokoro original. A falha de um motor solicitado interrompe a produção. O perfil Qwen e o caminho de relevo continuam separados. O operador pode selecionar --portrait-batch 1 com menos memória disponível. Não há ajuste silencioso de motor ou voz. O ensaio histórico de 78,533 s usou outro roteiro local. Para exigir detecção em todas as poses, acrescente --require-all à chamada de face_qa.py. A aprovação da cobertura não comprova naturalidade.
 
 ## Evidência curta e interpretação
 

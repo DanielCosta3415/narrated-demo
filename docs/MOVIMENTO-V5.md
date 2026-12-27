@@ -1,6 +1,6 @@
 # Movimento v5 · Arredondamento e expressão facial
 
-Consulte a [prévia v6 de microexpressões e gestos guiados pela fala](MOVIMENTO-V6.md).
+Histórico da v5. A [v6](MOVIMENTO-V6.md) mudou os gestos. A [v7](MOVIMENTO-V7.md) recalibrou os lábios e repetiu os ensaios longos.
 
 A referência é o movimento v4 dos [ensaios do checkpoint 26](ENSAIOS-LONGOS.md), integrado em 5da5bdf. O checkpoint 27 registrou essa integração. A nova calibração é local e usa dois retratos sintéticos frontais.
 
@@ -10,7 +10,7 @@ A referência é o movimento v4 dos [ensaios do checkpoint 26](ENSAIOS-LONGOS.md
 2. [settle](../studio/neural.py) mantém o filtro da mandíbula. Para arredondamento, reduz o peso de cada vizinho de 21% até 8% em um pico isolado forte. A redução cresce entre 0,34 e 0,80 e depende da diferença para o maior vizinho. Até 0,34, limite da contribuição isolada do LAM, os pesos são os da v4. O filtro continua sem interpolar através de um fechamento.
 3. [projection](../studio/portrait_worker.py) aplica uma curva suave no mesmo intervalo. A amplitude máxima de deslocamento em profundidade dos pontos latentes 20 e 17 passa de 0,010 para 0,0118 no Alex e 0,0112 na Dora. O deslocamento some com a mandíbula fechada. A rede labial também recebe o arredondamento, portanto a abertura visual pode variar.
 4. A piscada reduz temporariamente a elevação das sobrancelhas e acompanha um pequeno movimento das bochechas. O viés lateral das sobrancelhas varia com o olhar e o tempo global. A modulação representa uma escolha de animação, sem inferir sentimentos.
-5. Os novos recibos referenciam movimento v5 pela linha do tempo. A leitura continua aceitando v2 a v5. O verificador específico de duração aceita v4 e v5.
+5. Nessa revisão os recibos indicavam v5 pela linha do tempo. A leitura aceitava v2 a v5 e o verificador de duração aceitava v4 e v5.
 
 ## Método de comparação
 

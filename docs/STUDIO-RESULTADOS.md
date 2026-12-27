@@ -1,14 +1,19 @@
-# Evidências da prévia · 26 de dezembro de 2026
+# Evidências da prévia Studio 3.0.0
 
-Consulte os [ensaios de três e cinco minutos com movimento v4](ENSAIOS-LONGOS.md).
+## Movimento v7 · resultados registrados
 
-A [quinta iteração](REALISMO.md) mede a projeção aparente dos lábios e o comportamento em discursos prolongados. Veja também o [ensaio NVIDIA](A2F.md).
+Na RTX 4050 Laptop, o [ensaio v7](MOVIMENTO-V7.md) usou as vozes Kokoro originais com LivePortrait, LAM, lote 2 e NVENC. O registro local `../show12/tests.log` citado no relatório corresponde a 110 testes aprovados naquela rodada. Consulte também o [mapa Archify de qualidade](atlas/qualidade.html).
 
-A [quarta iteração](NEURAL.md) compara as falas e os movimentos da boca de Dora e Alex antes e depois do alinhamento por fonemas.
+| Perfil | Duração | Quadros a 60 fps | Poses detectadas | Transições medidas | Variação de mouthPucker em round frente à v5 |
+|---|---:|---:|---:|---:|---:|
+| Alex · pm_alex | 180 s | 10.800 | 5.400/5.400 | 14/14 | +17,3% |
+| Dora · pf_dora | 300 s | 18.000 | 9.000/9.000 | 19/19 | +21,7% |
 
-A [terceira iteração após o checkpoint 11](NEURAL.md) registra os vídeos da Dora e do Alex, as medições na RTX 4050 e a revisão independente.
+A comparação longa inclui as mudanças da [v6](MOVIMENTO-V6.md) sobre a [v5](MOVIMENTO-V5.md). Nos clipes curtos contra a v6, faltaram duas detecções por vídeo. As métricas descrevem dois retratos sintéticos e não resolvem a preferência perceptual. Para repetir as medições, consulte o [protocolo iniciado na v4](ENSAIOS-LONGOS.md).
 
-A seção a seguir atualiza a prévia após a retomada do checkpoint 7. Os ensaios anteriores estão preservados como histórico.
+## Histórico de 26 de dezembro de 2026
+
+Os [ensaios neurais](NEURAL.md) registram a terceira e a quarta iterações, incluindo o alinhamento por fonemas. A [quinta iteração](REALISMO.md) reúne movimento v3, produção prolongada e o [ensaio NVIDIA](A2F.md). Os caminhos relativos fora do checkout são referências ao laboratório privado. Os números abaixo pertencem às respectivas rodadas.
 
 ## Segunda iteração · clonagem e apresentadora
 
@@ -40,13 +45,13 @@ As entradas diferem em voz, texto e montagem. A segunda execução coincidiu com
 - S13 pediu controle de caminhos e renovação da checagem imediatamente antes de gerar voz. Foram adicionados controles de volume local, reparse, separação do runtime, vínculo das mídias e comparação dos insumos preparados. O diagnóstico gráfico confere os módulos antes da importação. G01 identificou que o primeiro teste de permissão ausente falhava por caminhos inconsistentes. O teste corrigido valida os caminhos antes de exigir a negativa e uma simulação adicional cobre revogação após o QA.
 - A suíte final do Studio passou em 47 casos com runtime explícito, incluindo o teste de hard link que exigiu execução fora do sandbox. A base passou em 39 testes e no autoteste de captura e retomada com Alex e Dora. Logs show4/tests.log e studio4-base-*.log. G01 revisou as evidências sem reproduzir as execuções.
 
-**Situação dos marcos.** M1 e M3 receberam novas decisões e licenças dos componentes gráficos. M4–M9 têm demonstração funcional com autorização, síntese por referência, slides, vídeo, inserção da apresentadora e controle de áudio. M10 ganhou verificação de módulos. M11 tem parecer apenas para o recorte sintético. Permanecem pendentes reconhecimento de fala, avaliação de identidade e sincronismo fonético, alternativas neurais licenciadas, contenção de rede no sistema operacional, instalador modular, recuperação em máquina limpa e auditoria integral de distribuição. Consulte o [guia da apresentadora](PRESENTER.md).
+**Situação dos marcos na segunda iteração.** M1 e M3 receberam novas decisões e licenças dos componentes gráficos. M4–M9 têm demonstração funcional com autorização, síntese por referência, slides, vídeo, inserção da apresentadora e controle de áudio. M10 ganhou verificação de módulos. M11 tem parecer apenas para o recorte sintético. Naquela etapa ficaram pendentes reconhecimento de fala, avaliação de identidade e sincronismo fonético, alternativas neurais licenciadas, contenção de rede no sistema operacional, instalador modular, recuperação em máquina limpa e auditoria integral de distribuição. Consulte o [guia da apresentadora](PRESENTER.md).
 
 ## Histórico da primeira iteração
 
 ### Escopo e governança
 
-A00 usou o Guardian 2.4.4 instalado e revisou a proposta do roteador para arquitetura de alto risco. O checkout separado feature/studio-v3 parte da tag v2.0.0 em f1ecb02f52bc870ce1ee4dac21c46ad728a19c64. A comparação do Guardian com a revisão pública fcf0864e2b845192d98389500db376e67b60cf5e abrange VERSION e tools/guardian.py. Ambiente Codex com escrita limitada ao workspace e acessos externos controlados. As orientações de [agentes](https://developers.openai.com/codex/multi-agent), [instruções](https://developers.openai.com/codex/guides/agents-md), [skills](https://developers.openai.com/codex/skills) e [configuração](https://developers.openai.com/codex/config-reference) embasaram a separação de tarefas. Os planos de arquitetura, requisitos, desenvolvimento e verificação foram consultivos.
+A00 usou o Guardian 2.4.4 instalado e revisou a proposta do roteador para arquitetura de alto risco. O checkout inicial feature/studio-v3 partiu da tag v2.0.0 em f1ecb02f52bc870ce1ee4dac21c46ad728a19c64. A comparação do Guardian com a revisão pública fcf0864e2b845192d98389500db376e67b60cf5e abrange VERSION e tools/guardian.py. Ambiente Codex com escrita limitada ao workspace e acessos externos controlados. As orientações de [agentes](https://developers.openai.com/codex/multi-agent), [instruções](https://developers.openai.com/codex/guides/agents-md), [skills](https://developers.openai.com/codex/skills) e [configuração](https://developers.openai.com/codex/config-reference) embasaram a separação de tarefas. Os planos de arquitetura, requisitos, desenvolvimento e verificação foram consultivos.
 
 S02 levantou requisitos. S03, S09 e S26 pesquisaram avatar, composição e voz. S05 produziu o layout, S09 implementou vídeo e A00 integrou contrato, síntese, recibos, controles e testes. G01 examinou as decisões antes da implementação e reviu o resultado e o cache sem produzir código. Segurança especializada, governança dos dados e licenças transitivas ficam pendentes antes de dados reais ou distribuição. Não houve G02, instalação pública ou alteração do Guardian.
 

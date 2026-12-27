@@ -29,6 +29,10 @@ QA status enum: pass/fail/not_verified. Categories: technical integrity, visual 
 
 Use zero-based steps. The [example units](../assets/units.example.json) cover only the first click of the self-test. For the entire example, use steps [0, 1, 2] and author the typing and confirmation as in app/self_test.py. Confirm the expectation in your recording before changing grounding to confirmed or marking coverage demonstrated. Configuration mode and command are separate. Use build for tutorial, demo, resume or revise-narration, sample for voice comparison, and validate for existing output. Tutorial mode requires both display text and speech after trimming whitespace for before and after. Verify that both express the same meaning.
 
+Every unit needs all three phase objects, including both string fields. For an unused optional phase, set both strings to `""`. The scheduler skips phases with empty `text_tts`, even if `text_display` has content. At least one phase must have speech in every unit. The visual span runs from the first selected step's `start` through the last step's `expectationEnd`. Selecting steps [0, 2] still shows the intervening action.
+
+Run `validate` and `review` with the original resolved configuration. Changing the configuration's `mode` to `validate` after a tutorial build changes its signature.
+
 ## Storage and migration
 
 Build locks output_dir/build.lock, reuses intermediates in work and copies the finished set to generations/<id>. The pointer changes only after verification. The old layout stays untouched. Retain your original capture and units, then build a new generation before validate or review. Review samples are separate in review/<id>. Sample WAVs are in samples/audio. Inputs and intermediate paths are provenance, not portable media dependencies.
