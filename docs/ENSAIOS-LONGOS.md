@@ -1,8 +1,8 @@
 # Ensaios de três e cinco minutos
 
-Veja a [calibração do arredondamento dos lábios e das expressões na v5](MOVIMENTO-V5.md).
+Consulte os [resultados dos ensaios de três e cinco minutos com a v5](MOVIMENTO-V5.md#ensaios-de-três-e-cinco-minutos-com-movimento-v5).
 
-A prévia 3.0.0 usa movimento v4. O [ensaio anterior](REALISMO.md) documenta a versão v3, inclusive os limites de resolução do LivePortrait. O Studio permanece local e separado do plugin estável.
+Os ensaios descritos nesta página usaram o movimento v4. O [ensaio anterior](REALISMO.md) documenta a versão v3, inclusive os limites de resolução do LivePortrait. O Studio permanece local e separado do plugin estável.
 
 ## Mudanças observáveis
 
