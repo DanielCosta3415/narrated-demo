@@ -1,0 +1,6 @@
+interface:
+  display_name: "Narrated Demo Studio"
+  short_description: "Crie tutoriais narrados e vídeos com avatar local"
+  default_prompt: "Use $narrated-demo para criar um tutorial deste projeto com a voz da Dora."
+policy:
+  allow_implicit_invocation: true

@@ -6,6 +6,7 @@ Em 27/12/2026, a revisão partiu de `3b9c63d` (38 arquivos Markdown). O plugin d
 
 | Quando consultar | Documentos e alcance |
 |---|---|
+| Integrar ao Codex em vários projetos | [Instalação por usuário e reversão](DESKTOP.md), [skill global](../desktop/narrated-demo/SKILL.md) |
 | Instalar e operar o plugin | [Operação](OPERACAO.md), [skill de instalação](../plugins/narrated-demo/skills/setup/SKILL.md) e [skill de produção](../plugins/narrated-demo/skills/narrated-demo/SKILL.md) |
 | Preparar e revisar uma captura | [Contratos](../plugins/narrated-demo/skills/narrated-demo/references/contracts.md), [Gravação](../plugins/narrated-demo/skills/narrated-demo/references/recording.md), [Narração](../plugins/narrated-demo/skills/narrated-demo/references/narration.md), [Qualidade da voz](../plugins/narrated-demo/skills/narrated-demo/references/voice-quality.md), [Validação](../plugins/narrated-demo/skills/narrated-demo/references/validation.md), [Diagnóstico](../plugins/narrated-demo/skills/narrated-demo/references/troubleshooting.md), [Licenças](../plugins/narrated-demo/skills/narrated-demo/references/licenses.md) |
 | Entregar ou relatar problemas | [Segurança](../SECURITY.md), [terceiros](../THIRD_PARTY.md), [validação por versão](VALIDATION.md) e [publicação](RELEASE.md) |

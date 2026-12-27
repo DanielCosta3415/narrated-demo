@@ -2,6 +2,8 @@
 
 Crie tutoriais narrados em português no Windows x64. O processamento é local. Dora e Alex usam o Kokoro sem chave de API de voz. A gravação, o roteiro e a revisão continuam sob o controle do autor.
 
+Para usar em qualquer projeto no Windows, consulte a [integração global do Codex Desktop](docs/DESKTOP.md) com a skill `$narrated-demo`.
+
 ## Qual fluxo usar?
 
 | Objetivo | Ponto de partida | Onde abrir o vídeo |

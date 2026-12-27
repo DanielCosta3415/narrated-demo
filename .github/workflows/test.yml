@@ -22,6 +22,7 @@ jobs:
           python3 -B tools/check_research.py
           python3 -B -m unittest discover -s tests -p 'test_documentation.py'
           python3 -B tools/inventory.py
+          python3 -B -m unittest discover -s tests -p 'test_desktop.py'
       - name: Skip downloads only for documentation-only changes
         id: scope
         env:
