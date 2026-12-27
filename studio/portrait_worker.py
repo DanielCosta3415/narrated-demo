@@ -101,7 +101,8 @@ def performance(t, jaw, seed, accent, nod):
 def projection(jaw, rounding, seed):
     """Boost strong vowel targets only. LAM alone contributes at most .34."""
     u = min(1.,max(0.,(rounding-.34)/.46))
-    gain = .0018 if seed == 8093 else .0012
+    # v7: only adjust depth, leaving the v6 jaw, gaze and prosody tracks intact.
+    gain = .00235 if seed == 8093 else .00195
     return min(1.,jaw*9.)*rounding*(.010+gain*u*u*(3-2*u))
 
 

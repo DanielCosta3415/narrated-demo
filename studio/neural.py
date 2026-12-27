@@ -203,7 +203,7 @@ def animate(c, scenes, tl, rights, lab, work, encoder, packages,
         metrics[key] = reduce_metric(r[key] for r in records)
     manifest = json.loads(Path(__file__).with_name("liveportrait.json").read_text())
     tl["neural"] = dict(code=manifest["code"],weights=manifest["weights"],metrics=metrics,
-                        motion=dict(version=6,seed=seed,batch=batch,windows=len(records)))
+                        motion=dict(version=7,seed=seed,batch=batch,windows=len(records)))
     if reports:
         tl["neural"]["lam"] = reports
     if any("visemes" in cut for cut in tl["cuts"]):
@@ -245,7 +245,7 @@ def verify_track(doc, tl):
         motion = tl["neural"]["motion"]
         if (type(motion) is not dict or set(motion) != {"version","seed","batch","windows"}
                 or any(type(v) is not int for v in motion.values())
-                or motion["version"] not in (2,3,4,5,6) or motion["batch"] not in (1,2,3)
+                or motion["version"] not in (2,3,4,5,6,7) or motion["batch"] not in (1,2,3)
                 or motion["seed"] != (4051 if doc["voice"]=="Dora" else 8093)
                 or motion["windows"] != len(list(windows([range(n) for n in counts])))):
             raise ValueError("Invalid neural motion manifest")

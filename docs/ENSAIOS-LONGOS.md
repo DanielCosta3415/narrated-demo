@@ -1,5 +1,7 @@
 # Ensaios de três e cinco minutos
 
+Consulte a [recalibração labial e os ensaios de três e cinco minutos da v7](MOVIMENTO-V7.md).
+
 Consulte os [resultados dos ensaios de três e cinco minutos com a v5](MOVIMENTO-V5.md#ensaios-de-três-e-cinco-minutos-com-movimento-v5).
 
 Os ensaios descritos nesta página usaram o movimento v4. O [ensaio anterior](REALISMO.md) documenta a versão v3, inclusive os limites de resolução do LivePortrait. O Studio permanece local e separado do plugin estável.

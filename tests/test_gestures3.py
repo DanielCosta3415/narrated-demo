@@ -8,7 +8,7 @@ from studio import __main__ as core
 
 class GestureTests(unittest.TestCase):
     def test_selective_projection(self):
-        for seed,limit in ((4051,.0112),(8093,.0118)):
+        for seed,limit in ((4051,.01195),(8093,.01235)):
             values = [worker.projection(.5,i/100,seed) for i in range(101)]
             self.assertEqual(values,sorted(values))
             self.assertAlmostEqual(values[-1],limit)
@@ -16,6 +16,24 @@ class GestureTests(unittest.TestCase):
             for i in range(35):
                 self.assertAlmostEqual(values[i],i/100*.010)
         self.assertGreater(worker.projection(.3,.7,8093),worker.projection(.3,.7,4051))
+
+    def test_v7_changes_only_strong_lip_depth(self):
+        for seed,old_gain in ((4051,.0012),(8093,.0018)):
+            for t in (0.,1.8,60.,179.99,240.,299.9):
+                blink = worker.blink_at(t,seed)
+                for jaw in (0.,.05,.5):
+                    for r in (0.,.34,.55,.8,1.):
+                        u = min(1.,max(0.,(r-.34)/.46))
+                        old = min(1.,jaw*9.)*r*(.010+old_gain*u*u*(3-2*u))
+                        with patch.object(worker,"projection",return_value=old):
+                            reference = worker.expression(t,jaw,r,.75,blink,seed)
+                        current = worker.expression(t,jaw,r,.75,blink,seed)
+                        if jaw and r > .34:
+                            self.assertGreater(current[20][2],old)
+                            self.assertLessEqual(current[20][2]-old,.000751)
+                            self.assertEqual(current[17][2],-current[20][2])
+                            reference[20][2],reference[17][2] = current[20][2],current[17][2]
+                        self.assertEqual(current,reference)
 
     def test_isolated_peak_and_contact(self):
         weak = [[0,.4,0],[1/30,.4,.34],[2/30,.4,0]]

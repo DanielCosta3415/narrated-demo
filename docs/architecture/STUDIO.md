@@ -1,5 +1,7 @@
 # Studio 3.0.0 em desenvolvimento
 
+Consulte a [recalibração labial e os ensaios de três e cinco minutos da v7](../MOVIMENTO-V7.md).
+
 Consulte a [prévia v6 de microexpressões e gestos guiados pela fala](../MOVIMENTO-V6.md).
 
 Veja a [calibração do arredondamento dos lábios e das expressões na v5](../MOVIMENTO-V5.md).
