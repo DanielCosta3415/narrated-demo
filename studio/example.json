@@ -1,0 +1,32 @@
+{
+  "schema_version": 3,
+  "voice": "Dora",
+  "scenes": [
+    {
+      "id": "intro",
+      "kind": "slide",
+      "title": "Do roteiro à tela",
+      "body": "Um pedido fictício, do preenchimento à confirmação.",
+      "text": "Vamos acompanhar um pedido fictício.",
+      "frames": 210,
+      "fade": 12
+    },
+    {
+      "id": "demo",
+      "kind": "video",
+      "source": "demo.mp4",
+      "in_frame": 264,
+      "frames": 486,
+      "text": "Na tela, a descrição é preenchida. Em seguida, o formulário é enviado."
+    },
+    {
+      "id": "end",
+      "kind": "slide",
+      "title": "Pedido salvo",
+      "body": "A confirmação aparece na tela ao final da demonstração.",
+      "text": "A mensagem na tela confirma que o pedido foi salvo.",
+      "frames": 240,
+      "fade": 12
+    }
+  ]
+}

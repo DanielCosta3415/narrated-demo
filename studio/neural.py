@@ -1,0 +1,227 @@
+"""Offline neural presenter. The trusted operator supplies both local environments."""
+import json
+import math
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import wave
+from io import BytesIO
+
+from .clone import _vclibs
+from .consent import plain_local
+from .portrait import controls
+from . import visemes
+from .runner import run
+
+SIDE = 512
+LIMIT = 3600
+WINDOW = 1800
+
+
+def _poses(samples, count, offset):
+    import numpy as np
+    if not 1 <= count <= LIMIT:
+        raise ValueError("Neural scenes are limited to 60 seconds")
+    moves = controls(samples, count)
+    # Gate the smoothed drive in silence. Use a smaller aperture on unvoiced consonants.
+    raw = samples.astype("f4") / 32768
+    if count % 2:
+        raw = np.pad(raw, (0,800))
+    rms = np.sqrt(np.mean(raw.reshape(-1,1600)**2, axis=1))
+    result = []
+    for i, (jaw, rounding) in enumerate(moves):
+        level = min(1., float(rms[i])/.015)
+        result.append([offset/60+i/30, min(.94,float(jaw)*(.42+.58*level)), float(rounding)])
+    return result
+
+
+def _launch(job, request):
+    args = [sys._base_executable, "-I", "-B", "-S",
+            str(Path(__file__).with_name("portrait_worker.py").resolve())]
+    allowed = {"SYSTEMROOT", "WINDIR", "SYSTEMDRIVE", "PROGRAMFILES", "PROGRAMDATA",
+               "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE", "LOCALAPPDATA", "PATH"}
+    env = {k:v for k,v in os.environ.items() if k.upper() in allowed}
+    env.update(TEMP=str(job), TMP=str(job), USERPROFILE=str(job), TORCH_HOME=str(job))
+    with subprocess.Popen(args, cwd=job, env=env, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+                          stderr=subprocess.DEVNULL) as proc:
+        try:
+            proc.communicate(json.dumps(request, allow_nan=False).encode(),timeout=600)
+        except BaseException:
+            proc.kill()
+            proc.wait()
+            raise
+        if proc.returncode:
+            raise RuntimeError(f"Neural renderer failed ({proc.returncode}). Check CUDA and the local manifest")
+    metrics = json.loads((job/"metrics.json").read_text())
+    total = sum(map(len,request["scenes"]))
+    fields = {"load_seconds","render_seconds","peak_allocated_mib","peak_reserved_mib"}
+    if (set(metrics) != fields | {"gpu","frames"} or type(metrics["gpu"]) is not str
+            or metrics["frames"] != total or any(type(metrics[k]) not in (int,float)
+            or not math.isfinite(metrics[k]) or metrics[k] < 0 for k in fields)):
+        raise ValueError("Invalid neural renderer response")
+    return metrics
+
+
+def windows(poses):
+    """Bound raw storage without changing frame parity or the global clock."""
+    start = used = 0
+    for i, group in enumerate(poses):
+        if not 0 < len(group) <= WINDOW:
+            raise ValueError("Unsupported scene length")
+        if used + len(group) > WINDOW:
+            yield start,i
+            start,used = i,0
+        used += len(group)
+    if used:
+        yield start,len(poses)
+
+
+def accents(poses):
+    """Sparse syllable emphasis with a refractory period, not a jaw follower."""
+    peaks = []
+    for i in range(2,len(poses)-2):
+        jaw = poses[i][1]
+        if jaw > .45 and (not peaks or i-peaks[-1][0] >= 30) and (
+                jaw >= max(p[1] for p in poses[i-2:i+3])):
+            peaks.append((i,jaw))
+    for i,pose in enumerate(poses):
+        pose.append(max((w*math.exp(-((i-j+2)/6)**2) for j,w in peaks if abs(i-j)<25),default=0.))
+
+
+def settle(poses):
+    """Reduce single-pose flicker without interpolating across a lip closure."""
+    original = [(p[1],p[2]) for p in poses]
+    for i in range(1,len(poses)-1):
+        left,center,right = original[i-1:i+2]
+        if center[0] == 0:
+            poses[i][2] = 0.
+            continue
+        # Keep the peak of a short, isolated vowel and leave all timestamps intact.
+        if min(left[0],right[0]) > 0:
+            for k,alpha in enumerate((.16,.21)):
+                poses[i][k+1] = (1-2*alpha)*center[k]+alpha*(left[k]+right[k])
+
+
+def animate(c, scenes, tl, rights, lab, work, encoder, packages,
+            lam_runtime=None, batch=2, authorized=lambda: True):
+    import numpy as np
+    from PIL import Image
+    plain_local(packages/"torch", directory=True)
+    jobs = [(i,s,cut) for i,(s,cut) in enumerate(zip(scenes,tl["cuts"],strict=True))
+            if "presenter" in s]
+    poses, reports = [], []
+    seed = 4051 if c["voice"]=="Dora" else 8093
+    driver = None
+    if lam_runtime is not None:
+        from .lam import Driver
+        driver = Driver(lam_runtime)
+    with wave.open(str(work/"master.wav")) as audio:
+        if audio.getparams()[:3] != (1,2,48000):
+            raise ValueError("Neural renderer requires 48 kHz PCM16")
+        for index,scene,cut in jobs:
+            audio.setpos(cut["start_frame"]*800)
+            pcm = np.frombuffer(audio.readframes(scene["frames"]*800),dtype="<i2")
+            track = _poses(pcm,scene["frames"],cut["start_frame"])
+            if "visemes" in cut:
+                speech = tl["speech"][index]
+                visemes.validate(cut["visemes"],speech["samples"])
+                visemes.articulate(track,cut["visemes"],speech["start_sample"]-cut["start_frame"]*800)
+            if driver is not None:
+                reports.append(driver.apply(pcm,track))
+            settle(track)
+            accents(track)
+            poses.append(track)
+    del driver
+    if not poses or tl["frames"] > 18000:
+        raise ValueError("Invalid presentation duration")
+    with Image.open(BytesIO(rights["photo"]), formats=["PNG"]) as photo:
+        source = photo.convert("RGB").resize((256,256),Image.Resampling.LANCZOS).tobytes()
+    dll = _vclibs()
+    records = []
+    for lo,hi in windows(poses):
+        section = poses[lo:hi]
+        size = sum(map(len,section))*SIDE**2*3
+        if not authorized() or shutil.disk_usage(work).free < size + 512*1024**2:
+            raise ValueError("Check permission and available disk before rendering")
+        with tempfile.TemporaryDirectory(dir=work) as folder:
+            job = Path(folder)
+            (job/"source.rgb").write_bytes(source)
+            records.append(_launch(job,dict(dll=dll,lab=str(lab),packages=str(packages),
+                                            scenes=section,seed=seed,batch=batch)))
+            for n,(i,scene,cut) in enumerate(jobs[lo:hi]):
+                raw = job/f"frames{n}.rgb"
+                count = len(section[n])
+                if raw.is_symlink() or raw.stat().st_size != SIDE**2*3*count:
+                    raise ValueError("Incomplete neural video")
+                clip = work/f"live{i}.mp4"
+                run([c["ffmpeg"],"-nostdin","-v","error","-xerror","-f","rawvideo","-pix_fmt","rgb24",
+                     "-s",f"{SIDE}x{SIDE}","-r","30","-i",raw,"-an","-c:v",encoder,
+                     "-bf","0","-pix_fmt","yuv420p",clip])
+                scene["overlay"] = dict(path=clip,corner=scene["presenter"],in_frame=0)
+                cut["portrait"] = dict(engine="liveportrait",fps=30,width=SIDE,height=SIDE,frames=count)
+    metrics = dict(gpu=records[0]["gpu"])
+    for key in ("frames","load_seconds","render_seconds","peak_allocated_mib","peak_reserved_mib"):
+        reduce_metric = max if key.startswith("peak") else sum
+        metrics[key] = reduce_metric(r[key] for r in records)
+    manifest = json.loads(Path(__file__).with_name("liveportrait.json").read_text())
+    tl["neural"] = dict(code=manifest["code"],weights=manifest["weights"],metrics=metrics,
+                        motion=dict(version=4,seed=seed,batch=batch,windows=len(records)))
+    if reports:
+        tl["neural"]["lam"] = reports
+    if any("visemes" in cut for cut in tl["cuts"]):
+        tl["neural"]["alignment"] = "kokoro-visemes-v1"
+
+
+def verify_track(doc, tl):
+    manifest = json.loads(Path(__file__).with_name("liveportrait.json").read_text())
+    if any(tl["neural"].get(key) != manifest[key] for key in ("code", "weights")):
+        raise ValueError("Neural revision mismatch")
+    total = 0
+    aligned = "alignment" in tl["neural"]
+    if aligned and (tl.get("sample_rate") != 48000 or tl.get("fps") != 60
+                    or tl["neural"]["alignment"] != "kokoro-visemes-v1" or doc["voice"] not in ("Dora","Alex")):
+        raise ValueError("Invalid neural alignment")
+    for i,(scene, cut, media) in enumerate(zip(doc["scenes"],tl["cuts"],tl["native"],strict=True)):
+        if ("visemes" in cut) != (aligned and "presenter" in scene):
+            raise ValueError("Unexpected viseme track")
+        if "presenter" not in scene:
+            continue
+        if aligned:
+            row = tl["speech"][i]
+            if (row["id"] != scene["id"] or row["start_sample"] != (cut["start_frame"]+6)*800
+                    or type(row["samples"]) is not int
+                    or row["start_sample"]+row["samples"] > cut["end_frame"]*800):
+                raise ValueError("Invalid alignment clock")
+            visemes.validate(cut["visemes"],row["samples"])
+        count = (cut["end_frame"]-cut["start_frame"]+1)//2
+        overlay = media["overlay"]
+        if (cut.get("portrait") != dict(engine="liveportrait",fps=30,width=SIDE,height=SIDE,frames=count)
+                or overlay["fps"] != "30/1" or overlay["corner"] != scene["presenter"]
+                or (overlay["width"],overlay["height"]) != (SIDE,SIDE)):
+            raise ValueError("Neural track mismatch")
+        total += count
+    if not total or tl["neural"]["metrics"]["frames"] != total:
+        raise ValueError("Neural frame count mismatch")
+    counts = [cut["portrait"]["frames"] for cut in tl["cuts"] if "portrait" in cut]
+    if "motion" in tl["neural"]:
+        motion = tl["neural"]["motion"]
+        if (type(motion) is not dict or set(motion) != {"version","seed","batch","windows"}
+                or any(type(v) is not int for v in motion.values())
+                or motion["version"] not in (2,3,4) or motion["batch"] not in (1,2,3)
+                or motion["seed"] != (4051 if doc["voice"]=="Dora" else 8093)
+                or motion["windows"] != len(list(windows([range(n) for n in counts])))):
+            raise ValueError("Invalid neural motion manifest")
+    if "lam" in tl["neural"]:
+        from .lam import REVISION
+        reports = tl["neural"]["lam"]
+        if not aligned or "motion" not in tl["neural"] or type(reports) is not list:
+            raise ValueError("Invalid LAM alignment")
+        for item,count in zip(reports,counts,strict=True):
+            if (type(item) is not dict or set(item) != {"revision","frames","jaw","pucker","funnel"}
+                    or item["revision"] != REVISION or type(item["frames"]) is not int
+                    or item["frames"] != count or any(type(item[key]) not in (int,float)
+                    or not 0 <= item[key] <= 1 for key in ("jaw","pucker","funnel"))):
+                raise ValueError("Invalid LAM metrics")

@@ -1,0 +1,142 @@
+{
+  "schema_version": 3,
+  "voice": "Alex",
+  "presenter_engine": "liveportrait",
+  "scenes": [
+    {
+      "id": "part1",
+      "kind": "slide",
+      "title": "Como organizar uma biblioteca",
+      "body": "Um sistema simples para encontrar o livro certo.",
+      "text": "Olá, eu sou o Alex. Você já procurou um livro em todas as estantes e descobriu que ele estava emprestado? Hoje vamos organizar uma pequena biblioteca e resolver esse problema.",
+      "presenter": "panel",
+      "frames": 700
+    },
+    {
+      "id": "part2",
+      "kind": "slide",
+      "title": "Um ponto de partida",
+      "body": "Comece com uma única prateleira.",
+      "text": "Separe os livros de uma prateleira e coloque tudo sobre a mesa. Antes de criar categorias, olhe para os títulos. Quais deles você costuma consultar toda semana? Quais ficam guardados por anos?",
+      "presenter": "panel",
+      "frames": 762
+    },
+    {
+      "id": "part3",
+      "kind": "slide",
+      "title": "Três grupos úteis",
+      "body": "Consulta frequente, leitura e arquivo.",
+      "text": "Faça três pilhas. Na primeira, coloque os livros que precisam ficar ao alcance da mão. Na segunda, reúna as próximas leituras. Na última, deixe as obras que você deseja preservar.",
+      "presenter": "panel",
+      "frames": 738
+    },
+    {
+      "id": "part4",
+      "kind": "slide",
+      "title": "Um lugar para cada grupo",
+      "body": "Escolha uma posição fácil de lembrar.",
+      "text": "Use a altura dos olhos para os volumes mais consultados. Um livro muito pesado fica mais seguro numa prateleira baixa. Deixe um pouco de espaço livre para retirar os exemplares com facilidade.",
+      "presenter": "panel",
+      "frames": 784
+    },
+    {
+      "id": "note0",
+      "kind": "slide",
+      "presenter": "panel",
+      "frames": 616,
+      "title": "Reserve espaço",
+      "body": "Facilite as próximas inclusões.",
+      "text": "Pense também nos livros que ainda vão chegar. Reserve uma pequena folga em cada prateleira para incluir novos títulos sem precisar mudar tudo de lugar."
+    },
+    {
+      "id": "part5",
+      "kind": "slide",
+      "title": "Identifique as estantes",
+      "body": "Uma letra e um número já ajudam.",
+      "text": "Imagine duas estantes, uma ao lado da outra. Chame a primeira de estante azul e a segunda de estante verde. Agora, numere as prateleiras de cima para baixo, sempre na mesma direção.",
+      "presenter": "panel",
+      "frames": 720
+    },
+    {
+      "id": "part6",
+      "kind": "slide",
+      "title": "Crie um catálogo",
+      "body": "Título, autor, localização e situação.",
+      "text": "Abra uma planilha e crie quatro colunas. A primeira recebe o título. Na segunda, escreva o nome do autor. As outras duas mostram onde o livro fica e se ele está disponível para consulta.",
+      "presenter": "panel",
+      "frames": 744
+    },
+    {
+      "id": "part7",
+      "kind": "slide",
+      "title": "Um exemplo prático",
+      "body": "O mapa das ilhas · estante azul · prateleira dois.",
+      "text": "Vamos testar com um livro fictício chamado O mapa das ilhas. Escreva o título e o nome da autora, Bia Lima. Informe que ele fica na segunda prateleira da estante azul. Marque como disponível.",
+      "presenter": "panel",
+      "frames": 756
+    },
+    {
+      "id": "part8",
+      "kind": "slide",
+      "title": "Um livro emprestado",
+      "body": "Atualize a situação antes de entregar o exemplar.",
+      "text": "Agora imagine que alguém levou esse livro para ler no fim de semana. Altere a situação para emprestado. Assim, da próxima vez que você procurar o volume, vai saber por que ele não está na estante.",
+      "presenter": "panel",
+      "frames": 764
+    },
+    {
+      "id": "note1",
+      "kind": "slide",
+      "presenter": "panel",
+      "frames": 616,
+      "title": "Registre a data",
+      "body": "Uma coluna opcional para devoluções.",
+      "text": "Se você costuma emprestar muitos livros, acrescente uma coluna com a data prevista para a devolução. Uma consulta rápida ajuda a planejar a próxima semana."
+    },
+    {
+      "id": "part9",
+      "kind": "slide",
+      "title": "O caminho de volta",
+      "body": "Confira a localização e o estado do livro.",
+      "text": "Quando o livro voltar, abra o catálogo e confirme onde ele deve ficar. Observe se existe alguma página solta. Depois de guardar o exemplar no lugar correto, marque a situação como disponível.",
+      "presenter": "panel",
+      "frames": 760
+    },
+    {
+      "id": "part10",
+      "kind": "slide",
+      "title": "Faça um teste rápido",
+      "body": "Encontre três títulos sem percorrer toda a sala.",
+      "text": "Peça a outra pessoa que escolha três títulos da lista. Tente encontrar cada um usando apenas as informações da planilha. Se houver dúvida, simplifique a descrição do local e repita o teste.",
+      "presenter": "panel",
+      "frames": 726
+    },
+    {
+      "id": "part11",
+      "kind": "slide",
+      "title": "Mantenha a ordem",
+      "body": "Reserve alguns minutos ao fim da semana.",
+      "text": "Uma vez por semana, recolha os exemplares que ficaram sobre a mesa. Confira as devoluções e atualize os registros. Se uma prateleira estiver cheia, escolha um novo espaço e corrija o catálogo.",
+      "presenter": "panel",
+      "frames": 734
+    },
+    {
+      "id": "note2",
+      "kind": "slide",
+      "presenter": "panel",
+      "frames": 616,
+      "title": "Uma cópia de segurança",
+      "body": "Proteja também a sua lista.",
+      "text": "Guarde uma cópia da planilha em outra pasta segura. De vez em quando, abra essa cópia e confira se as últimas alterações estão realmente disponíveis."
+    },
+    {
+      "id": "part12",
+      "kind": "slide",
+      "title": "Sua primeira prateleira",
+      "body": "Organize, registre e confira.",
+      "text": "Pronto! Uma pequena lista já permite encontrar os livros sem perder tempo. Comece com uma prateleira hoje. Quando a rotina estiver funcionando, use o mesmo método no restante da biblioteca. Até logo!",
+      "presenter": "panel",
+      "frames": 764
+    }
+  ]
+}

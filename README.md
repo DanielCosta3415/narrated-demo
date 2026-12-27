@@ -1,6 +1,14 @@
 # Narrated Demo
 
+Consulte os [ensaios de três e cinco minutos com movimento v4](docs/ENSAIOS-LONGOS.md).
+
+Na prévia 3.0.0, [realismo facial, LAM e medição com MediaPipe](docs/REALISMO.md) estão disponíveis para os perfis originais da Dora e do Alex.
+
+Na prévia Windows, [Dora e Alex usam as vozes originais com retratos neurais opcionais](docs/NEURAL.md).
+
 Tutoriais de software com gravação Cutaway, cursor visível, narração local em português com Dora ou Alex e saída 1080p/60 FPS. A integração com Codex auxilia na elaboração do roteiro e na revisão das evidências; não exige chave de uma API de síntese.
+
+A [prévia local do Studio 3.0.0](docs/STUDIO.md) combina slides e trechos de vídeo em uma linha do tempo editável. O módulo de [voz por referência e retrato animado](docs/PRESENTER.md) funciona no checkout com referências sintéticas e ambientes separados. A prévia ainda está em desenvolvimento.
 
 ## Por onde começar?
 

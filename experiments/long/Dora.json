@@ -1,0 +1,187 @@
+{
+  "schema_version": 3,
+  "voice": "Dora",
+  "presenter_engine": "liveportrait",
+  "scenes": [
+    {
+      "id": "part1",
+      "kind": "slide",
+      "title": "Da ideia ao vídeo",
+      "body": "Planeje um tutorial que alguém consiga acompanhar.",
+      "text": "Olá, eu sou a Dora. Hoje vamos transformar uma dúvida comum em um pequeno tutorial. Imagine que uma colega queira aprender a montar uma lista de compras no computador. Como você explicaria essa tarefa?",
+      "presenter": "panel",
+      "frames": 858
+    },
+    {
+      "id": "part2",
+      "kind": "slide",
+      "title": "Uma promessa simples",
+      "body": "Comece com o resultado que a pessoa vai alcançar.",
+      "text": "Em vez de apresentar todas as funções da planilha, mostre uma lista pronta. Nela, a pessoa consegue ver o que precisa comprar, quais produtos já estão no carrinho e quanto ainda pode gastar. Esse é o nosso objetivo.",
+      "presenter": "panel",
+      "frames": 900
+    },
+    {
+      "id": "part3",
+      "kind": "slide",
+      "title": "O ponto de partida",
+      "body": "Escolha uma tela inicial que o público reconheça.",
+      "text": "Pense no que a sua colega já sabe fazer. Se ela nunca abriu uma planilha, comece com um documento em branco. Se ela usa o programa todo dia, vá direto para a criação das colunas. O começo depende dessa escolha.",
+      "presenter": "panel",
+      "frames": 902
+    },
+    {
+      "id": "part4",
+      "kind": "slide",
+      "title": "Um exemplo pequeno",
+      "body": "Três produtos bastam para demonstrar a ideia.",
+      "text": "Vamos usar três produtos fictícios. Uma caixa de leite, um pacote de arroz e uma dúzia de ovos. Uma lista curta deixa espaço para mostrar os preços, fazer uma correção e conferir o total sem precisar rolar a tela.",
+      "presenter": "panel",
+      "frames": 940
+    },
+    {
+      "id": "part5",
+      "kind": "slide",
+      "title": "Roteiro em três partes",
+      "body": "Preparar, preencher e conferir.",
+      "text": "Agora, divida a explicação em três momentos. Primeiro, prepare a tabela. Depois, preencha a lista com os produtos. Por último, confira os valores. Essa ordem funciona como um mapa para quem está aprendendo a tarefa.",
+      "presenter": "panel",
+      "frames": 902
+    },
+    {
+      "id": "part6",
+      "kind": "slide",
+      "title": "Uma ação por frase",
+      "body": "Mostre onde clicar antes de explicar o próximo passo.",
+      "text": "Leia esta instrução em voz alta. Clique na primeira célula e escreva produto. É uma orientação curta e fácil de seguir. Se você emendar outras quatro ações na mesma frase, a pessoa pode se perder antes de começar.",
+      "presenter": "panel",
+      "frames": 908
+    },
+    {
+      "id": "part7",
+      "kind": "slide",
+      "title": "Prepare o ambiente",
+      "body": "Retire informações privadas e distrações.",
+      "text": "Antes de gravar, abra uma planilha de exemplo. Feche as conversas, esconda os avisos e confira se nenhum nome verdadeiro aparece na tela. Olhe também para as abas do navegador e os arquivos abertos ao fundo.",
+      "presenter": "panel",
+      "frames": 862
+    },
+    {
+      "id": "part8",
+      "kind": "slide",
+      "title": "Ajuste o tamanho",
+      "body": "Teste a leitura em uma janela pequena.",
+      "text": "Amplie a planilha até que os títulos fiquem confortáveis de ler. Faça uma captura e veja como ela aparece em uma janela menor. Se os números ficarem difíceis de distinguir, aumente o tamanho da fonte antes de continuar.",
+      "presenter": "panel",
+      "frames": 928
+    },
+    {
+      "id": "part9",
+      "kind": "slide",
+      "title": "Comece a tabela",
+      "body": "Produto, quantidade e preço por unidade.",
+      "text": "Vamos à primeira etapa. Na linha de cima, escreva produto, quantidade e preço por unidade. Use uma coluna para cada informação. Leia os títulos devagar e acompanhe com o ponteiro para mostrar a posição de cada campo.",
+      "presenter": "panel",
+      "frames": 918
+    },
+    {
+      "id": "part10",
+      "kind": "slide",
+      "title": "Escolha os valores",
+      "body": "Use preços fáceis de conferir mentalmente.",
+      "text": "Na segunda linha, escreva leite. Na quantidade, coloque duas caixas. No preço de cada caixa, informe cinco reais. Agora faça uma pequena pausa. A pessoa precisa de alguns segundos para preencher as mesmas células.",
+      "presenter": "panel",
+      "frames": 898
+    },
+    {
+      "id": "part11",
+      "kind": "slide",
+      "title": "Apresente o cálculo",
+      "body": "Duas caixas de cinco reais custam dez reais.",
+      "text": "O preço de uma caixa é diferente do valor que vamos pagar pelas duas. Crie mais uma coluna, chamada total. Multiplique o preço de cada unidade pela quantidade. O resultado esperado para o leite é de dez reais.",
+      "presenter": "panel",
+      "frames": 870
+    },
+    {
+      "id": "part12",
+      "kind": "slide",
+      "title": "Varie o exemplo",
+      "body": "Mostre a diferença quando a quantidade muda.",
+      "text": "Agora, troque a quantidade de duas caixas para três. O valor deve passar de dez para quinze reais. Observe como essa mudança ajuda a explicar a fórmula. No fim, volte para duas caixas e confira se o total foi atualizado.",
+      "presenter": "panel",
+      "frames": 914
+    },
+    {
+      "id": "part13",
+      "kind": "slide",
+      "title": "Complete a lista",
+      "body": "Adicione o arroz e os ovos.",
+      "text": "Inclua o pacote de arroz na linha seguinte e a dúzia de ovos logo abaixo. Escolha preços simples para o exemplo. Como vamos comprar uma unidade de cada item, o valor de cada linha deve ser igual ao preço informado.",
+      "presenter": "panel",
+      "frames": 874
+    },
+    {
+      "id": "part14",
+      "kind": "slide",
+      "title": "Corrija um engano",
+      "body": "Um erro bem escolhido também ensina.",
+      "text": "Imagine que você digitou vinte caixas de leite por engano. O total ficou alto demais. Mostre como localizar a quantidade incorreta, voltar à célula e trocar vinte por dois. Depois, destaque o valor corrigido na última coluna.",
+      "presenter": "panel",
+      "frames": 948
+    },
+    {
+      "id": "part15",
+      "kind": "slide",
+      "title": "Confira a soma",
+      "body": "Compare o total com um orçamento fictício.",
+      "text": "Para saber quanto a compra vai custar, some os valores da última coluna. Compare o resultado com o dinheiro disponível para a compra. Se o total ultrapassar o orçamento, mostre como revisar a lista antes de sair de casa.",
+      "presenter": "panel",
+      "frames": 884
+    },
+    {
+      "id": "part16",
+      "kind": "slide",
+      "title": "Dê um nome ao arquivo",
+      "body": "Escolha um nome que ajude na próxima busca.",
+      "text": "Chegou a hora de salvar. Escolha um nome fácil de reconhecer, como compras da semana. Mostre a pasta onde o documento vai ficar. Depois, abra o arquivo de novo para confirmar que os dados foram guardados corretamente.",
+      "presenter": "panel",
+      "frames": 894
+    },
+    {
+      "id": "part17",
+      "kind": "slide",
+      "title": "Revise sem o som",
+      "body": "O movimento do ponteiro precisa fazer sentido sozinho.",
+      "text": "Assista ao vídeo uma vez com o som desligado. Observe se o ponteiro chega ao lugar certo antes de cada clique. Repare também se o rosto da apresentadora cobre algum botão ou esconde os valores que você quer mostrar.",
+      "presenter": "panel",
+      "frames": 902
+    },
+    {
+      "id": "part18",
+      "kind": "slide",
+      "title": "Escute sem a tela",
+      "body": "A narração deve orientar cada decisão.",
+      "text": "Na segunda revisão, ouça a explicação sem olhar para a tela. Se você ouvir muitas frases como clique aqui ou faça isso, substitua essas expressões pelo nome do botão ou pela ação que a pessoa deve executar.",
+      "presenter": "panel",
+      "frames": 852
+    },
+    {
+      "id": "part19",
+      "kind": "slide",
+      "title": "Faça uma prova prática",
+      "body": "Convide alguém para repetir o exercício.",
+      "text": "Peça a uma pessoa que crie uma lista nova usando outros produtos. Observe em quais momentos ela precisa voltar o vídeo. Uma dúvida recorrente pode indicar que falta uma pausa, um exemplo ou uma explicação mais direta.",
+      "presenter": "panel",
+      "frames": 896
+    },
+    {
+      "id": "part20",
+      "kind": "slide",
+      "title": "Feche o ciclo",
+      "body": "Mostre o resultado e proponha uma nova tentativa.",
+      "text": "Pronto! Começamos com uma dúvida, criamos uma tabela e conferimos o resultado. Agora você pode escolher outra tarefa e preparar seu próprio tutorial. Comece com um exemplo pequeno e veja se alguém consegue repetir os passos. Até logo!",
+      "presenter": "panel",
+      "frames": 950
+    }
+  ]
+}

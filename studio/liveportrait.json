@@ -1,0 +1,22 @@
+{
+  "code": "9b294b3d0536135442ea73cb01e6cb3ca7029dd3",
+  "weights": "82a4fa6735ca58432b6ce39301b4b9ee066dea47",
+  "files": {
+    "weights/appearance_feature_extractor.pth": "5279bb8654293dbdf327030b397f107237dd9212fb11dd75b83dfb635211ceb5",
+    "weights/motion_extractor.pth": "251e6a94ad667a1d0c69526d292677165110ef7f0cf0f6d199f0e414e8aa0ca5",
+    "weights/spade_generator.pth": "4780afc7909a9f84e24c01d73b31a555ef651521a1fe3b2429bd04534d992aee",
+    "weights/warping_module.pth": "2f61a6f265fe344f14132364859a78bdbbc2068577170693da57fb96d636e282",
+    "weights/stitching_retargeting_module.pth": "3652d5a3f95099141a56986aaddec92fadf0a73c87a20fac9a2c07c32b28b611",
+    "upstream/src/modules/appearance_feature_extractor.py": "106131d0f20036d9418167911c63eddfd901552c9942d8c55c92afc6e41bc7c1",
+    "upstream/src/modules/convnextv2.py": "477a1c0005d6d126ed29dee8cba387a7993050f67d0ac88a80381ac7a879c4c3",
+    "upstream/src/modules/dense_motion.py": "941cef6bf200a600c0e58e0a8e119eecfb1224e02b1fdc80e871817db28f427f",
+    "upstream/src/modules/motion_extractor.py": "9c2397ce43c81bd38377dfb539765bb51f3999c58b72c61309724a5fc0fb66a0",
+    "upstream/src/modules/spade_generator.py": "2c8efda8979a0eb3f68c6fa0e1185e4360b42319c078d5420b5bb72255d7785a",
+    "upstream/src/modules/stitching_retargeting_network.py": "6c6c3f4114b66e4682181651e6e334385418eca6d278812e67f71cc380243106",
+    "upstream/src/modules/util.py": "15c209b3951ff7b739fb5b7c518711005dffb298e4afc2fbdeb49b528f9a177f",
+    "upstream/src/modules/warping_network.py": "0ed1c96263c58e0be8cae8a921a83ed777bcf561e67f060c5b1364e2b00b1f3f",
+    "upstream/src/utils/camera.py": "8f8f5c31d688c8a67b0497430fe0fa96b1d268fa446b9fd495cb923dc55eb003",
+    "upstream/src/config/models.yaml": "da135e5d5104441675411caba2ededdf26606bfa8a511a2504018d2d149512c4",
+    "upstream/LICENSE": "75fcad03ad21369e9eeb369b97b73fc0bba7f7f3243d0a661f968bd1478207bb"
+  }
+}

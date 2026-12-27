@@ -1,0 +1,8 @@
+{
+  "_moderngl.py": "da38a7bef27f989b455b0ab6739af490b280d908500c94ff95bf3908173451c5",
+  "glcontext/__init__.py": "7c63d7d0b5795e6c8bc02c3c4c4be897955ec11959a82fb982980085c70ff8a4",
+  "glcontext/empty.py": "4283913f9a2c2c6b7053b3c0054310e567c1e24d29bce1d2f08efaba31a6e1a7",
+  "glcontext/wgl.cp312-win_amd64.pyd": "3fbf36afba73ca88b545e0e25c3e527206c67646be05587a4cae5010303599b2",
+  "moderngl/__init__.py": "b7568b0e685772f3f1393bf47e78b912926cdbfb090bb9b1f28627623d1a2cde",
+  "moderngl/mgl.cp312-win_amd64.pyd": "54ea4b81a6ff7ae46907b1f6d9b26d114cb6a6df89534fb2e423382f72817bbf"
+}

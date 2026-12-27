@@ -1,0 +1,35 @@
+{
+  "schema_version": 3,
+  "voice": "QwenClone",
+  "scenes": [
+    {
+      "id": "intro",
+      "kind": "slide",
+      "title": "Do roteiro à tela",
+      "body": "Uma voz sintética apresenta o formulário de pedidos.",
+      "text": "Vamos acompanhar um pedido de exemplo.",
+      "frames": 210,
+      "presenter": "panel",
+      "fade": 9
+    },
+    {
+      "id": "show",
+      "kind": "video",
+      "source": "demo.mp4",
+      "in_frame": 262,
+      "frames": 544,
+      "text": "Preenchemos a descrição e clicamos no botão para salvar o pedido.",
+      "presenter": "top-right"
+    },
+    {
+      "id": "end",
+      "kind": "slide",
+      "title": "Pedido salvo",
+      "body": "A confirmação aparece logo abaixo do botão.",
+      "text": "A mensagem confirma que o pedido foi salvo.",
+      "frames": 246,
+      "presenter": "panel",
+      "fade": 9
+    }
+  ]
+}

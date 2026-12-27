@@ -1,0 +1,19 @@
+{
+  "schema_version": 3,
+  "voice": "QwenLab",
+  "scenes": [
+    {
+      "id": "confirmacao",
+      "kind": "video",
+      "source": "demo.mp4",
+      "in_frame": 636,
+      "frames": 198,
+      "text": "O pedido foi salvo. Confira a mensagem na tela.",
+      "overlay": {
+        "source": "zoom.mp4",
+        "in_frame": 636,
+        "corner": "top-right"
+      }
+    }
+  ]
+}
