@@ -18,7 +18,7 @@ O movimento v8 preserva a calibração da [v7](docs/MOVIMENTO-V7.md), que ajusta
 
 ## Guias e evidências
 
-- [Arquitetura e doze mapas Archify](docs/ARQUITETURA.md) · [Decisões do Studio](docs/architecture/STUDIO.md) · [Requisitos](docs/architecture/REQUIREMENTS.md)
+- [Arquitetura e 14 mapas Archify](docs/ARQUITETURA.md) · [Decisões do Studio](docs/architecture/STUDIO.md) · [Requisitos](docs/architecture/REQUIREMENTS.md)
 - [Contratos da skill](plugins/narrated-demo/skills/narrated-demo/references/contracts.md) · [Resultados do Studio](docs/STUDIO-RESULTADOS.md) · [Validações da distribuição](docs/VALIDATION.md)
 - [Auditoria documental e manutenção](docs/DOCUMENTACAO.md) · [Inventário atual](docs/inventario.csv) · [Pesquisa de 25 projetos](docs/research/REPOSITORY-INVENTORY.md)
 - [Histórico](CHANGELOG.md) · [Critérios de liberação](docs/RELEASE.md) · [Segurança](SECURITY.md) · [Terceiros](THIRD_PARTY.md)
