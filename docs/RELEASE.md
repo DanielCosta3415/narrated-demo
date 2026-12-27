@@ -1,16 +1,14 @@
-# Critérios de liberação
+# Liberação do Narrated Demo Studio
 
-## Escopo
+## Versão 3.0.0
 
-Os critérios de publicação do plugin 2.0.0 cobrem a distribuição Windows x64, o runtime local e o fluxo de tutoriais em PT-BR com Dora e Alex.
+**Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters** reúne o plugin, o Studio e a [skill global](DESKTOP.md) para Windows x64. Captura, montagem e vozes Kokoro originais integram o núcleo. Foto, clonagem, sincronização e animação neural são opcionais e experimentais. Testes sintéticos não comprovam fidelidade humana.
 
-### Como identificar a prévia instalada?
-
-Na [instalação por usuário](DESKTOP.md) do **Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters**, o comando `info` indica `3.0.0-preview` e os caminhos ativos. O [instalador](../desktop/install.py) usa o SHA-256 do manifesto do código como identificador local em `release.txt`. Registre esse identificador separadamente do commit de origem e da tag pública `v2.0.0`. Atualizar a skill local não publica uma versão no GitHub.
-
-O [Studio 3.0.0](STUDIO.md) está em prévia no checkout. O [empacotador](../tools/package_release.py) obtém a versão do manifesto do plugin e inclui os arquivos rastreados de `HEAD`, inclusive o Studio quando presente. O nome do ZIP pode, portanto, repetir o da versão 2.0.0 com conteúdo diferente. Para inspeção local, use uma árvore limpa e `python tools/package_release.py --output PASTA_NOVA`. Preserve o ZIP e a tag históricos.
-
-O [workflow](../.github/workflows/test.yml) separa a conferência documental e os testes do lançador em Ubuntu do teste do runtime em Windows. Se o job do Windows tiver sido pulado, execute o despacho manual na revisão candidata. Esses jobs não exercitam o render neural em CUDA nem publicam uma release.
+1. Confira a árvore limpa, a versão do manifesto e o SHA de main. Exija documentação e runtime isolado aprovados no GitHub Actions para essa revisão. Verifique separadamente a regressão local, inclusive o perfil GPU quando disponível.
+2. Confira mapas Archify, revisão independente, procedência e limites de redistribuição. Não inclua referências privadas, pesos, runtimes ou vídeos de ensaio.
+3. Execute `python tools/package_release.py --output PASTA_NOVA`. Confira os arquivos do ZIP contra HEAD e FILES.json, o hash do ZIP contra SHA256SUMS.txt e a instalação isolada. Preserve a versão anterior.
+4. Publique v3.0.0 no mesmo SHA e confira novamente os três downloads. O hash indica integridade e não constitui assinatura.
+5. Atualize a skill com o pacote conferido. Registre separadamente o SHA do Git e o identificador local de release.txt. Confira info e doctor. Em caso de regressão, restaure a instalação anterior conforme o [guia Desktop](DESKTOP.md) e preserve a tag publicada para diagnóstico.
 
 ## Versão 2.0.0
 

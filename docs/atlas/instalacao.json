@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "sequence",
   "meta": {
-    "title": "Plugin 2.0.0 · Ativação do runtime",
+    "title": "Plugin 3.0.0 · Ativação do runtime",
     "output": "instalacao.html"
   },
   "participants": [

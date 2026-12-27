@@ -1,13 +1,13 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "narrated-demo",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Tutoriais narrados localmente em PT-BR com Dora e Alex.",
   "author": {"name": "Daniel Lopes da Costa"},
   "repository": "https://github.com/DanielCosta3415/narrated-demo",
   "license": "MIT",
   "extensions": {"com.openai": {
     "onboardingSkill": "./skills/setup/SKILL.md",
-    "interface": {"displayName": "Narrated Demo", "shortDescription": "Tutoriais com captura, voz local e validação"}
+    "interface": {"displayName": "Narrated Demo Studio", "shortDescription": "Tutoriais com captura, voz local e validação"}
   }}
 }

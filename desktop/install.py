@@ -147,8 +147,11 @@ def main():
         parser.error("Use install for a new skill or update for an existing installation")
     if ACTIVE.exists():
         managed(ACTIVE)
+    if not (BASE/"assets/runtime.json").is_file() and not (BASE.parent/"runtime/runtime.json").is_file():
+        parser.error("Run Install.cmd first or prepare the extended assets. See docs/DESKTOP.md")
     package = stage()
     if ACTIVE.exists() and managed(ACTIVE) == package.name:
+        subprocess.run([sys.executable, "-I", "-B", ACTIVE/"run.py", "doctor"], check=True)
         print("Already current", package.name)
         return
     candidate = HISTORY/uuid4().hex

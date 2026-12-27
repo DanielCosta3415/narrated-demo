@@ -113,6 +113,29 @@ class Desktop(unittest.TestCase):
                     self.assertIn(str(run.MP/"face_landmarker.task"), command)
                 self.assertNotIn("--authorize", command)
 
+    def test_core_profile(self):
+        import json
+        runtime = self.dir/"runtime.json"
+        runtime.write_text(json.dumps(dict(python="core-python", browsers="browser")))
+        (self.dir/"missing").mkdir()  # Partial imports must not disable core.
+        with patch.multiple(run, CORE_RUNTIME=runtime, ASSETS=self.dir/"missing",
+                            RUNTIME=self.dir/"missing/runtime.json"), \
+                patch.object(run, "verify", return_value=install.ROOT), \
+                patch.object(run.subprocess, "run") as call:
+            with patch.object(sys, "argv", ["nd", "studio", "job.json", "--out", "result"]):
+                run.main()
+                command = call.call_args.args[0]
+                self.assertEqual(command[0], "core-python")
+                self.assertIn(runtime, command)
+                self.assertIn("libx264", command)
+            with patch.object(sys, "argv", ["nd", "doctor"]):
+                run.main()
+                self.assertEqual(call.call_count, 2)
+            with patch.object(sys, "argv", ["nd", "studio", "job.json", "--out", "result", "--clone"]):
+                with self.assertRaisesRegex(ValueError, "Experimental"):
+                    run.main()
+                self.assertEqual(call.call_count, 2)
+
     def test_reserved_output(self):
         with patch.object(sys, "argv", ["nd", "self-test", str(self.active)]):
             with self.assertRaises(ValueError):

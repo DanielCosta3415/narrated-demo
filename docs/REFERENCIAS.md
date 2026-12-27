@@ -1,6 +1,8 @@
-# Preparar voz e retrato no Narrated Demo Studio
+# Narrated Demo Studio 3.0.0 · preparar voz e retrato
 
-Este guia usa a [skill global no Windows](DESKTOP.md). Comece com insumos fictícios. Para material de uma pessoa, só prossiga com autorização específica para o tratamento pretendido. A interface de voz e imagem continua experimental. Guarde entradas, perfis e declarações em pastas privadas fora do Git. O preparo cria cópias. A revogação impede novos usos detectados pelo motor, sem apagar cópias ou vídeos anteriores.
+Para narrar com Dora ou Alex sem retrato, siga o [guia da CLI com Kokoro](STUDIO.md). O fluxo abaixo usa os laboratórios opcionais de voz e imagem. Para o exemplo completo, prepare os ambientes separadamente e confira se o comando `info` da skill global indica `extended`. A execução depende de MediaPipe para a foto, CUDA para QwenClone e LivePortrait, LAM para a animação escolhida e NVENC para a codificação padrão.
+
+Este guia usa a [skill global no Windows](DESKTOP.md). Comece com insumos fictícios. Para material de uma pessoa, só prossiga com autorização específica para o tratamento pretendido. A clonagem e os retratos animados são experimentais. Guarde entradas, perfis e declarações em pastas privadas fora do Git. O preparo cria cópias. A revogação impede novos usos detectados pelo motor, sem apagar cópias ou vídeos anteriores.
 
 ## Qual caminho escolher?
 
@@ -21,7 +23,9 @@ Em uma pasta privada nova, coloque `foto.jpg`, `fala.wav` e `fala.txt`. O texto 
 ~~~powershell
 $nd = "$HOME/.agents/skills/narrated-demo/run.py"
 $info = python -I -B $nd info | ConvertFrom-Json
-if ($LASTEXITCODE) { throw 'Confira a instalação' }
+if ($LASTEXITCODE -or $info.mode -ne 'extended') { throw 'Confira a instalação dos laboratórios' }
+python -I -B $nd doctor
+if ($LASTEXITCODE) { throw 'Revise o diagnóstico dos ambientes' }
 python -I -B $nd prepare-photo foto.jpg --out foto
 if ($LASTEXITCODE) { throw 'Revise a foto' }
 python -I -B $nd prepare-voice fala.wav --transcript fala.txt --out voz

@@ -1,6 +1,6 @@
 # Studio 3.0.0 · Realismo facial e produção prolongada
 
-A prévia Windows 3.0.0 usa o [movimento v7](MOVIMENTO-V7.md), com [microexpressões da v6](MOVIMENTO-V6.md) e calibração labial por perfil. Consulte os mapas Archify de [uso da GPU](atlas/gpu.html) e [qualidade](atlas/qualidade.html). Para conferir os discursos de três e cinco minutos, veja o [protocolo dos ensaios longos](ENSAIOS-LONGOS.md).
+O módulo experimental de LivePortrait para GPU no Studio 3.0.0 usa o [movimento v7](MOVIMENTO-V7.md), com [microexpressões da v6](MOVIMENTO-V6.md) e calibração labial por perfil. Consulte os mapas Archify de [uso da GPU](atlas/gpu.html) e [qualidade](atlas/qualidade.html). Para conferir os discursos de três e cinco minutos, veja o [protocolo dos ensaios longos](ENSAIOS-LONGOS.md).
 
 ## Histórico dos marcos 18 a 26
 
@@ -20,7 +20,7 @@ A tabela registra o estágio de 26 de dezembro de 2026. A medição curta e a pr
 
 ## Como reproduzir
 
-Executar na raiz de desenvolvimento. Usar somente diretórios privados locais, com o runtime aprovado, [ambiente LivePortrait](NEURAL.md) e [autorização de foto](PRESENTER.md) válida e vinculada ao projeto e aos arquivos. Não inserir referência de voz nos perfis Dora e Alex. As declarações temporárias do laboratório expiram. Não habilitar automaticamente rede, credenciais ou download durante uma produção.
+Execute na raiz do código completo para Windows. Os ambientes de LivePortrait, LAM e MediaPipe são opcionais e preparados separadamente do núcleo Kokoro. Usar somente diretórios privados locais, com o runtime aprovado, [ambiente LivePortrait](NEURAL.md) e [autorização de foto](PRESENTER.md) válida e vinculada ao projeto e aos arquivos. Não inserir referência de voz nos perfis Dora e Alex. As declarações temporárias do laboratório expiram. Não habilitar automaticamente rede, credenciais ou download durante uma produção.
 
 O laboratório já tinha os ambientes provisionados. O bloco de preparação abaixo usa rede para downloads e instalação via pip. Execute-o apenas se houver autorização para obter essas dependências. Para uma nova instalação, preparar primeiro os ativos opcionais com os comandos abaixo em destinos inéditos. A opção --source permite copiar de um espelho local em vez de --download. Os downloads desta rodada foram conferidos pelos mesmos hashes. O novo utilitário teve o caminho de cópia local ensaiado. Uma instalação integral do zero permanece sem qualificação.
 
@@ -86,7 +86,7 @@ A máquina executou outras tarefas durante parte das medições. O lote de dois 
 - [LivePortrait](https://github.com/KlingAIResearch/LivePortrait/blob/main/LICENSE) e seu subconjunto fixado permanecem sem modelos InsightFace. Os pontos são latentes e dependem do retrato.
 - O [LAM original](https://github.com/aigc3d/LAM_Audio2Expression), seus [pesos](https://huggingface.co/3DAIGC/LAM_audio2exp) e a [conversão ONNX usada](https://huggingface.co/myned-ai/wav2arkit_cpu/tree/48b7d27a147d4dfcce4c8225b11209ce4cd76e05) indicam Apache 2.0. O grafo e os dados externos são verificados antes da abertura. A pasta deve permanecer sob controle do operador para impedir troca posterior. Não foi reproduzida a conversão de terceiros.
 - [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker) e [modelo](https://huggingface.co/litert-community/MediaPipe-FaceLandmarker) em processo separado. O LAM lê os canais 24, 31 e 37 da conversão. MediaPipe procura os nomes dos controles, pois os índices não coincidem. O ambiente das bibliotecas nativas não é uma sandbox do sistema operacional.
-- A análise não usou dados pessoais, uploads ou serviços pagos. Os pesos NVIDIA não fazem parte do núcleo ou da entrega. O pacote e a distribuição comercial exigem avaliação própria. O resultado é uma prévia local.
+- A análise não usou dados pessoais, uploads ou serviços pagos. Os pesos NVIDIA não fazem parte do núcleo ou da entrega. O pacote e a distribuição comercial exigem avaliação própria. Essas observações se referem ao ensaio local com Claire.
 
 ## Validação do discurso longo e da entrega local
 

@@ -62,6 +62,8 @@ class DocumentationTests(unittest.TestCase):
         self.assertNotEqual(first, inventory.build(self.root, [name]))
 
     def test_longer_version_is_not_a_match(self):
+        for name in ("instalacao.json", "producao.json"):
+            (self.root / name).write_bytes((docs.ATLAS / name).read_bytes())
         source = docs.ATLAS / "gpu.json"
         text = source.read_text(encoding="utf8")
         (self.root / source.name).write_text(re.sub(r"\b(v\d+)\b", r"\g<1>0", text), encoding="utf8")

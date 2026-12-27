@@ -10,6 +10,7 @@ import sys
 
 BASE = Path.home()/"AppData/Local" / "NarratedDemo/desktop"
 ASSETS = BASE / "assets"
+CORE_RUNTIME = BASE.parent / "runtime/runtime.json"
 RUNTIME = ASSETS / "runtime.json"
 PYTHON = ASSETS / "venv/Scripts/python.exe"
 LAB = ASSETS / "voice-lab3"
@@ -39,7 +40,7 @@ def verify(folder):
 
 def check_job_path(path):
     resolved = path.resolve()
-    for folder in (BASE, Path.home()/".agents/skills", Path.home()/".agents/narrated-demo-history"):
+    for folder in (BASE, CORE_RUNTIME.parent, Path.home()/".agents/skills", Path.home()/".agents/narrated-demo-history"):
         if resolved.is_relative_to(folder.resolve()):
             raise ValueError("Keep job files outside the installation")
 
@@ -97,7 +98,7 @@ def cli():
     studio = sub.add_parser("studio", allow_abbrev=False)
     studio.add_argument("project", type=Path)
     studio.add_argument("--out", type=Path, required=True)
-    studio.add_argument("--encoder", choices=("h264_nvenc", "libx264"), default="h264_nvenc")
+    studio.add_argument("--encoder", choices=("h264_nvenc", "libx264"), default=None)
     for flag in ("preview", "lam", "keep-speech", "clone"):
         studio.add_argument("--" + flag, action="store_true")
     studio.add_argument("--avatar", choices=("liveportrait", "relief"))
@@ -114,12 +115,14 @@ def cli():
     return args
 
 
-def options(args):
+def options(args, runtime_path=None):
     if bool(args.grant) != bool(args.clone or args.avatar):
         raise ValueError("Provide a separate grant for protected operations only")
     if (args.lam or args.batch) and args.avatar != "liveportrait":
         raise ValueError("LAM and batch require LivePortrait")
-    flags = [args.project, "--runtime", RUNTIME, "--out", args.out, "--encoder", args.encoder]
+    path = runtime_path or RUNTIME
+    encoder = args.encoder or ("libx264" if path == CORE_RUNTIME else "h264_nvenc")
+    flags = [args.project, "--runtime", path, "--out", args.out, "--encoder", encoder]
     for key in ("grant", "reuse", "synthetic_probe"):
         if getattr(args, key):
             flags.extend(["--" + key.replace("_", "-"), getattr(args, key)])
@@ -143,7 +146,12 @@ def main():
     args = cli()
     root = verify(Path(__file__).resolve().parent)
     plugin = root / "plugins/narrated-demo"
-    runtime = json.loads(RUNTIME.read_text(encoding="utf8"))
+    extended = RUNTIME.is_file()
+    path = RUNTIME if extended else CORE_RUNTIME
+    if not extended and (args.action in {"prepare-photo", "face-qa", "compare-claire"}
+                         or args.action == "studio" and (args.avatar or args.clone or args.lam)):
+        raise ValueError("Experimental assets required. See docs/DESKTOP.md")
+    runtime = json.loads(path.read_text(encoding="utf-8-sig"))
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("PYTHON", "NODE_"))}
     env.update(PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1", HF_HUB_OFFLINE="1",
                PLAYWRIGHT_BROWSERS_PATH=runtime["browsers"])
@@ -151,13 +159,17 @@ def main():
     def run(*cmd):
         subprocess.run(cmd, cwd=root, env=env, check=True)
 
-    py = [PYTHON, "-E", "-s", "-B", "-X", "utf8"]
-    app = [*py, plugin/"app/runtime.py", args.action, "--runtime", RUNTIME]
+    py = [PYTHON if extended else runtime["python"], "-E", "-s", "-B", "-X", "utf8"]
+    app = [*py, plugin/"app/runtime.py", args.action, "--runtime", path]
     if args.action in ("info", "doctor"):
-        print(json.dumps(dict(version="3.0.0-preview", root=str(root), runtime=str(RUNTIME),
+        print(json.dumps(dict(version=json.loads((plugin/"plugin.json").read_bytes())["version"],
+                              mode="extended" if extended else "core", root=str(root), runtime=str(path),
                               plugin=str(plugin), guardian=(Path.home()/".codex/guardian-system/tools/guardian.py").is_file())))
         if args.action == "doctor":
             run(*app)
+            if not extended:
+                print("Core runtime OK. Experimental models are optional.")
+                return
             run(*py, "-m", "studio.doctor", "--voice-lab", LAB, "--liveportrait", LIVE,
                 "--avatar-runtime", GL)
             run(*py, "-c", "from studio.lam import verify; from pathlib import Path; import sys; verify(Path(sys.argv[1]))", LAM)
@@ -185,7 +197,7 @@ def main():
                 extra.extend(["--" + key, getattr(args, key)])
         run(*py, "-m", "studio.intake", args.action, args.project, *extra)
     elif args.action == "studio":
-        run(*py, "-m", "studio", *options(args))
+        run(*py, "-m", "studio", *options(args, path))
     elif args.action == "verify":
         run(*py, "-m", "studio", "--verify", args.directory)
     elif args.action == "compare-claire":
@@ -196,9 +208,9 @@ def main():
             "--video-dir", args.directory, "--out", args.report, "--model", MP/"face_landmarker.task",
             "--ffmpeg", runtime["ffmpeg"], *(["--require-all"] if args.require_all else []))
     elif args.action == "self-test":
-        run(*py, plugin/"app/self_test.py", RUNTIME, args.directory)
+        run(*py, plugin/"app/self_test.py", path, args.directory)
     elif args.action == "configure":
-        run(*py, plugin/"app/configure.py", "--runtime", RUNTIME, "--recording", args.recording,
+        run(*py, plugin/"app/configure.py", "--runtime", path, "--recording", args.recording,
             "--units", args.units, "--output", args.output, "--config", args.config, "--voice", args.voice)
     elif args.action == "capture":
         run(*app, "--plan", args.plan, "--output", args.output)

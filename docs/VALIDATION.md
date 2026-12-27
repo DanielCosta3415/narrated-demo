@@ -1,6 +1,17 @@
 # Evidências por versão
 
-## Studio 3.0.0 · prévia local
+## Narrated Demo Studio 3.0.0
+
+Registre o commit, a versão do runtime e o hash de cada mídia. O [guia de liberação](RELEASE.md) descreve os critérios para o pacote. Os procedimentos a seguir permitem conferir uma instalação específica.
+
+| Fluxo distribuído | Evidência a conferir |
+|---|---|
+| [Captura com o plugin](OPERACAO.md) | Autoteste com Dora e Alex, `integration-tests.json` por voz, geração indicada em `active.json`, manifesto e QA do MP4. |
+| [Slides com a CLI](STUDIO.md) | Projeto de slides, voz Kokoro, codificação `libx264` e resultado de `--verify` para a pasta de saída. Confira o campo `preview` do recibo para distinguir uma amostra da entrega final. |
+
+### Recursos experimentais
+
+A animação por foto, a clonagem de voz e a aceleração por GPU exigem verificações independentes. Os testes de captura e de slides em CPU não exercitam esses recursos.
 
 Consulte os [resultados do Studio](STUDIO-RESULTADOS.md), a [referência v6](MOVIMENTO-V6.md) e os [ensaios de movimento v7](MOVIMENTO-V7.md). Os resultados valem para as configurações e mídias descritas em cada ensaio.
 

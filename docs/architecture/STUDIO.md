@@ -1,6 +1,6 @@
-# Studio 3.0.0 em desenvolvimento
+# Arquitetura do Narrated Demo Studio 3.0.0
 
-O Studio 3.0.0 funciona na árvore de desenvolvimento. O plugin distribuído permanece em 2.0.0. A [CLI](../../studio/__main__.py) e o [guia de uso](../STUDIO.md) descrevem a interface disponível. Os [requisitos](REQUIREMENTS.md) registram também as capacidades ainda em avaliação.
+O núcleo 3.0.0 reúne a [captura do plugin](../OPERACAO.md) e a edição no Studio com as vozes Kokoro. A [skill global](../DESKTOP.md) oferece um ponto de entrada por usuário no Windows. A preparação de fotos, a clonagem de voz e a animação neural em GPU são extensões experimentais. Seus ambientes são instalados separadamente. A [CLI](../../studio/__main__.py) e o [guia de uso](../STUDIO.md) descrevem a interface disponível. Os [requisitos](REQUIREMENTS.md) registram também as capacidades ainda em avaliação.
 
 | Mapa Archify | Decisões relacionadas |
 |---|---|
@@ -20,8 +20,8 @@ Leitura inicial do laboratório na base f1ecb02, tag v2.0.0, Windows x64, 16.103
 ~~~mermaid
 flowchart LR
   Autor --> Codex --> Projeto[JSON local revisável]
-  Codex --> Legado[Skill 2.0]
-  Legado --> Captura[MP4 validado]
+  Codex --> Plugin[Plugin 3.0.0]
+  Plugin --> Captura[MP4 validado]
   Captura --> Editor
   Projeto --> Editor[CLI Studio e EDL]
   Editor --> Voz[Kokoro, QwenClone ou vetor de teste]
@@ -54,10 +54,10 @@ sequenceDiagram
 
 ## Decisões
 
-1. ADR 01. CLI experimental separada no checkout, reutilizando o runtime e as funções verificadas da v2. Sem mudanças em manifesto, instalação, capturas ou configurações antigas. Importar o MP4 como vídeo mudo exige nova narração e não reconstrói as evidências de ações. Retorno imediato pela skill 2.0. Integração no pacote depende de M10.
+1. ADR 01. A CLI do Studio e o plugin compartilham a versão 3.0.0, o runtime e funções de mídia, mantendo entradas separadas. O plugin recebe um projeto de captura. O Studio recebe uma lista de cenas. Importar o MP4 como vídeo mudo exige nova narração e não reconstrói as evidências de ações. O ZIP do código inclui a CLI e o plugin. O operador provisiona o runtime e escolhe entre execução direta da CLI e integração global.
 2. ADR 02. O Codex prepara um JSON declarativo com schema_version 3 e scenes ordenadas. Cada cena tem id único, kind, text e frames (duração fixa no vídeo, mínima nos demais tipos). slide usa title e body. image e video usam source relativo. Vídeo usa in_frame após normalização a 60 fps. fade opcional não sobrepõe falas. Uma faixa PCM 48 kHz com 800 amostras por quadro, intervalos semiabertos, legenda pela fala medida. Prévia e entrega compartilham EDL. Rejeitar cortes além da fonte e fala que exceda o corte. Exportar em H.264 AAC com escolha explícita de CPU ou NVENC.
-3. ADR 03. Dora e Alex usam Kokoro. QwenClone sintetiza em processo isolado por incompatibilidade de dependências. QwenLab aceita somente um vetor sintético fixo. O retrato autorizado é animado a partir do PCM antes da normalização e compressão final. O Studio compõe o vídeo mudo com a faixa de narração. O vínculo por hash identifica arquivos. A comprovação de identidade e de titularidade continua sob responsabilidade do operador. A prévia foi avaliada com referências sintéticas.
-4. ADR 04. Projeto e mídias são dados. Rejeitar opções desconhecidas, URLs, travessia e arquivos especiais. Executáveis vêm do runtime confiável escolhido pelo operador. Permitir apenas formatos locais explicitamente identificados, sem shell nem filtros do projeto. Trabalhar em pasta privada, sem troca de entrega antiga. Prazo por subprocesso, sem repetição automática. A promoção exige um destino novo e recibo verificado. Uma interrupção abrupta pode deixar temporários. O cache de fala usa perfil, modelo, banco de vozes e texto. O fluxo protegido recusa reutilização. O Studio não altera o ponteiro active.json da skill. Risco residual de decodificadores exige arquivos de origem confiável e limites de tamanho e duração.
+3. ADR 03. Dora e Alex usam Kokoro. QwenClone sintetiza em processo isolado por incompatibilidade de dependências. QwenLab aceita somente um vetor sintético fixo. O retrato autorizado é animado a partir do PCM antes da normalização e compressão final. O Studio compõe o vídeo mudo com a faixa de narração. O vínculo por hash identifica arquivos. A comprovação de identidade e de titularidade continua sob responsabilidade do operador. Os ensaios de laboratório usaram referências sintéticas.
+4. ADR 04. Projeto e mídias são dados. Rejeitar opções desconhecidas, URLs, travessia e arquivos especiais. Executáveis vêm do runtime confiável escolhido pelo operador. Permitir apenas formatos locais explicitamente identificados, sem shell nem filtros do projeto. Trabalhar em pasta privada, sem troca de entrega antiga. Prazo por subprocesso, sem repetição automática. A promoção exige um destino novo e recibo verificado. Uma interrupção abrupta pode deixar temporários. O cache de fala usa perfil, modelo, banco de vozes e texto. O fluxo protegido recusa retenção e reutilização de fala. O Studio não altera o ponteiro active.json da skill. Risco residual de decodificadores exige arquivos de origem confiável e limites de tamanho e duração.
 
 ## Histórico do planejamento inicial
 
@@ -68,7 +68,7 @@ M0–M3 estabelecem baseline, pesquisa amostral, requisitos e esta decisão. M4 
 
 ## Decisões da segunda iteração
 
-**ADR 05.** O provedor QwenClone recebe o WAV autorizado, sua transcrição e os textos por um canal local para um processo CPython separado. Os pesos ficam em instalação confiável fora do plugin. Uma única representação da voz atende ao lote, sem gravar o vetor no cache ou no projeto. A morte do processo libera a VRAM antes da composição. Uma falha invalida o lote inteiro. O programa não troca o perfil implicitamente.
+**ADR 05.** O provedor QwenClone recebe o WAV autorizado, sua transcrição e os textos por um canal local para um processo CPython separado. Os pesos ficam em instalação confiável fora do plugin. Uma única representação da voz atende ao lote, sem gravar o vetor no cache ou no projeto. Cada processo termina antes da composição. Uma falha invalida o lote inteiro. O programa não troca o perfil implicitamente.
 
 **ADR 06.** Adotamos um renderizador local de relevo 3D para testar o retrato animado sem incorporar modelos de licença pendente. O relevo dispensa pesos neurais. OpenGL recebe os centros dos olhos e a linha dos lábios, aplica a textura na malha e anima a mandíbula com dados de áudio. A marcação manual requer foto quadrada frontal. O relevo não inclui sincronização por fonemas, inferência de identidade facial ou suporte qualificado a fotos laterais. Os candidatos neurais de R07 a R24 permanecem nas disposições do inventário.
 

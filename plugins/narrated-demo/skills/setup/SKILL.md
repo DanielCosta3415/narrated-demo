@@ -5,7 +5,7 @@ description: Prepare the isolated Windows runtime for the Narrated Demo plugin w
 
 # Set up Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters
 
-This setup installs the Windows runtime for the standalone `narrated-demo` plugin 2.0.0. Its maintenance commands manage that runtime only. A separate per-user Studio installation has its own assets and update history.
+This setup installs the Windows runtime for the standalone `narrated-demo` plugin 3.0.0. The Studio CLI in the full distribution can use the same runtime for Kokoro slides with CPU encoding. This installer downloads the base dependencies separately and manages only the plugin runtime. The per-user Desktop installation maintains a separate code history. Its extended mode uses additional assets.
 
 Check Windows x64 and whether `%LOCALAPPDATA%/NarratedDemo/runtime/runtime.json` exists. Do not overwrite a working installation without diagnosing it.
 

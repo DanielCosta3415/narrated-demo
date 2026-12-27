@@ -1,10 +1,12 @@
-# Dora e Alex com retratos neurais · prévia Windows
+# Studio 3.0.0 · retratos neurais de Dora e Alex
+
+LivePortrait é um recurso experimental opcional para GPU com CUDA. Prepare o ambiente e os pesos separadamente do [núcleo do Studio](STUDIO.md). Para narrar apenas com as vozes originais, basta o Kokoro do runtime e um projeto sem retrato.
 
 Para animar o retrato com [voz por referência](REFERENCIAS.md), use LivePortrait com QwenClone. Com LAM, a timeline registra `qwen-acoustic-lam-v1`. A abertura e o arredondamento dependem do áudio e respeitam as pausas. A análise por fonema abaixo se aplica apenas ao Kokoro.
 
-O [mapa Archify de movimento facial](atlas/facial.html) mostra o fluxo atual da prévia 3.0.0. Veja a [calibração v7](MOVIMENTO-V7.md), o [uso opcional do LAM](REALISMO.md) e os [ensaios longos](ENSAIOS-LONGOS.md). Os resultados abaixo preservam os limites das versões ensaiadas.
+O [mapa Archify de movimento facial](atlas/facial.html) mostra o fluxo de animação da versão 3.0.0. Veja a [calibração v7](MOVIMENTO-V7.md), o [uso opcional do LAM](REALISMO.md) e os [ensaios longos](ENSAIOS-LONGOS.md). Os resultados abaixo preservam os limites das versões ensaiadas.
 
-A opção de voz é independente do retrato. Dora usa pf_dora e Alex usa pm_alex com Kokoro ONNX 0.6.1, modelo v1.0 em pt-br na CPU. Mantivemos velocidade 1, trim desativado e pausas adicionais zeradas. Os roteiros usam frases breves e pontuação conversacional. [A validação](../studio/original.py) compara o perfil da versão 2 e confere os hashes do modelo e do banco no recibo. Não há clonagem nesses dois perfis.
+A opção de voz é independente do retrato. Dora usa pf_dora e Alex usa pm_alex com Kokoro ONNX 0.6.1, modelo v1.0 em pt-br na CPU. Mantivemos velocidade 1, trim desativado e pausas adicionais zeradas. Os roteiros usam frases breves e pontuação conversacional. [A validação](../studio/original.py) confere os perfis preservados desde a versão 2.0.0 e os hashes do modelo e do banco no recibo. Não há clonagem nesses dois perfis.
 
 ## Sincronização com as vozes originais
 
@@ -98,6 +100,6 @@ A RTX 4050 Laptop executou a animação neural e a codificação. O tempo inclui
 
 O [manifesto](../studio/liveportrait.json) fixa 16 arquivos, incluindo cinco [pesos](https://huggingface.co/KwaiVGI/LivePortrait/tree/82a4fa6735ca58432b6ce39301b4b9ee066dea47) e o subconjunto usado do [LivePortrait](https://github.com/KlingAIResearch/LivePortrait/tree/9b294b3d0536135442ea73cb01e6cb3ca7029dd3). Consulte a [licença](https://github.com/KlingAIResearch/LivePortrait/blob/9b294b3d0536135442ea73cb01e6cb3ca7029dd3/LICENSE). InsightFace fica excluído. Código externo e pesos ficam fora da distribuição. O preparo com --download requer acesso externo explícito e não foi ensaiado de ponta a ponta no instalador.
 
-O processo separado verifica hashes antes da importação e restringe a carga a pesos. Os controles Python não isolam bibliotecas nativas no sistema operacional. Permanecem pendentes a validação da cadeia de dependências em instalação limpa, a análise de redistribuição, a avaliação com mídia pessoal autorizada e a qualificação para publicação. O recibo verifica integridade e revisões conhecidas, sem autenticar a autoria ou atestar o código local exato em execução.
+O processo separado verifica hashes antes da importação e restringe a carga a pesos. Os controles Python não isolam bibliotecas nativas no sistema operacional. Permanecem pendentes a validação da cadeia de dependências em instalação limpa, a análise de redistribuição, a avaliação com mídia pessoal autorizada e a qualificação para distribuição dos ambientes e pesos de laboratório. O recibo verifica integridade e revisões conhecidas, sem autenticar a autoria ou atestar o código local exato em execução.
 
 A suíte do Studio passou em 63 casos (../show5/tests.log). A regressão da base passou em 39 casos e nos dois fluxos curtos com retomada (../studio5-base-*.log). A revisão G01 conferiu os perfis e os hashes das entregas e apontou a falta de comparação das revisões neurais. O verificador agora rejeita divergências no código e nos pesos, com regressão em test_wrong_revision.

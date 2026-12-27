@@ -1,4 +1,4 @@
-# Voz por referência e retrato animado · prévia local
+# Studio 3.0.0 · voz por referência e retrato animado
 
 O [fluxo de preparação](REFERENCIAS.md) gera o PNG, as coordenadas do rosto, o WAV mono e uma declaração inativa, sem conceder permissões. Estes comandos descrevem a CLI de baixo nível.
 
@@ -6,7 +6,7 @@ Consulte os mapas Archify de [autorização](atlas/consentimento.html) e [voz](a
 
 O contrato abaixo descreve o modo padrão de relevo. Para presenter_engine igual a liveportrait, consulte os [parâmetros do motor neural](NEURAL.md), inclusive o novo significado de --avatar-runtime.
 
-O [exemplo](../studio/presenter.json) usa três cenas e uma referência sintética. A prévia 3.0.0 roda no checkout Windows. O plugin distribuído permanece na versão 2.0.0. Os pacotes de voz e OpenGL ficam em diretórios separados.
+O [exemplo](../studio/presenter.json) usa três cenas e uma referência sintética. O plugin e o Studio compartilham a versão 3.0.0. Clonagem com QwenClone, retrato em relevo e LivePortrait são opcionais e experimentais. Instale os ambientes de voz e imagem separadamente do núcleo Kokoro. O exemplo usa QwenClone em GPU e relevo com OpenGL.
 
 ## Contrato da CLI
 
@@ -65,7 +65,7 @@ Use Get-FileHash -Algorithm SHA256 para conferir arquivos. O JSON identifica os 
 
 O processo revisa o escopo antes de inferir voz, antes da animação e antes de promover o diretório temporário. Para retirar o consentimento marque revoked como verdadeiro. LivePortrait também verifica a permissão antes de cada janela CUDA. Para interromper a execução em curso, use Ctrl+C. A revogação não apaga arquivos já entregues. Intermediários ficam em pasta temporária no volume de destino e são removidos no encerramento normal. Uma falha abrupta pode deixar arquivos residuais. A entrega contém fala, rosto, texto, hashes e perfil técnico. Mantenha acesso restrito à pasta inteira.
 
-A declaração registra a decisão do operador. Não há assinatura de terceiro nem comprovação de titularidade. Os diretórios do runtime, laboratório, autorizações e saída devem ser locais, confiáveis e protegidos contra alteração. Os controles Python de rede e subprocessos não comprovam isolamento das bibliotecas nativas. A cadeia completa das dependências ainda não foi homologada. Use somente referências sintéticas nesta prévia.
+A declaração registra a decisão do operador. Não há assinatura de terceiro nem comprovação de titularidade. Os diretórios do runtime, laboratório, autorizações e saída devem ser locais, confiáveis e protegidos contra alteração. Os controles Python de rede e subprocessos não comprovam isolamento das bibliotecas nativas. A cadeia completa das dependências ainda não foi homologada. Para reproduzir estes ensaios, use somente referências sintéticas.
 
 ## Processo de produção
 
@@ -76,4 +76,4 @@ A declaração registra a decisão do operador. Não há assinatura de terceiro 
 
 ## Instalação e retorno
 
-O ensaio usou uv pip install com --only-binary :all: e --target apontando para um diretório novo fora da instalação da v2. Os dois pacotes gráficos usam MIT segundo os metadados instalados. O diagnóstico verifica os arquivos esperados e compila os shaders. Confira as licenças e hashes ao trocar plataforma ou versão. Não autorize pacotes fornecidos pelo projeto de mídia. Para voltar ao fluxo estável, use a skill original com Alex ou Dora. O instalador de distribuição não ativa os pacotes de IA. Reparo e atualização automática dos dois ambientes experimentais permanecem pendentes.
+O ensaio usou uv pip install com --only-binary :all: e --target apontando para um diretório novo fora da instalação da v2. Os dois pacotes gráficos usam MIT segundo os metadados instalados. O diagnóstico verifica os arquivos esperados e compila os shaders. Confira as licenças e hashes ao trocar plataforma ou versão. Não autorize pacotes fornecidos pelo projeto de mídia. Para usar o núcleo sem esses ambientes, escolha Alex ou Dora e remova os campos de retrato e as opções de laboratório. O instalador do plugin não provisiona QwenClone, OpenGL ou LivePortrait. Reparo e atualização automática dos dois ambientes experimentais permanecem pendentes.

@@ -139,6 +139,13 @@ def check_versions():
     require(len(versions) == 1, "Unknown motion version in studio/neural.py")
     motion = f"v{versions[0]}"
     plugin = read(PLUGIN / "plugin.json")["version"]
+    for diagram in ("instalacao", "producao"):
+        title = read(ATLAS / f"{diagram}.json")["meta"]["title"]
+        require(title.startswith(f"Plugin {plugin} · "), f"{diagram}: check plugin version")
+    for name, prefix in (("desktop/narrated-demo/SKILL.md", "Versão "), ("CHANGELOG.md", "## ")):
+        lines = (ROOT / name).read_text(encoding="utf-8").splitlines()
+        first = next((line for line in lines if line.startswith(prefix)), "")
+        require(first.split()[1:2] == [plugin + ("." if prefix == "Versão " else "")], f"{name}: check release")
     for path in ("README.md", "CHANGELOG.md"):
         body = (ROOT / path).read_text(encoding="utf-8")
         require(re.search(rf"(?<![\w.]){re.escape(plugin)}(?!\w|\.\d)", body) and f"](docs/MOVIMENTO-{motion.upper()}.md)" in body,

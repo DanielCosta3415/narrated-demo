@@ -8,11 +8,11 @@ Para usar em qualquer projeto no Windows, consulte a [integração global do Cod
 
 | Objetivo | Ponto de partida | Onde abrir o vídeo |
 |---|---|---|
-| Gravar uma jornada no navegador com o Codex | [Plugin estável 2.0.0](docs/OPERACAO.md), com Cutaway e cursor visível | Consulte `active.json` e abra a geração selecionada |
-| Combinar slides, PNG e trechos de MP4 | [Studio 3.0.0 em prévia](docs/STUDIO.md), via CLI no checkout | Abra `final.mp4` na nova pasta de saída |
+| Gravar uma jornada no navegador com o Codex | [Plugin estável 3.0.0](docs/OPERACAO.md), com Cutaway e cursor visível | Consulte `active.json` e abra a geração selecionada |
+| Combinar slides, PNG e trechos de MP4 | [Studio 3.0.0](docs/STUDIO.md), via CLI no checkout | Abra `final.mp4` na nova pasta de saída |
 | Adicionar retrato ou voz por referência | [Preparar voz e foto](docs/REFERENCIAS.md), [autorizações](docs/PRESENTER.md) e [ambiente neural](docs/NEURAL.md) | Revise o vídeo e as legendas antes de compartilhar |
 
-A versão [v7 do movimento facial](docs/MOVIMENTO-V7.md) ajusta o arredondamento dos lábios e mantém os gestos guiados pela fala da [v6](docs/MOVIMENTO-V6.md). Esses números identificam a animação. O plugin distribuído permanece na 2.0.0. Instalar o plugin dessa tag não instala o Studio nem os modelos experimentais.
+A versão [v7 do movimento facial](docs/MOVIMENTO-V7.md) ajusta o arredondamento dos lábios e mantém os gestos guiados pela fala da [v6](docs/MOVIMENTO-V6.md). Esses números identificam a animação. O ZIP inclui o Studio e a [skill global](docs/DESKTOP.md). Os modelos experimentais são opcionais e ficam fora da distribuição.
 
 ## Guias e evidências
 
@@ -25,7 +25,7 @@ O exemplo de pedidos altera apenas a página de demonstração. Para testar um a
 
 ## Estado da distribuição
 
-A [versão 2.0.0 para Windows x64](https://github.com/DanielCosta3415/narrated-demo/releases/tag/v2.0.0) inclui as [13 correções da auditoria](docs/CORRECOES.md). O plugin é distribuído pelo marketplace deste repositório. Confira os [critérios de liberação](docs/RELEASE.md) e as [evidências por versão](docs/VALIDATION.md).
+A [versão 3.0.0 para Windows x64](https://github.com/DanielCosta3415/narrated-demo/releases/tag/v3.0.0) inclui as [13 correções da auditoria](docs/CORRECOES.md). O plugin é distribuído pelo marketplace deste repositório. Confira os [critérios de liberação](docs/RELEASE.md) e as [evidências por versão](docs/VALIDATION.md).
 
 **Migração da 1.0.0** — Preserve os vídeos e as configurações anteriores. Quem lia `final.mp4` diretamente na raiz da saída deve consultar `active.json` e abrir `generations/<generation>/final.mp4`. A revisão exige um manifesto v2. Para revisar uma entrega antiga no novo formato, gere uma nova saída a partir da captura e do roteiro originais. A captura agora aceita somente desktop.
 
@@ -38,7 +38,7 @@ A instalação automática não elimina as permissões do ambiente, a necessidad
 Para instalar a integração em uma versão do Codex que suporte plugins:
 
 ```powershell
-codex plugin marketplace add DanielCosta3415/narrated-demo --ref v2.0.0
+codex plugin marketplace add DanielCosta3415/narrated-demo --ref v3.0.0
 codex plugin add narrated-demo@narrated-demo
 ```
 

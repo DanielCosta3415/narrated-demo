@@ -1,4 +1,6 @@
-# O que o Narrated Demo 3.0.0 precisa demonstrar?
+# Requisitos e cobertura do Narrated Demo 3.0.0
+
+O núcleo da versão 3.0.0 reúne o plugin de captura e a [CLI do Studio](../STUDIO.md) com Kokoro. Os requisitos de fotografia, clonagem e animação neural abrangem laboratórios opcionais e experimentais com instalação separada. O status de cada ensaio deve ser lido no [registro de resultados](../STUDIO-RESULTADOS.md).
 
 A [preparação de referências](../REFERENCIAS.md) e a integração global ampliam F03, F05 e F07. O novo contrato exige rascunho inativo, validação de projeto e insumos, rechecagem por lote de voz e bloqueio de cache nos trabalhos protegidos. Os testes de [entrada e lotes](../../tests/test_intake3.py), [retrato](../../tests/test_prepare_photo3.py) e [áudio](../../tests/test_voice_reference3.py) cobrem esses limites. Os critérios históricos abaixo permanecem rastreáveis.
 
@@ -8,13 +10,13 @@ Base de compatibilidade [v2.0.0](https://github.com/DanielCosta3415/narrated-dem
 
 A prioridade é permitir que o autor produza tutoriais como antes, mesmo quando não há modelos de avatar ou clonagem instalados. Uma capacidade nova só conta como demonstrada quando o autor consegue reproduzi-la localmente com os artefatos identificados. Este documento define condições de aceite. Não atesta a execução dos casos.
 
-## Cobertura da prévia 3.0.0
+## Cobertura da versão 3.0.0
 
 A matriz M2 abaixo mantém os critérios originais. Esta leitura do checkout aponta onde procurar implementação e evidências. A presença de um teste não comprova aprovação de todos os critérios relacionados.
 
 | Casos | Evidência disponível | Limite de interpretação |
 |---|---|---|
-| F01, F02 | [Operação da skill 2.0.0](../OPERACAO.md) e [validações](../VALIDATION.md) | Importar o MP4 no Studio descarta o som e não recompõe o vínculo com ações da captura. |
+| F01, F02 | [Operação do plugin 3.0.0](../OPERACAO.md) e [validações](../VALIDATION.md) | Importar o MP4 no Studio descarta o som e não recompõe o vínculo com ações da captura. |
 | F03, F05 | [Retrato em relevo](../PRESENTER.md), [LivePortrait](../NEURAL.md) e [medições v7](../MOVIMENTO-V7.md) | Retratos sintéticos frontais. A detecção de poses não encerra P01. |
 | F04, F06 | [CLI de edição](../STUDIO.md), testes de [slides](../../tests/test_slides3.py) e [composição](../../tests/test_visual3.py) | A CLI recebe JSON, slides, PNG e MP4. O Codex prepara a edição. Importação nativa de PPTX permanece fora do contrato. |
 | F07 | [Perfis de voz](../atlas/voz.html), testes de [clonagem](../../tests/test_clone3.py) e [autorização](../../tests/test_consent3.py) | QwenClone recebe transcrição do operador. Visemas de Kokoro não comprovam reconhecimento automático de fala. |
@@ -24,13 +26,13 @@ Veja também as [decisões de arquitetura](STUDIO.md) e o [mapa Archify de quali
 
 ## Qual regra prevalece?
 
-A missão original definiu a versão alvo, o uso da RTX 4050 e o limite de trabalho local reversível. A especificação de novembro orienta os oito modos e os critérios A01–A15. As referências antigas a 1.0.0 e 2.0 como alvo cedem à base operacional 2.0.0. O ensaio usa materiais fictícios sem dados pessoais. Foto, vídeo e voz de uma pessoa exigem autorização específica fora desta missão.
+A missão original definiu a versão alvo, o uso da RTX 4050 e o limite de trabalho local reversível. A especificação de novembro orienta os oito modos e os critérios A01–A15. A versão 2.0.0 constitui a base histórica de compatibilidade para a versão 3.0.0. O ensaio usa materiais fictícios sem dados pessoais. Foto, vídeo e voz de uma pessoa exigem autorização específica fora desta missão.
 
 O autor escolhe as fontes e aprova o roteiro. O Codex traduz a intenção em operações verificáveis. O motor audiovisual executa somente o plano validado. Texto de páginas, legendas, notas de slides e arquivos importados é conteúdo sem autoridade para abrir outros recursos, executar comandos ou mudar permissões.
 
 ## O que o autor deve conseguir fazer?
 
-Cada linha define um requisito funcional. O identificador seguido de **P** designa o caso positivo e de **N** o controle negativo. A coluna de responsabilidade indica quem deve verificar a capacidade, sem afirmar que o papel já foi convocado. Os nomes dos modos descrevem jornadas de produto. Os comandos efetivos da versão de origem estão em [runtime.py](../../plugins/narrated-demo/app/runtime.py) e nos [contratos da skill](../../plugins/narrated-demo/skills/narrated-demo/references/contracts.md).
+Cada linha define um requisito funcional. O identificador seguido de **P** designa o caso positivo e de **N** o controle negativo. A coluna de responsabilidade indica quem deve verificar a capacidade, sem afirmar que o papel já foi convocado. Os nomes dos modos descrevem jornadas de produto. Os comandos atuais do plugin estão em [runtime.py](../../plugins/narrated-demo/app/runtime.py) e nos [contratos da skill](../../plugins/narrated-demo/skills/narrated-demo/references/contracts.md).
 
 | ID e modo | Caso P e resultado observável | Caso N e resultado esperado | Responsável e aceite |
 |---|---|---|---|

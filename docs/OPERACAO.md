@@ -4,12 +4,14 @@
 
 ## Qual instalação estou usando?
 
-O **Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters** oferece dois fluxos locais no Windows. Escolha pelo tipo de entrega.
+O **Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters** 3.0.0 oferece dois fluxos locais no Windows. O pacote completo traz o plugin e a CLI do Studio. Para usar a CLI, abra o PowerShell na raiz do pacote extraído ou do checkout. A instalação isolada do plugin contém apenas o fluxo de captura e narração.
 
 | Objetivo | Entrada | Conferência |
 |---|---|---|
-| Capturar um tutorial com o plugin 2.0.0 | Autoteste abaixo ou `self-test` no [Codex Desktop](DESKTOP.md) | Leia `active.json` em cada pasta de voz e confira a geração selecionada. |
-| Produzir cenas com a prévia 3.0.0 | [Studio](STUDIO.md) ou comando `studio` do lançador | Confira `receipt.json` com `python -m studio --verify PASTA` no checkout ou `verify PASTA` no lançador. |
+| Capturar um tutorial no navegador | Autoteste abaixo ou `self-test` no [Codex Desktop](DESKTOP.md) | Leia `active.json` em cada pasta de voz e confira a geração selecionada. |
+| Produzir slides com Dora ou Alex | [CLI do Studio](STUDIO.md) ou comando `studio` do lançador | Confira `receipt.json` com `python -m studio --verify PASTA` usando o Python do runtime ou `verify PASTA` no lançador. |
+
+O exemplo de slides usa Kokoro e `--encoder libx264` na CPU. A aceleração por GPU, a animação por foto e a clonagem de voz são experimentais e opcionais. Os pesos são obtidos separadamente. Consulte os [avisos de terceiros](../THIRD_PARTY.md) e os [cuidados com referências privadas](REFERENCIAS.md).
 
 Se a skill já estiver instalada para sua conta, consulte os caminhos ativos antes de diagnosticar ou reparar. No PowerShell, com Python 3.12 ou superior, execute a partir de qualquer projeto.
 
@@ -21,7 +23,9 @@ python -I -B $nd doctor
 if ($LASTEXITCODE) { throw 'Confira o componente indicado no diagnóstico' }
 ```
 
-O diagnóstico global inclui LAM, NVENC e MediaPipe. O autoteste do plugin abaixo usa o runtime da instalação autônoma. Para usar o runtime global, substitua a variável `$arquivo` pelo caminho `runtime` indicado em `info` e `$app` pelo subdiretório `app` do caminho `plugin` da mesma saída.
+Confira `mode` em `info`. No modo `core`, o diagnóstico verifica o runtime básico. No modo `extended`, verifica também os componentes experimentais, incluindo LAM, NVENC e MediaPipe. Registre separadamente a versão do código indicada em `info` e a geração do runtime selecionada em `runtime.json`.
+
+O autoteste do plugin abaixo usa o runtime da instalação autônoma. Para usar o runtime global, substitua a variável `$arquivo` pelo caminho `runtime` indicado em `info` e `$app` pelo subdiretório `app` do caminho `plugin` da mesma saída.
 
 ## Como testar sem acessar um aplicativo real?
 
@@ -67,9 +71,11 @@ foreach ($voz in 'Dora','Alex') {
 3. Abra as amostras de `review/<id da geração>` na pasta de cada voz e ouça o vídeo completo. O hash acima cobre somente o MP4. Confira também `captions.srt`, `captions.vtt`, a timeline de saída e os tempos finais. Registre o que foi visto e ouvido, o hash e as pendências.
 4. Preserve o conjunto revisado. Para compartilhar, separe mídia e legendas dos arquivos internos com caminhos, dados de tela e roteiro. A publicação depende de decisão própria do responsável.
 
-### E se eu já tiver vídeos da versão 1.0.0?
+### E se eu já tiver vídeos de versões anteriores?
 
-Preserve os arquivos antigos. Esta revisão lê active.json, confere o manifesto v2 e exige a configuração usada na geração. Um conjunto antigo sem ponteiro não é promovido automaticamente. Execute build com os originais em uma saída dedicada. O cache sem versão é recalculado. A validação técnica em separado não altera o QA arquivado.
+O plugin 2.0.0 já organizava as entregas por geração. Preserve o conjunto completo e a configuração original. Confira a entrega com o ambiente que a produziu antes de comparar com uma nova geração. A versão 2 do manifesto continua identificando o formato desse arquivo.
+
+Para uma saída da versão 1.0.0 sem `active.json`, preserve os arquivos antigos e execute `build` com os originais em uma saída dedicada. O cache sem versão é recalculado. A validação técnica em separado não altera o QA arquivado.
 
 Se houver falha, leia a geração que active.json identifica. Não publique arquivos de work nem uma geração não referenciada. Depois de verificar e arquivar uma entrega, defina com o responsável quais versões e capturas reter. O plugin não apaga automaticamente gerações. A trava build.lock é liberada ao fechar o processo, embora o arquivo permaneça.
 

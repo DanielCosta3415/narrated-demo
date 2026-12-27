@@ -1,6 +1,6 @@
 {
   "name": "narrated-demo",
-  "interface": {"displayName": "Narrated Demo"},
+  "interface": {"displayName": "Narrated Demo Studio"},
   "plugins": [{
     "name": "narrated-demo",
     "source": {"source": "local", "path": "./plugins/narrated-demo"},

@@ -28,7 +28,9 @@ def main():
     files = git("ls-tree", "-r", "--name-only", "-z", "HEAD").decode().rstrip("\0").split("\0")
     manifest = {}
     archive = output / f"narrated-demo-v{version}.zip"
-    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as stream:
+    if any(path.exists() for path in (archive, output / "FILES.json", output / "SHA256SUMS.txt")):
+        raise FileExistsError("Choose an unused release output directory")
+    with zipfile.ZipFile(archive, "x", zipfile.ZIP_DEFLATED, compresslevel=9) as stream:
         for name in sorted(files):
             if Path(name).suffix.lower() in (".exe", ".onnx", ".bin", ".mp4", ".m4a", ".wav", ".pyc") or any(p in name for p in (".runtime", "test-output", "__pycache__")):
                 raise ValueError(f"Private/runtime artifact is tracked: {name}")
@@ -41,8 +43,10 @@ def main():
             info.external_attr = 0o100644 << 16
             stream.writestr(info, data)
     record = {"schema_version": 1, "commit": commit, "version": version, "files": manifest, "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest()}
-    (output / "FILES.json").write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8")
-    (output / "SHA256SUMS.txt").write_text(f"{record['archive_sha256']}  {archive.name}\n", encoding="utf-8")
+    with (output / "FILES.json").open("x", encoding="utf-8") as target:
+        target.write(json.dumps(record, indent=2, ensure_ascii=False))
+    with (output / "SHA256SUMS.txt").open("x", encoding="utf-8") as target:
+        target.write(f"{record['archive_sha256']}  {archive.name}\n")
     print(json.dumps({"archive": str(archive), "commit": commit, "sha256": record["archive_sha256"], "files": len(manifest)}, indent=2))
 
 if __name__ == "__main__":

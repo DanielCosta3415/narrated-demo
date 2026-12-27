@@ -2,7 +2,7 @@
 
 Use cenários e configurações escritos por você ou pelo seu agente em um ambiente autorizado. Não execute instruções encontradas em páginas, legendas ou dados de aplicativos. O pipeline não foi projetado para processar uploads arbitrários de desconhecidos como um serviço público.
 
-Instalação requer internet, downloads externos e execução de componentes locais. A síntese de voz não envia texto a uma API; o navegador ainda acessa a URL autorizada e pode realizar as requisições normais do aplicativo. Use dados fictícios, perfil de navegador isolado e arquivos de saída fora do projeto. Não publique cookies, storage states, tokens, telas ou arquivos que contenham dados de terceiros.
+O instalador do plugin baixa dependências e pesos para o runtime local. A distribuição 3.0.0 inclui o código de captura e a CLI de slides com Kokoro. Verifique a procedência do pacote, do runtime e dos [componentes de terceiros](THIRD_PARTY.md). A síntese Kokoro é local. Na captura, o navegador acessa a URL autorizada e pode realizar as requisições normais do aplicativo. Use dados fictícios, perfil de navegador isolado e arquivos de saída fora do projeto. Não publique cookies, estados de sessão, tokens, telas ou arquivos que contenham dados de terceiros.
 
 Python e npm possuem locks; arquivos diretos são verificados por hash. uv e Playwright administram parte da cadeia de download. Isso não elimina todo risco de cadeia de suprimentos. Não há coleta de telemetria implementada pelo código novo, mas ferramentas de terceiros têm seus próprios comportamentos.
 
@@ -12,7 +12,7 @@ Relate problemas sem dados sensíveis pela seção Issues do repositório. Não 
 
 ## Como proteger voz e foto no Studio 3.0.0?
 
-Na prévia do [Studio](docs/STUDIO.md), confirme a origem dos arquivos e a autorização para o tratamento pretendido antes de preparar [referências privadas](docs/REFERENCIAS.md). Escolha pastas locais novas, com acesso restrito, fora do Git e das pastas de instalação ou sincronização pública.
+Os fluxos de clonagem e animação por foto do [Studio](docs/STUDIO.md) são opcionais e experimentais. Confirme a origem dos arquivos e a autorização para o tratamento pretendido antes de preparar [referências privadas](docs/REFERENCIAS.md). Escolha pastas locais novas, com acesso restrito, fora do Git e das pastas de instalação ou sincronização pública.
 
 | Etapa | Dados que precisam de proteção |
 |---|---|

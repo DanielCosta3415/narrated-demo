@@ -1,8 +1,8 @@
 # Histórico
 
-## Em desenvolvimento · Studio 3.0.0
+## 3.0.0
 
-Nome completo do projeto nesta prévia do checkout e da skill global **Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters**. Os identificadores de instalação, a voz da Dora e a do Alex permanecem compatíveis. A tag publicada do plugin continua em 2.0.0.
+Nome completo do projeto na distribuição para Windows x64 **Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters**. Os identificadores de instalação, a voz da Dora e a do Alex permanecem compatíveis. A clonagem e os avatares neurais continuam experimentais.
 
 - [Referências](docs/REFERENCIAS.md) com recorte e medição do áudio, detecção facial, rascunho inativo e pré-verificação. QwenClone aceita até 24 cenas em lotes de oito e pode usar LAM com LivePortrait. O relevo suaviza transições e varia o piscar.
 - [Skill global do Codex Desktop](docs/DESKTOP.md) com ativação por usuário, diagnóstico, atualização e restauração offline.

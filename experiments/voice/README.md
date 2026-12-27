@@ -1,6 +1,6 @@
 # Ensaio local de voz por referência sintética
 
-Este diretório documenta a experiência em laboratório. O plugin de captura 2.0.0 permanece independente de CUDA e Qwen. A instalação Desktop pode oferecer o motor opcional de clonagem. Os scripts esperam uma pasta de trabalho privada separada do Git. Não forneça arquivos de pessoas. Um WAV externo escolhido pelo usuário e qualquer texto livre ficam fora do contrato.
+Este diretório documenta a experiência em laboratório. O plugin de captura 3.0.0 permanece independente de CUDA e Qwen. A instalação Desktop pode oferecer o motor opcional de clonagem. Os scripts esperam uma pasta de trabalho privada separada do Git. Não forneça arquivos de pessoas. Um WAV externo escolhido pelo usuário e qualquer texto livre ficam fora do contrato.
 
 No Studio 3.0.0, [QwenLab](../../studio/synthetic.py) aceita somente o WAV de saída aprovado por SHA-256 para uma cena com a frase fixa. Uma nova execução pode passar nos testes de áudio deste laboratório e produzir bytes diferentes. Preserve o hash de aprovação. O [validador de referências](../../studio/intake.py) rejeita projetos QwenLab.
 

@@ -1,19 +1,23 @@
-# Narrated Demo Studio · prévia de desenvolvimento 3.0.0
+# Narrated Demo Studio 3.0.0
 
-Para operar fora do checkout, use a [skill global](DESKTOP.md). Para reunir foto e fala autorizadas, comece pelo [guia de referências](REFERENCIAS.md).
+O núcleo da versão 3.0.0 inclui a [captura narrada pelo plugin](OPERACAO.md) e a CLI do Studio para combinar slides, PNG e trechos de MP4 com as vozes originais de Dora e Alex no Kokoro. Para começar sem uma GPU dedicada, siga o exemplo com libx264 abaixo.
+
+| Como executar | Preparação |
+|---|---|
+| Captura no Codex | Instale o plugin e configure o runtime conforme o [guia de operação](OPERACAO.md). |
+| CLI do Studio no Windows | Use a raiz do repositório ou o código completo extraído do ZIP 3.0.0, com um runtime confiável e Segoe UI. O [empacotador](../tools/package_release.py) inclui os arquivos versionados da revisão. A extração do ZIP não instala dependências. |
+| Studio fora do repositório | Configure a [skill global](DESKTOP.md) por usuário. O modo `core` usa libx264 por padrão. O modo `extended` usa NVENC por padrão e requer a importação separada dos ambientes. |
+
+Foto, clonagem de voz com QwenClone e animação neural com LivePortrait em GPU são **opcionais e experimentais**. Prepare os ambientes de laboratório separadamente e forneça uma [declaração de autorização](PRESENTER.md) para o uso de referências. Consulte o [guia de preparo](REFERENCIAS.md) antes de fornecer fotos ou gravações.
 
 O [mapa Archify do Studio](atlas/studio.html) acompanha a produção local. Para animar um retrato com a voz original de Dora ou Alex, consulte o [motor neural](NEURAL.md), a [opção LAM e a medição offline](REALISMO.md) e os [resultados atuais do movimento v7](MOVIMENTO-V7.md).
 
-A CLI funciona no checkout Windows. Você pode combinar slides, PNG e trechos de MP4, trocar a ordem das cenas e gerar um vídeo narrado por Dora ou Alex. A instalação da skill e as jornadas da 2.0.0 seguem o [guia existente](OPERACAO.md). A prévia exige o runtime confiável dessa instalação, com Segoe UI no Windows. A CLI não integra o plugin nem a tag v2.0.0. O [empacotador](../tools/package_release.py) percorre todos os arquivos rastreados em HEAD e usa a versão do manifesto do plugin no nome do ZIP. Se a árvore estiver limpa e as verificações passarem, um ZIP feito a partir de uma revisão que contém o Studio incluirá também seu código. A presença desse código no ZIP não instala a CLI.
-
-Para o perfil QwenClone e o retrato por cena, consulte [voz por referência e retrato animado](PRESENTER.md). Esses recursos usam arquivos locais e exigem uma declaração separada do operador.
-
 ## Primeiro vídeo
 
-Abra o PowerShell na raiz do checkout e substitua `../rt/runtime.json` pelo caminho do seu runtime confiável. Este exemplo cria uma cópia contendo só os slides, sem depender de gravações privadas ou de NVENC. Use um diretório privado novo fora do Git.
+Abra o PowerShell na raiz do código completo após instalar o runtime. Ajuste `$runtime` se o caminho for diferente do padrão do núcleo no Windows. O exemplo cria uma cópia contendo só os slides, sem depender de gravações privadas ou de NVENC. Use um diretório privado novo fora do Git.
 
 ~~~powershell
-$runtime = (Get-Item ../rt/runtime.json).FullName
+$runtime = (Get-Item -LiteralPath "$env:LOCALAPPDATA/NarratedDemo/runtime/runtime.json" -ErrorAction Stop).FullName
 $rt = Get-Content $runtime -Raw | ConvertFrom-Json
 & $rt.python plugins/narrated-demo/app/runtime.py doctor --runtime $runtime
 if ($LASTEXITCODE) { throw 'Verifique o runtime' }
@@ -61,7 +65,7 @@ Use apenas arquivos, recibos, diretórios e runtime locais de origem conhecida. 
 
 O comando independente `--verify DIRETÓRIO` compara os hashes de project.json, timeline.json, qa.json, captions.srt, captions.vtt e final.mp4 com receipt.json. Confere o resultado técnico gravado e seus vínculos ao vídeo e à timeline, o cache declarado e os controles de perfil e motor aplicáveis. A decodificação completa ocorre na produção. Revalidar o recibo não repete essa etapa.
 
-Por padrão os WAVs temporários saem com a pasta de trabalho. A opção --keep-speech conserva WAVs e hashes na subpasta speech. Trate a saída inteira como privada. No fluxo Kokoro sem recursos protegidos, --reuse verifica a entrega anterior e reutiliza áudio com o mesmo perfil, hashes de modelo e vozes e texto. O [fluxo protegido](../studio/consent.py) bloqueia --reuse e --synthetic-probe, inclusive para Dora ou Alex com retrato. QwenClone e QwenLab também recusam --keep-speech. Divergências de cache bloqueiam a operação. Para regenerar, omita --reuse e use outro destino. Não inclua esses arquivos em commits. Interrompa com Ctrl+C. O [executor de mídia](../studio/runner.py) usa por padrão 180 s sem repetição automática. Os processos de voz QwenClone e de animação CUDA têm prazos próprios de 600 s por lote de voz ou janela neural. A síntese ONNX é interna, ainda sem prazo independente. Uma interrupção forçada pode deixar pasta temporária. O retorno à versão estável consiste em usar a skill original, sem migrar o projeto.
+Por padrão os WAVs temporários saem com a pasta de trabalho. A opção --keep-speech conserva WAVs e hashes na subpasta speech. Trate a saída inteira como privada. No fluxo Kokoro sem recursos protegidos, --reuse verifica a entrega anterior e reutiliza áudio com o mesmo perfil, hashes de modelo e vozes e texto. O [fluxo protegido](../studio/consent.py) bloqueia --keep-speech, --reuse e --synthetic-probe, inclusive para Dora ou Alex com retrato. QwenLab recusa retenção e reutilização de fala. Divergências de cache bloqueiam a operação. Para regenerar, omita --reuse e use outro destino. Não inclua esses arquivos em commits. Interrompa com Ctrl+C. O [executor de mídia](../studio/runner.py) usa por padrão 180 s sem repetição automática. Os processos de voz QwenClone e de animação CUDA têm prazos próprios de 600 s por lote de voz ou janela neural. A síntese ONNX é interna, ainda sem prazo independente. Uma interrupção forçada pode deixar pasta temporária. Para voltar à captura narrada, use o plugin com o projeto de captura original. Os projetos do Studio têm esquema próprio.
 
 ## Verificação e evolução
 

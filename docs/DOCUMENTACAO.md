@@ -2,7 +2,7 @@
 
 Nome atual **Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters**. Os títulos e números das auditorias históricas permanecem vinculados às respectivas versões. A [arquitetura](ARQUITETURA.md) inclui agora mais quatro sequências sobre instalação e referências.
 
-Em 27/12/2026, a revisão partiu de `3b9c63d` (38 arquivos Markdown). O plugin distribuído continua na versão **2.0.0**. O **Studio 3.0.0** é uma prévia no checkout, com movimento facial **v7**. Para saber o que funciona em cada instalação, comece pelo [README](../README.md) e confira o [histórico de mudanças](../CHANGELOG.md).
+Em 27/12/2026, a revisão partiu de `3b9c63d` (38 arquivos Markdown). Naquela revisão, o Studio ainda era uma prévia. A distribuição atual reúne plugin e Studio 3.0.0 com movimento facial experimental **v7**. Para saber o que funciona em cada instalação, comece pelo [README](../README.md) e confira o [histórico de mudanças](../CHANGELOG.md).
 
 ## Onde conferir cada decisão
 
