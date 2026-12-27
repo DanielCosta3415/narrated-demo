@@ -47,7 +47,33 @@ def detect(image, model):
         return detector.detect(frame).face_landmarks
 
 
-def crop(image, faces, framing="balanced"):
+def _quality(square, framing, left, right, contour):
+    """Advisory crop checks only. Never serialize coordinates, pose or pixels here."""
+    side = square.width
+    warnings = []
+    if side < 512 or math.dist(left, right) < 64:
+        warnings.append("low_resolution")
+    if abs(right[1]-left[1]) > math.tan(math.radians(8)) * (right[0]-left[0]):
+        warnings.append("tilted")
+    if any(min(x, y, side-x, side-y) < side*0.08 for x, y in contour):
+        warnings.append("tight_crop")
+    # Inspect the interior of the face box so dark or light backgrounds do
+    # not dominate. Extreme luminance is a review cue, not an exposure meter.
+    xs, ys = zip(*contour)
+    dx, dy = (max(xs)-min(xs))//5, (max(ys)-min(ys))//5
+    box = (min(xs)+dx, min(ys)+dy, max(xs)-dx, max(ys)-dy)
+    if box[2] <= box[0] or box[3] <= box[1]:
+        warnings.append("exposure_unknown")
+    else:
+        hist = square.crop(box).convert("L").histogram()
+        if sum(hist[:24])*4 >= sum(hist):
+            warnings.append("dark_shadows")
+        if sum(hist[232:])*4 >= sum(hist):
+            warnings.append("bright_highlights")
+    return dict(schema_version=1, framing=framing, image_size_px=side, warnings=warnings)
+
+
+def _crop_and_check(image, faces, framing):
     from PIL import Image
     if len(faces) != 1:
         raise ValueError("A single visible face is required")
@@ -98,7 +124,14 @@ def crop(image, faces, framing="balanced"):
     square = image.crop((x, y, x+side, y+side))
     if size != side:
         square = square.resize((size, size), Image.Resampling.LANCZOS)
-    return square, dict(eyes=pixel(left)+pixel(right), mouth=pixel(lips)+[round(width*scale)])
+    profile = dict(eyes=pixel(left)+pixel(right), mouth=pixel(lips)+[round(width*scale)])
+    report = _quality(square, framing, pixel(left), pixel(right), [pixel(p) for p in contour])
+    return square, profile, report
+
+
+def crop(image, faces, framing="balanced"):
+    square, profile, _ = _crop_and_check(image, faces, framing)
+    return square, profile
 
 
 def prepare(source, out, model, framing="balanced"):
@@ -111,7 +144,7 @@ def prepare(source, out, model, framing="balanced"):
     if hashlib.sha256(weights).hexdigest() != MODEL:
         raise ValueError("Wrong Face Landmarker model")
     photo = decode(consent._read(source, 16*1024**2))
-    square, profile = crop(photo, detect(photo, weights), framing)
+    square, profile, report = _crop_and_check(photo, detect(photo, weights), framing)
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         stage = Path(tmp)/"prepared"
         stage.mkdir()
@@ -120,9 +153,11 @@ def prepare(source, out, model, framing="balanced"):
         profile.update(file=png.name, sha256=hashlib.sha256(png.read_bytes()).hexdigest())
         consent._photo(stage, profile)
         (stage/"photo.json").write_text(json.dumps(profile, indent=2)+"\n", encoding="utf8")
+        (stage/"portrait-quality.json").write_text(json.dumps(report, indent=2)+"\n", encoding="utf8")
         if os.path.lexists(out):
             raise FileExistsError("Output appeared during preparation")
         stage.rename(out)
+    return report
 
 
 if __name__ == "__main__":
@@ -133,9 +168,11 @@ if __name__ == "__main__":
     parser.add_argument("--framing", choices=("balanced", "wide"), default="balanced")
     args = parser.parse_args()
     try:
-        prepare(args.input, args.out, args.model, args.framing)
+        report = prepare(args.input, args.out, args.model, args.framing)
     except ValueError as exc:
         sys.exit(str(exc))
     except (OSError, SyntaxError, RuntimeError, ImportError):
         sys.exit("Check the local files, media format and MediaPipe installation")
     print("Prepared portrait.png and photo.json. Separate authorization is required to render.")
+    print("Review portrait-quality.json and inspect the image. Warnings:",
+          ", ".join(report["warnings"]) or "none")

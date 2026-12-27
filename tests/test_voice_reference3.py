@@ -104,6 +104,62 @@ class Reference(unittest.TestCase):
                 self.run_job()
         self.assertFalse(self.out.exists())
 
+    def timed(self, *labels):
+        return dict(source_sha256=hashlib.sha256(self.source.read_bytes()).hexdigest(),
+                    segments=[dict(start_ms=i*4000, end_ms=(i+1)*4000, text=label)
+                              for i, label in enumerate(labels)])
+
+    def test_auto_cli_selects_matching_transcript_and_audio(self):
+        noisy = tone(1, amplitude=1000) + tone()
+        clean = tone(1, amplitude=30) + tone()
+        self.write(tone(4) + noisy + clean + clean)
+        doc = self.timed("Ruído", "Fraca", "Canário escolhido", "Empate")
+        self.text.write_text(json.dumps(doc), encoding="utf8")
+        output = io.StringIO()
+        argv = ["reference", str(self.source), "--out", str(self.out),
+                "--transcript", str(self.text), "--auto"]
+        with patch.object(sys, "argv", argv), contextlib.redirect_stdout(output):
+            ref.main()
+        quality = json.loads(output.getvalue())
+        self.assertNotIn("escolhido", output.getvalue())
+        self.assertNotIn(doc["source_sha256"], output.getvalue())
+        self.assertEqual((quality["segment_index"], quality["candidates"], quality["eligible"]),
+                         (2, 4, 3))
+        self.assertEqual(quality["start_frame"], 8*16000)
+        self.assertAlmostEqual(quality["contrast_db"], 42.499, places=2)
+        profile = json.loads((self.out/"voice.json").read_text(encoding="utf8"))
+        self.assertEqual(profile["transcript"], "Canário escolhido")
+        data = consent._voice(self.out, profile)["voice"]
+        self.assertEqual(data[44:], clean)
+        clone._inputs(data, profile["transcript"], ["Teste"])
+
+    def test_auto_fail_closed(self):
+        self.write((tone(1, amplitude=30) + tone()) * 2)
+        doc = self.timed("Um", "Dois")
+        a, b = doc["segments"]
+        invalid = [dict(doc, source_sha256="0"*64), dict(doc, segments=[]),
+                   dict(doc, segments=[a]*129), dict(doc, extra=True)]
+        for changes in (dict(start_ms=3999), dict(end_ms=None), dict(end_ms=8001),
+                        dict(text="<segredo>"), dict(text=" "), dict(start_ms=True),
+                        dict(extra="desconhecido")):
+            invalid.append(dict(doc, segments=[a, dict(b, **changes)]))
+        for bad in [json.dumps(d) for d in invalid] + ['{"a":0,"a":1}', "texto", "["*2000]:
+            self.text.write_text(bad, encoding="utf8")
+            with self.assertRaises(ref.ReferenceError):
+                ref.prepare(self.source, self.out, self.text, auto=True)
+        self.text.write_text(json.dumps(doc), encoding="utf8")
+        for bounds in ((1, None), (0, 3000)):
+            with self.assertRaises(ref.ReferenceError):
+                ref.prepare(self.source, self.out, self.text, *bounds, auto=True)
+        self.assertFalse(self.out.exists())
+
+    def test_auto_abstains_without_eligible_segment(self):
+        self.write(bytes(4*32000) + tone(4) + tone(4, amplitude=32767))
+        self.text.write_text(json.dumps(self.timed("Silêncio", "Fixo", "Saturado")), encoding="utf8")
+        with self.assertRaisesRegex(ref.ReferenceError, "No eligible"):
+            ref.prepare(self.source, self.out, self.text, auto=True)
+        self.assertFalse(self.out.exists())
+
     def test_transcript_and_atomicity(self):
         for text in (b" ", b"\xff", b"<input>", b"x"*501, b"\0", b" "*4097):
             self.text.write_bytes(text)

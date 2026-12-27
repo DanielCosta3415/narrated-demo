@@ -53,7 +53,11 @@ class Photo(unittest.TestCase):
     def test_exif_square_and_profile_roundtrip(self):
         oriented = self.run_with([face()])
         self.assertEqual(oriented.size, (400, 600))
-        self.assertEqual({p.name for p in self.out.iterdir()}, {"portrait.png", "photo.json"})
+        self.assertEqual({p.name for p in self.out.iterdir()},
+                         {"portrait.png", "photo.json", "portrait-quality.json"})
+        report = json.loads((self.out/"portrait-quality.json").read_bytes())
+        self.assertEqual(report, dict(schema_version=1, framing="balanced", image_size_px=400,
+                                     warnings=["low_resolution", "tight_crop", "dark_shadows"]))
         profile = json.loads((self.out/"photo.json").read_bytes())
         snap = consent._photo(self.out, profile)
         self.assertEqual(snap["eyes"], [160, 164, 240, 164])
@@ -71,6 +75,36 @@ class Photo(unittest.TestCase):
         with Image.open(self.out/"portrait.png") as png:
             self.assertEqual(png.size, (1024, 1024))
             self.assertEqual(png.getpixel((512, 512)), (255, 255, 255))
+        self.assertEqual(json.loads((self.out/"portrait-quality.json").read_bytes())["warnings"],
+                         ["bright_highlights"])
+
+    def test_tilt_margin_and_exposure_are_advisory(self):
+        image = Image.new("RGB", (800, 800), "white")
+        image.paste("gray", (220, 130, 580, 630))
+        _, _, normal = photo._crop_and_check(image, [face()], "wide")
+        self.assertEqual(normal["warnings"], [])
+        angled = face()
+        angled[263].y = angled[362].y = .44
+        angled[10].y = .04
+        _, _, report = photo._crop_and_check(image, [angled], "wide")
+        self.assertEqual(report, dict(schema_version=1, framing="wide", image_size_px=800,
+                                     warnings=["tilted", "tight_crop"]))
+        angled[263].y = angled[362].y = .48
+        with self.assertRaises(ValueError):
+            photo.crop(image, [angled], "wide")
+
+    def test_report_write_failure_is_atomic(self):
+        write = Path.write_text
+
+        def fail_report(path, *args, **kwargs):
+            if path.name == "portrait-quality.json":
+                raise OSError("disk full")
+            return write(path, *args, **kwargs)
+
+        before = set(self.root.iterdir())
+        with patch.object(Path, "write_text", fail_report), self.assertRaises(OSError):
+            self.run_with([face()])
+        self.assertEqual(set(self.root.iterdir()), before)
 
     def test_unusable_faces_do_not_publish(self):
         invalid = face()

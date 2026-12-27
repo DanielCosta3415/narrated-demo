@@ -17,6 +17,40 @@ class Articulation(unittest.TestCase):
                 for i,s in enumerate("pˈa")]
         self.assertEqual(v.timings(rows,3600),[[0,1200,"closed"],[2400,3600,"open"]])
 
+    def test_nasal_vowels_and_non_atomic_tokens(self):
+        self.assertEqual([v.shape(s) for s in ("ɐ̃","ˈõ","ũː","ei","pb")],
+                         ["open","round","narrow","other","other"])
+
+    def test_rounding_preparation_requires_adjacent_neutral_target(self):
+        # At 1760 samples the following vowel starts in 3040 samples,
+        # outside the regular 2000-sample envelope.
+        for kind,start,target,expected in (("other",4800,"round",True),
+                                           ("other",4800,"narrow",True),
+                                           ("other",4801,"round",False),
+                                           ("other",4800,"wide",False),
+                                           ("pause",4800,"round",False),
+                                           ("closed",4800,"round",False)):
+            pose = [[0,.6,.4]]
+            v.articulate(pose,[[0,4800,kind],[start,7200,target]],0)
+            self.assertEqual(pose[0][2] > 0,expected)
+
+    def test_contacts_survive_amplification_and_temporal_smoothing(self):
+        poses = [[i/30,.8,.9] for i in range(8)]
+        limits = []
+        v.articulate(poses,[[0,3200,"open"],[3200,3600,"teeth"],
+                            [3600,6500,"round"],[6500,13400,"pause"]],0,limits=limits)
+        self.assertEqual(poses[1][1],.16)
+        self.assertGreater(poses[2][2],.5)
+        self.assertEqual(poses[5][1:],[0.,0.])
+        for pose in poses:
+            pose[1:] = [.9,.9]
+        with self.assertRaises(ValueError):
+            neural.settle(poses,limits[:-1])
+        neural.settle(poses,limits)
+        self.assertEqual(poses[1][1:],[.16,.10])
+        self.assertEqual(poses[5][1:],[0.,0.])
+        self.assertEqual([p[0] for p in poses],[i/30 for i in range(8)])
+
     def test_reject_invalid(self):
         for rows in ([], [[0,5000,"wide"]], [[0,42,"x"]], [[0,False,"open"]],
                      [[0,20,"round"],[19,40,"open"]], [[2,1,"closed"]]):

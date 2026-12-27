@@ -47,11 +47,17 @@ def managed(folder):
     return release
 
 
+def check_length(path):
+    # Reserve the terminating NUL for Windows tools without long-path support.
+    if sys.platform == "win32" and len(str(path).encode("utf-16-le")) >= 520:
+        raise ValueError("Windows path too long for installation. Use a shorter local profile.")
+
+
 def stage():
     versions = BASE/"versions"
     plain(versions)
     temp = versions/uuid4().hex
-    temp.mkdir(parents=True)
+    entries = []
     with (ROOT/"docs/inventario.csv").open(encoding="utf8", newline="") as fp:
         for row in csv.DictReader(fp):
             name = row["caminho"]
@@ -59,20 +65,27 @@ def stage():
             if not (name.startswith(("studio/", "plugins/narrated-demo/", "experiments/", "docs/", SKILL))
                     or (name.startswith(("tools/", "tests/")) and name.endswith(".py"))
                     or name in {"README.md", "LICENSE", "CHANGELOG.md", "SECURITY.md", "THIRD_PARTY.md",
-                                "desktop/assets.py", "desktop/install.py", "Install.cmd",
+                                "desktop/assets.py", "desktop/install.py", "tools/review.html", "Install.cmd",
                                 "installer/Install.ps1", "installer/Maintain.ps1",
                                 ".github/workflows/test.yml", ".agents/plugins/marketplace.json"}):
                 continue
             if not (ROOT/name).resolve().is_relative_to(ROOT) or ".." in Path(name).parts or Path(name).drive:
                 raise ValueError("Invalid inventory path")
-            plain(ROOT/name)
-            data = (ROOT/name).read_bytes()
-            normalized = data if b"\0" in data[:8000] else data.replace(b"\r\n", b"\n")
-            if name != "docs/inventario.csv" and sha256(normalized).hexdigest() != row["sha256_conteudo_lf"]:
-                raise ValueError("Stale inventory: " + name)
-            dest = temp/name
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(data)
+            check_length(versions/("0"*64)/name)
+            entries.append((name, row["sha256_conteudo_lf"]))
+    plain(versions)
+    temp.mkdir(parents=True)
+    for name, expected in entries:
+        plain(ROOT/name)
+        data = (ROOT/name).read_bytes()
+        normalized = data if b"\0" in data[:8000] else data.replace(b"\r\n", b"\n")
+        if name != "docs/inventario.csv" and sha256(normalized).hexdigest() != expected:
+            raise ValueError("Stale inventory: " + name)
+        dest = temp/name
+        plain(dest)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with dest.open("xb") as stream:
+            stream.write(data)
     for name in (SKILL+"SKILL.md", SKILL+"run.py", SKILL+"agents/openai.yaml",
                  "studio/__main__.py", "studio/intake.py", "studio/voice_reference.py",
                  "plugins/narrated-demo/app/runtime.py", "tools/prepare_photo.py", "tools/face_qa.py",

@@ -73,7 +73,7 @@
       "from": "p3",
       "to": "p4",
       "y": 595,
-      "label": "Qwen usa sinais sem visemas"
+      "label": "Qwen acústico ou DTW estimado"
     },
     {
       "id": "m6",
@@ -87,14 +87,14 @@
       "from": "p1",
       "to": "p4",
       "y": 765,
-      "label": "Gestos v6 em cenas contíguas"
+      "label": "Sincroniza ênfase, olhar e cabeça"
     },
     {
       "id": "m8",
       "from": "p1",
       "to": "p4",
       "y": 850,
-      "label": "Prepara controles para a projeção v7"
+      "label": "Respeita contatos e pausas v8"
     },
     {
       "id": "m9",

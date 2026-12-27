@@ -81,7 +81,20 @@ class LamTests(unittest.TestCase):
                   cuts=[dict(id="a",start_frame=0,end_frame=31),
                         dict(id="b",start_frame=31,end_frame=74,
                              portrait=dict(engine="liveportrait",fps=30,width=512,height=512,frames=22))])
+        for version in (7,8):
+            motion["version"] = version
+            neural.verify_track(doc,tl)
+        tl["neural"]["alignment"] = neural.ESTIMATED
+        with self.assertRaises(ValueError):
+            neural.verify_track(doc,tl)
+        tl["cuts"][1]["visemes"] = [[0, 24002, "wide"]]
         neural.verify_track(doc,tl)
+        motion["version"] = 7
+        with self.assertRaises(ValueError):
+            neural.verify_track(doc,tl)
+        motion["version"] = 8
+        del tl["cuts"][1]["visemes"]
+        tl["neural"]["alignment"] = neural.ACOUSTIC_LAM
         for voice in ("Dora","Alex","QwenLab"):
             with self.assertRaises(ValueError):
                 neural.verify_track(dict(doc,voice=voice),tl)

@@ -82,6 +82,24 @@ class Desktop(unittest.TestCase):
             self.assertIn(run.LAM, options)
             self.assertNotIn("--voice-lab", options)
 
+    def test_chapter_cli(self):
+        with patch.object(sys, "argv", ["nd", "chapters", "one", "two", "--out", "out"]):
+            folders = run.cli().folders
+            self.assertEqual(len(folders), 2)
+            self.assertTrue(all(f.is_absolute() for f in folders))
+        with patch.object(sys, "argv", ["nd", "chapters", str(run.BASE), "two", "--out", "out"]):
+            with self.assertRaises(ValueError):
+                run.cli()
+
+    def test_estimated_cli(self):
+        base = ["nd", "studio", "file", "--out", "output", "--grant", "allow",
+                "--avatar", "liveportrait", "--estimate-visemes"]
+        for flags in ([], ["--clone"], ["--lam"]):
+            with patch.object(sys, "argv", base + flags), self.assertRaises(ValueError):
+                run.options(run.cli())
+        with patch.object(sys, "argv", base + ["--lam", "--clone"]):
+            self.assertIn("--estimate-visemes", run.options(run.cli()))
+
     def test_config_protects_installation(self):
         import json
         with tempfile.TemporaryDirectory() as tmp:

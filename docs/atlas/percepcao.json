@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Qualidade · Revisão P01",
+    "output": "percepcao.html"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "label": "Avaliador",
+      "type": "frontend"
+    },
+    {
+      "id": "p1",
+      "label": "Navegador",
+      "type": "backend"
+    },
+    {
+      "id": "p2",
+      "label": "Vídeos locais",
+      "type": "backend"
+    },
+    {
+      "id": "p3",
+      "label": "Relógio",
+      "type": "backend"
+    },
+    {
+      "id": "p4",
+      "label": "Relatório",
+      "type": "database"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m0",
+      "from": "p0",
+      "to": "p1",
+      "y": 170,
+      "label": "Escolhe par ou controle cego"
+    },
+    {
+      "id": "m1",
+      "from": "p1",
+      "to": "p2",
+      "y": 255,
+      "label": "Abre arquivos sem upload"
+    },
+    {
+      "id": "m2",
+      "from": "p2",
+      "to": "p1",
+      "y": 340,
+      "label": "Informa duração e dimensões"
+    },
+    {
+      "id": "m3",
+      "from": "p1",
+      "to": "p3",
+      "y": 425,
+      "label": "Alinha relógios ou desloca 240 ms"
+    },
+    {
+      "id": "m4",
+      "from": "p3",
+      "to": "p1",
+      "y": 510,
+      "label": "Corrige desvio de reprodução"
+    },
+    {
+      "id": "m5",
+      "from": "p0",
+      "to": "p1",
+      "y": 595,
+      "label": "Registra dimensão e impacto"
+    },
+    {
+      "id": "m6",
+      "from": "p1",
+      "to": "p4",
+      "y": 680,
+      "label": "Vincula marcação ao instante"
+    },
+    {
+      "id": "m7",
+      "from": "p0",
+      "to": "p1",
+      "y": 765,
+      "label": "Responde ao controle cego"
+    },
+    {
+      "id": "m8",
+      "from": "p1",
+      "to": "p4",
+      "y": 850,
+      "label": "Exporta JSON sem nome da mídia"
+    }
+  ]
+}

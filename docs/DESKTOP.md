@@ -1,8 +1,10 @@
 # Narrated Demo Studio no Codex Desktop
 
+> Desenvolvimento local da [Fase A](MOVIMENTO-V8.md). O ZIP e a skill pública 3.0.0 mantêm o movimento v7.
+
 **Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters** · [Mapa do instalador](atlas/desktop.html) · [Preparação de voz e foto](REFERENCIAS.md). Para ter acesso a `prepare-photo`, `prepare-voice`, `draft` e `preflight` com uma instalação anterior, atualize a skill a partir do checkout revisado.
 
-A integração por usuário expõe a skill `$narrated-demo` em projetos diferentes no Windows. Inclui o plugin e o Studio 3.0.0. O Codex interpreta o pedido e prepara o projeto. O lançador executa as operações locais. A seleção implícita depende do contexto da conversa. A invocação explícita elimina a ambiguidade.
+A integração por usuário expõe a skill `$narrated-demo` em projetos diferentes no Windows. Confira o campo version de info antes de usar recursos da Fase A. O Codex interpreta o pedido e prepara o projeto. O lançador executa as operações locais. A seleção implícita depende do contexto da conversa. A invocação explícita elimina a ambiguidade.
 
 Em uma conversa nova, experimente “Use $narrated-demo para criar um tutorial deste sistema com a Dora. Use dados fictícios e entregue uma prévia”. O fluxo de engenharia usa o Guardian instalado quando aplicável. Não há serviço permanente, publicação ou download automático.
 

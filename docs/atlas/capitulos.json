@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Produção · Capítulos locais",
+    "output": "capitulos.html"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "label": "Autor",
+      "type": "frontend"
+    },
+    {
+      "id": "p1",
+      "label": "Studio",
+      "type": "backend"
+    },
+    {
+      "id": "p2",
+      "label": "Recibos",
+      "type": "backend"
+    },
+    {
+      "id": "p3",
+      "label": "FFmpeg",
+      "type": "backend"
+    },
+    {
+      "id": "p4",
+      "label": "Entrega",
+      "type": "database"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m0",
+      "from": "p0",
+      "to": "p1",
+      "y": 170,
+      "label": "Seleciona capítulos Kokoro"
+    },
+    {
+      "id": "m1",
+      "from": "p1",
+      "to": "p2",
+      "y": 255,
+      "label": "Confere hashes e perfis"
+    },
+    {
+      "id": "m2",
+      "from": "p2",
+      "to": "p1",
+      "y": 340,
+      "label": "Recusa fontes protegidas"
+    },
+    {
+      "id": "m3",
+      "from": "p1",
+      "to": "p3",
+      "y": 425,
+      "label": "Copia cada entrada conferida"
+    },
+    {
+      "id": "m4",
+      "from": "p3",
+      "to": "p1",
+      "y": 510,
+      "label": "Separa vídeo e PCM sem sobras"
+    },
+    {
+      "id": "m5",
+      "from": "p1",
+      "to": "p3",
+      "y": 595,
+      "label": "Soma amostras e desloca legendas"
+    },
+    {
+      "id": "m6",
+      "from": "p3",
+      "to": "p4",
+      "y": 680,
+      "label": "Entrega MP4 temporário"
+    },
+    {
+      "id": "m7",
+      "from": "p1",
+      "to": "p4",
+      "y": 765,
+      "label": "Valida cadência, áudio e hashes"
+    },
+    {
+      "id": "m8",
+      "from": "p4",
+      "to": "p0",
+      "y": 850,
+      "label": "Ativa pasta após conferência"
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 
 Este histórico reúne ensaios de desenvolvimento, com versões de movimento, ambientes e critérios próprios. O [núcleo do Studio](STUDIO.md) usa Kokoro. Os ensaios com fotografia, clonagem e animação neural tratam de recursos experimentais instalados separadamente. Consulte as [validações por versão](VALIDATION.md) para distinguir as verificações do produto dos ensaios de laboratório.
 
+A rodada local 3.1.0-dev.1 possui [evidências da Fase A](MOVIMENTO-V8.md), separadas dos resultados históricos desta página.
+
 ## Integração de voz e foto · 27/12/2026
 
 Rodada local em Windows com o runtime importado, entradas fictícias, prévias 960×540 a 60 fps e H.264 NVENC. A captura do plugin e os ensaios de 180 e 300 s têm protocolos diferentes. Estes clipes curtos verificam integração. A contagem de detecções não mede semelhança, naturalidade ou sincronização percebida.

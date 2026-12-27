@@ -1,10 +1,12 @@
-# Studio 3.0.0 · retratos neurais de Dora e Alex
+# Studio 3.1.0-dev.1 · retratos neurais de Dora e Alex
+
+> Desenvolvimento local da [Fase A](MOVIMENTO-V8.md). O ZIP e a skill pública 3.0.0 mantêm o movimento v7.
 
 LivePortrait é um recurso experimental opcional para GPU com CUDA. Prepare o ambiente e os pesos separadamente do [núcleo do Studio](STUDIO.md). Para narrar apenas com as vozes originais, basta o Kokoro do runtime e um projeto sem retrato.
 
 Para animar o retrato com [voz por referência](REFERENCIAS.md), use LivePortrait com QwenClone. Com LAM, a timeline registra `qwen-acoustic-lam-v1`. A abertura e o arredondamento dependem do áudio e respeitam as pausas. A análise por fonema abaixo se aplica apenas ao Kokoro.
 
-O [mapa Archify de movimento facial](atlas/facial.html) mostra o fluxo de animação da versão 3.0.0. Veja a [calibração v7](MOVIMENTO-V7.md), o [uso opcional do LAM](REALISMO.md) e os [ensaios longos](ENSAIOS-LONGOS.md). Os resultados abaixo preservam os limites das versões ensaiadas.
+O [mapa Archify de movimento facial](atlas/facial.html) mostra o fluxo de animação da árvore de desenvolvimento. Veja a [calibração v7](MOVIMENTO-V7.md), o [uso opcional do LAM](REALISMO.md) e os [ensaios longos](ENSAIOS-LONGOS.md). Os resultados abaixo preservam os limites das versões ensaiadas.
 
 A opção de voz é independente do retrato. Dora usa pf_dora e Alex usa pm_alex com Kokoro ONNX 0.6.1, modelo v1.0 em pt-br na CPU. Mantivemos velocidade 1, trim desativado e pausas adicionais zeradas. Os roteiros usam frases breves e pontuação conversacional. [A validação](../studio/original.py) confere os perfis preservados desde a versão 2.0.0 e os hashes do modelo e do banco no recibo. Não há clonagem nesses dois perfis.
 
@@ -62,7 +64,7 @@ $r = Get-Content ../rt/runtime.json -Raw | ConvertFrom-Json
 if ($LASTEXITCODE) { throw 'Erro no preparo' }
 ~~~
 
-Para verificar a cópia existente e renderizar em um destino novo, selecione Dora ou Alex. O exemplo usa visemas sem LAM. Para reproduzir o perfil medido na v7, siga a [produção com LAM](REALISMO.md).
+Para verificar a cópia existente e renderizar em um destino novo, selecione Dora ou Alex. O exemplo usa visemas sem LAM. Para o perfil atual com visemas e expressão acústica, siga a [produção com LAM](REALISMO.md).
 
 ~~~powershell
 $r = Get-Content ../rt/runtime.json -Raw | ConvertFrom-Json

@@ -73,9 +73,19 @@ class LongQA(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"global speech clock"):
             qa.coverage(doc,tl,180)
 
+    def test_fallback_batches(self):
+        doc,tl,_ = fixture(180)
+        tl["neural"]["motion"].update(version=8,batch=1)
+        tl["neural"]["metrics"]["window_batches"] = [2,1,1]
+        qa.coverage(doc,tl,180)
+        for bad in ([2,1,2], [3,2,3], [2,1], [2,1,True]):
+            tl["neural"]["metrics"]["window_batches"] = bad
+            with self.assertRaisesRegex(ValueError, "motion profile"):
+                qa.coverage(doc,tl,180)
+
     def test_inconsistent_pose_or_motion(self):
         doc,tl,_ = fixture(300)
-        for version in (5,6,7):
+        for version in (5,6,7,8):
             tl["neural"]["motion"]["version"] = version
             self.assertEqual(qa.coverage(doc,tl,300)[1],9000)
         for key,value in (("version",3),("batch",3),("windows",4)):

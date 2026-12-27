@@ -58,7 +58,10 @@ def cli():
     sub = parser.add_subparsers(required=True, dest="action")
     for name in ["info", "doctor"]:
         sub.add_parser(name)
-    for name in ["verify", "self-test"]:
+    book = sub.add_parser("chapters", allow_abbrev=False)
+    book.add_argument("folders", type=Path, nargs="+")
+    book.add_argument("--out", type=Path, required=True)
+    for name in ["verify", "verify-book", "self-test"]:
         sub.add_parser(name).add_argument("directory", type=Path)
     for name in ("prepare-photo", "prepare-voice"):
         setup = sub.add_parser(name, allow_abbrev=False)
@@ -70,6 +73,7 @@ def cli():
             setup.add_argument("--transcript", type=Path, required=True)
             setup.add_argument("--start-ms", type=int, default=0)
             setup.add_argument("--end-ms", type=int)
+            setup.add_argument("--auto", action="store_true")
     draft = sub.add_parser("draft", allow_abbrev=False)
     draft.add_argument("project", type=Path)
     draft.add_argument("--out", type=Path, required=True)
@@ -102,6 +106,7 @@ def cli():
     for flag in ("preview", "lam", "keep-speech", "clone"):
         studio.add_argument("--" + flag, action="store_true")
     studio.add_argument("--avatar", choices=("liveportrait", "relief"))
+    studio.add_argument("--estimate-visemes", action="store_true")
     studio.add_argument("--batch", type=int, choices=(1, 2, 3))
     studio.add_argument("--grant", type=Path)
     studio.add_argument("--reuse", type=Path)
@@ -112,6 +117,10 @@ def cli():
             path = Path(os.path.abspath(val))
             check_job_path(path)
             setattr(args, key, path)
+    if args.action == "chapters":
+        args.folders = [Path(os.path.abspath(f)) for f in args.folders]
+        for folder in args.folders:
+            check_job_path(folder)
     return args
 
 
@@ -126,6 +135,10 @@ def options(args, runtime_path=None):
     for key in ("grant", "reuse", "synthetic_probe"):
         if getattr(args, key):
             flags.extend(["--" + key.replace("_", "-"), getattr(args, key)])
+    if args.estimate_visemes:
+        if not (args.clone and args.lam):
+            raise ValueError("Estimated visemes require clone and LAM")
+        flags.append("--estimate-visemes")
     if args.preview:
         flags.append("--preview")
     if args.keep_speech:
@@ -135,8 +148,9 @@ def options(args, runtime_path=None):
     if args.avatar:
         flags.extend(["--avatar-runtime", LIVE if args.avatar == "liveportrait" else GL])
     if args.avatar == "liveportrait":
-        flags.extend(["--torch-packages", LAB/"venv/Lib/site-packages",
-                      "--portrait-batch", str(args.batch or 2)])
+        flags.extend(["--torch-packages", LAB/"venv/Lib/site-packages"])
+        if args.batch:
+            flags.extend(["--portrait-batch", str(args.batch)])
     if args.lam:
         flags.extend(["--lam-runtime", LAM])
     return flags
@@ -189,13 +203,17 @@ def main():
     elif args.action == "prepare-voice":
         end = [] if args.end_ms is None else ["--end-ms", str(args.end_ms)]
         run(*py, "-m", "studio.voice_reference", args.source, "--out", args.out,
-            "--transcript", args.transcript, "--start-ms", str(args.start_ms), *end)
+            "--transcript", args.transcript, "--start-ms", str(args.start_ms), *end, *(["--auto"] if args.auto else []))
     elif args.action in ("preflight", "draft"):
         extra = []
         for key in ("out", "voice", "photo", "grant"):
             if getattr(args, key, None):
                 extra.extend(["--" + key, getattr(args, key)])
         run(*py, "-m", "studio.intake", args.action, args.project, *extra)
+    elif args.action == "chapters":
+        run(*py, "-m", "studio.chapters", "--runtime", path, "--out", args.out, *args.folders)
+    elif args.action == "verify-book":
+        run(*py, "-m", "studio.chapters", "--verify", args.directory)
     elif args.action == "studio":
         run(*py, "-m", "studio", *options(args, path))
     elif args.action == "verify":

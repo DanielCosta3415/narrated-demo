@@ -14,6 +14,7 @@ from .clone import _vclibs
 from .consent import plain_local
 from .portrait import controls
 from . import visemes
+from .estimated import ALIGNMENT as ESTIMATED
 from .runner import run
 
 SIDE = 512
@@ -56,6 +57,8 @@ def _launch(job, request):
             proc.kill()
             proc.wait()
             raise
+        if proc.returncode == 75:
+            raise MemoryError("Insufficient CUDA memory for this window")
         if proc.returncode:
             raise RuntimeError(f"Neural renderer failed ({proc.returncode}). Check CUDA and the local manifest")
     metrics = json.loads((job/"metrics.json").read_text())
@@ -124,8 +127,10 @@ def _accent_run(poses, levels):
         pose.extend((brow,nod))
 
 
-def settle(poses):
+def settle(poses, limits=None):
     """Reduce single-pose flicker without interpolating across a lip closure."""
+    if limits is not None and len(limits) != len(poses):
+        raise ValueError("Missing viseme contact limits")
     original = [(p[1],p[2]) for p in poses]
     for i in range(1,len(poses)-1):
         left,center,right = original[i-1:i+2]
@@ -139,6 +144,31 @@ def settle(poses):
             peak *= min(1.,max(0.,(center[1]-.34)/.46))
             for k,alpha in enumerate((.16,.21-.13*peak)):
                 poses[i][k+1] = (1-2*alpha)*center[k]+alpha*(left[k]+right[k])
+    # LAM and smoothing must not erase a labiodental contact or open a pause.
+    if limits is not None:
+        for pose,(jaw,rounding) in zip(poses,limits,strict=True):
+            pose[1] = min(pose[1],jaw)
+            pose[2] = min(pose[2],rounding)
+
+
+def render_window(folder, source, request, batch, authorized):
+    """Retry only CUDA OOM, in a fresh worker, without reusing partial RGB."""
+    for size in ((2, 1) if batch is None else (batch,)):
+        if not authorized():
+            raise ValueError("Permission changed")
+        job = folder / str(size)
+        job.mkdir()
+        (job/"source.rgb").write_bytes(source)
+        try:
+            record = _launch(job, dict(request, batch=size))
+        except MemoryError:
+            if batch is not None or size == 1:
+                raise
+            shutil.rmtree(job)
+            continue
+        if not authorized():
+            raise ValueError("Permission changed")
+        return job, record, size
 
 
 def animate(c, scenes, tl, rights, lab, work, encoder, packages,
@@ -161,13 +191,16 @@ def animate(c, scenes, tl, rights, lab, work, encoder, packages,
             audio.setpos(cut["start_frame"]*800)
             pcm = np.frombuffer(audio.readframes(scene["frames"]*800),dtype="<i2")
             track = _poses(pcm,scene["frames"],cut["start_frame"],levels)
+            limits = None
             if "visemes" in cut:
                 speech = tl["speech"][index]
                 visemes.validate(cut["visemes"],speech["samples"])
-                visemes.articulate(track,cut["visemes"],speech["start_sample"]-cut["start_frame"]*800)
+                limits = []
+                visemes.articulate(track,cut["visemes"],speech["start_sample"]-cut["start_frame"]*800,
+                                   limits=limits)
             if driver is not None:
                 reports.append(driver.apply(pcm,track,acoustic=c["voice"]=="QwenClone"))
-            settle(track)
+            settle(track,limits)
             poses.append(track)
     del driver
     if not poses or tl["frames"] > 18000:
@@ -176,17 +209,19 @@ def animate(c, scenes, tl, rights, lab, work, encoder, packages,
     with Image.open(BytesIO(rights["photo"]), formats=["PNG"]) as photo:
         source = photo.convert("RGB").resize((256,256),Image.Resampling.LANCZOS).tobytes()
     dll = _vclibs()
-    records = []
+    records, batches = [], []
     for lo,hi in windows(poses):
         section = poses[lo:hi]
         size = sum(map(len,section))*SIDE**2*3
         if not authorized() or shutil.disk_usage(work).free < size + 512*1024**2:
             raise ValueError("Check permission and available disk before rendering")
         with tempfile.TemporaryDirectory(dir=work) as folder:
-            job = Path(folder)
-            (job/"source.rgb").write_bytes(source)
-            records.append(_launch(job,dict(dll=dll,lab=str(lab),packages=str(packages),
-                                            scenes=section,seed=seed,batch=batch)))
+            request = dict(dll=dll, lab=str(lab), packages=str(packages), scenes=section, seed=seed)
+            job, record, used = render_window(Path(folder), source, request, batch, authorized)
+            if batch is None and used == 1:
+                batch = 1
+            records.append(record)
+            batches.append(used)
             for n,(i,scene,cut) in enumerate(jobs[lo:hi]):
                 raw = job/f"frames{n}.rgb"
                 count = len(section[n])
@@ -198,19 +233,19 @@ def animate(c, scenes, tl, rights, lab, work, encoder, packages,
                      "-bf","0","-pix_fmt","yuv420p",clip])
                 scene["overlay"] = dict(path=clip,corner=scene["presenter"],in_frame=0)
                 cut["portrait"] = dict(engine="liveportrait",fps=30,width=SIDE,height=SIDE,frames=count)
-    metrics = dict(gpu=records[0]["gpu"])
+    metrics = dict(gpu=records[0]["gpu"], window_batches=batches)
     for key in ("frames","load_seconds","render_seconds","peak_allocated_mib","peak_reserved_mib"):
         reduce_metric = max if key.startswith("peak") else sum
         metrics[key] = reduce_metric(r[key] for r in records)
     manifest = json.loads(Path(__file__).with_name("liveportrait.json").read_text())
     tl["neural"] = dict(code=manifest["code"],weights=manifest["weights"],metrics=metrics,
-                        motion=dict(version=7,seed=seed,batch=batch,windows=len(records)))
+                        motion=dict(version=8,seed=seed,batch=min(batches),windows=len(records)))
     if reports:
         tl["neural"]["lam"] = reports
         if c["voice"] == "QwenClone":
             tl["neural"]["alignment"] = ACOUSTIC_LAM
     if any("visemes" in cut for cut in tl["cuts"]):
-        tl["neural"]["alignment"] = "kokoro-visemes-v1"
+        tl["neural"]["alignment"] = ESTIMATED if c["voice"] == "QwenClone" else "kokoro-visemes-v1"
 
 
 def _verify_acoustic_clock(doc, tl):
@@ -249,12 +284,13 @@ def verify_track(doc, tl):
     if any(tl["neural"].get(key) != manifest[key] for key in ("code", "weights")):
         raise ValueError("Neural revision mismatch")
     total = 0
-    aligned = tl["neural"].get("alignment") == "kokoro-visemes-v1"
+    estimated = tl["neural"].get("alignment") == ESTIMATED
+    aligned = estimated or tl["neural"].get("alignment") == "kokoro-visemes-v1"
     acoustic = tl["neural"].get("alignment") == ACOUSTIC_LAM
     if "alignment" in tl["neural"]:
         if tl.get("sample_rate") != 48000 or tl.get("fps") != 60:
             raise ValueError("Invalid neural alignment rate")
-        if acoustic:
+        if acoustic or estimated:
             _verify_acoustic_clock(doc,tl)
         elif not aligned or doc["voice"] not in ("Dora","Alex"):
             raise ValueError("Invalid neural alignment")
@@ -284,11 +320,19 @@ def verify_track(doc, tl):
         motion = tl["neural"]["motion"]
         if (type(motion) is not dict or set(motion) != {"version","seed","batch","windows"}
                 or any(type(v) is not int for v in motion.values())
-                or motion["version"] not in (2,3,4,5,6,7) or motion["batch"] not in (1,2,3)
-                or (acoustic and motion["version"] != 7)
+                or motion["version"] not in (2,3,4,5,6,7,8) or motion["batch"] not in (1,2,3)
+                or (estimated and motion["version"] != 8)
+                or (acoustic and motion["version"] not in (7,8))
                 or motion["seed"] != (4051 if doc["voice"]=="Dora" else 8093)
                 or motion["windows"] != len(list(windows([range(n) for n in counts])))):
             raise ValueError("Invalid neural motion manifest")
+        if "window_batches" in tl["neural"]["metrics"]:
+            sizes = tl["neural"]["metrics"]["window_batches"]
+            if (type(sizes) is not list or not sizes or len(sizes) != motion["windows"]
+                    or any(type(s) is not int or s not in (1,2,3) for s in sizes)
+                    or min(sizes) != motion["batch"]
+                    or (len(set(sizes)) > 1 and (set(sizes) != {1,2} or sizes != sorted(sizes, reverse=True)))):
+                raise ValueError("Invalid GPU batch history")
     if "lam" in tl["neural"]:
         from .lam import REVISION
         reports = tl["neural"]["lam"]

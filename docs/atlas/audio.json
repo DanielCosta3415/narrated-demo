@@ -38,14 +38,14 @@
       "from": "p0",
       "to": "p1",
       "y": 170,
-      "label": "Indica WAV e transcrição UTF-8"
+      "label": "WAV e texto ou trechos com hash"
     },
     {
       "id": "m1",
       "from": "p1",
       "to": "p2",
       "y": 255,
-      "label": "Recorta de 3 a 15 segundos"
+      "label": "Avalia trechos de 3 a 15 s"
     },
     {
       "id": "m2",
@@ -66,7 +66,7 @@
       "from": "p3",
       "to": "p1",
       "y": 510,
-      "label": "Informa atividade e RMS"
+      "label": "Informa atividade e contraste"
     },
     {
       "id": "m5",

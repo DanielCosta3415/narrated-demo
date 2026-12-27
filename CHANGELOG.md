@@ -1,5 +1,9 @@
 # Histórico
 
+## 3.1.0-dev.1
+
+Desenvolvimento local da Fase A. [Movimento v8](docs/MOVIMENTO-V8.md), análise de referências sintéticas, recuperação de memória CUDA, montagem de capítulos Kokoro, diagnóstico de importação e painel offline de avaliação. A versão publicada permanece em 3.0.0.
+
 ## 3.0.0
 
 Nome completo do projeto na distribuição para Windows x64 **Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters**. Os identificadores de instalação, a voz da Dora e a do Alex permanecem compatíveis. A clonagem e os avatares neurais continuam experimentais.

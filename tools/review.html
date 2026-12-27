@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>P01 · Revisão audiovisual local</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1160px;padding:2vw;background:#101820;color:#edf5fc;font:1rem/1.5 system-ui}
+h1{font-size:clamp(1.4rem,4vw,2rem);margin:.4rem 0}
+p,figcaption{color:#bdd0e1}
+b,output{color:#7aebca}
+fieldset,figure{min-width:0;border:1px solid #405463;padding:1rem;margin:0;border-radius:12px;background:#18242f}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:.8rem 0}
+.row{display:flex;align-items:end;flex-wrap:wrap;gap:.8rem;margin:.75rem 0}
+label{display:grid;gap:.35rem;min-width:0}
+input,button,select{font:inherit;color:inherit;background:#243644;padding:.55rem;border-radius:6px;border:1px solid #70889b;max-width:100%;accent-color:#7aebca}
+button{cursor:pointer;font-weight:600}
+button.primary{background:#7aebca;color:#10232a}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #ffcd74;outline-offset:3px}
+video{width:100%;display:block;background:black;aspect-ratio:16/9;object-fit:contain;margin-top:.4rem}
+#seek{width:100%;padding:0}
+#status{min-height:1.5rem;color:#ffdc94}
+@media(max-width:640px){.grid{grid-template-columns:1fr}figure,fieldset{padding:.6rem}}
+</style>
+<main>
+<b>NARRATED DEMO STUDIO · P01</b>
+<h1>Revisão audiovisual local</h1>
+<p>Selecione material sintético autorizado. Compare duas versões com o mesmo roteiro e duração ou teste seu sincronismo com duas cópias de A. No controle cego, uma imagem é adiantada em relação ao áudio.</p>
+<fieldset id="sources">
+<legend>Material de referência</legend>
+<div class="grid">
+<label>Vídeo A<input type="file" id="fileA" accept="video/*"></label>
+<label>Vídeo B · apenas para comparar<input type="file" id="fileB" accept="video/*"></label>
+</div>
+<button class="primary" id="compare">Comparar A/B</button>
+<button id="blind">Controle cego</button>
+</fieldset>
+<p id="status" role="status"></p>
+<section id="review" hidden>
+<div class="grid">
+<figure><figcaption>Versão A</figcaption><video muted playsinline id="a"></video></figure>
+<figure><figcaption>Versão B</figcaption><video muted playsinline id="b"></video></figure>
+</div>
+<div class="row">
+<button id="play" class="primary">Reproduzir</button>
+<button id="back">−1 s</button><button id="next">+1 s</button>
+<label>Ouvir<select id="listen"><option>A</option><option>B</option></select></label>
+<output id="clock" aria-live="off"></output>
+</div>
+<input aria-label="Posição em segundos" type="range" id="seek" step="0.01" min="0" value="0">
+<fieldset>
+<legend>Observações · confira início, meio, fim e transições</legend>
+<p>Reproduza o trecho após cada salto ou troca de áudio. Para avaliar voz e articulação em A/B, escolha a mesma versão em Ouvir e Versão. Sem evidência suficiente, registre NOT_VERIFIED.</p>
+<div class="row">
+<label>Versão<select id="side"><option>A</option><option>B</option></select></label>
+<label>Trecho<select id="segment"><option>Início</option><option>Meio</option><option>Fim</option><option>Transição</option></select></label>
+<label>Dimensão<select id="dimension"></select></label>
+<label>Impacto<select id="impact"><option>Sem falha observada</option><option>Leve</option><option>Moderado</option><option>Grave</option><option>NOT_VERIFIED</option></select></label>
+<button id="mark">Registrar e pausar</button>
+</div>
+<ol id="marks"></ol>
+<button id="undo" disabled>Desfazer último registro</button>
+</fieldset>
+<div class="row" id="challenge">
+<label>Qual imagem está adiantada?<select id="guess"><option value="">Escolha</option><option>A</option><option>B</option><option>Indistinguível</option></select></label>
+<button id="lock">Confirmar resposta</button>
+</div>
+<p id="result" role="status"></p>
+<p>O JSON inclui somente avaliações, tempos e dados do controle. Não inclui nomes ou mídia. Dimensões sem avaliação permanecem NOT_VERIFIED. A reprodução depende do navegador e não certifica precisão por quadro.</p>
+<button class="primary" id="save">Exportar JSON</button>
+</section>
+<button id="reset" hidden>Encerrar e limpar sessão</button>
+</main>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const dimensions = ["Fidelidade facial","Fidelidade vocal","Pronúncia","Prosódia","Sincronismo labial",
+  "Boca em pausas","Consoantes","Olhos","Cabeça","Mãos","Gestos","Roupa","Luz","Enquadramento","Artefatos"];
+for (const label of dimensions) el("dimension").add(new Option(label,label));
+const shift = 0.24;
+const speech = new Set(["Fidelidade vocal","Pronúncia","Prosódia","Sincronismo labial","Boca em pausas","Consoantes"]);
+function decodedAudio(m) {
+  return m.audioTracks?.length > 0 || m.mozHasAudio || m.webkitAudioDecodedByteCount > 0;
+}
+function synchronized(s) {
+  const t = s.media[2].currentTime;
+  return s.media.every((m,i) => !m.seeking && m.readyState >= 2 &&
+    Math.abs(m.currentTime - t - s.offset[i]) <= 0.055);
+}
+let session = null;
+function status(text) { el("status").textContent = text; }
+function pause() {
+  if (!session) return;
+  cancelAnimationFrame(session.frame);
+  session.playing = false;
+  session.attempt = null;
+  session.media.forEach(m => m.pause());
+  el("play").textContent = "Reproduzir";
+}
+function clearSession() {
+  if (!session) return;
+  pause();
+  const old = session;
+  session = null;
+  for (const m of old.media) {
+    URL.revokeObjectURL(m.src);
+    m.removeAttribute("src");
+    m.load();
+  }
+  el("sources").disabled = false;
+  el("review").hidden = el("reset").hidden = true;
+  el("marks").replaceChildren();
+  el("result").textContent = "";
+  el("undo").disabled = true;
+  for (const field of document.querySelectorAll("select")) field.selectedIndex = 0;
+  status("");
+}
+function fail(s) {
+  if (s !== session) return;
+  clearSession();
+  status("Não foi possível ler o vídeo. Confira o formato e a duração. Tente MP4 ou WebM.");
+}
+function position(t, ended=false) {
+  const s = session;
+  if (!ended) s.watched = false;
+  t = Math.min(s.end, Math.max(0,t));
+  s.media.forEach((m,i) => { m.currentTime = t + s.offset[i]; });
+  showTime(t);
+}
+function showTime(t) {
+  el("seek").value = t;
+  el("clock").textContent = t.toFixed(2) + " / " + session.end.toFixed(2) + " s";
+}
+function openPair(blind) {
+  const a = el("fileA").files[0], b = blind ? a : el("fileB").files[0];
+  if (!a || !b) {
+    status(blind ? "Selecione o vídeo A." : "Selecione os vídeos A e B.");
+    el(a ? "fileB" : "fileA").focus();
+    return;
+  }
+  el("sources").disabled = true;
+  el("reset").hidden = false;
+  status("Lendo vídeos locais…");
+  const shifted = blind ? crypto.getRandomValues(new Uint8Array(1))[0] % 2 : -1;
+  const s = session = {
+    media:[el("a"),el("b"),new Audio()],
+    offset:[0,1,2].map(i => i === shifted ? shift : 0),
+    shifted, marks:[], response:null, watched:false, audioSide:"A"
+  };
+  let ready = 0;
+  for (const [i,m] of s.media.entries()) {
+    m.onerror = () => fail(s);
+    m.onloadedmetadata = () => {
+      if (session !== s || ++ready !== 3) return;
+      s.end = Math.min(...s.media.map((v,j) => v.duration - s.offset[j]));
+      if (!Number.isFinite(s.end) || s.end <= 0 || !s.media[0].videoWidth || !s.media[1].videoWidth) return fail(s);
+      el("seek").max = s.end;
+      el("review").hidden = false;
+      el("listen").disabled = blind;
+      el("challenge").hidden = !blind;
+      el("save").disabled = blind;
+      position(0);
+      status(blind ? "Controle cego · áudio de referência comum." : "Comparação limitada à duração comum.");
+      el("play").focus();
+    };
+    m.preload = "auto";
+    m.src = URL.createObjectURL(i === 1 ? b : a);
+  }
+}
+el("compare").onclick = () => openPair(false);
+el("blind").onclick = () => openPair(true);
+el("reset").onclick = () => {
+  if (session.marks.length && !confirm("Descartar os registros desta sessão?")) return;
+  clearSession();
+  el("fileA").value = el("fileB").value = "";
+  el("fileA").focus();
+};
+el("listen").onchange = () => {
+  pause();
+  const s = session, t = s.media[2].currentTime;
+  const audio = new Audio();
+  s.watched = false;
+  s.audioSide = el("listen").value;
+  s.media[2].onerror = null;
+  URL.revokeObjectURL(s.media[2].src);
+  s.media[2] = audio;
+  audio.onerror = () => fail(s);
+  audio.src = URL.createObjectURL(el("file"+s.audioSide).files[0]);
+  audio.currentTime = t;
+};
+el("play").onclick = async () => {
+  const s = session;
+  if (s.playing) return pause();
+  const master = s.media[2];
+  position(master.currentTime >= s.end - 0.01 ? 0 : master.currentTime);
+  const attempt = s.attempt = Symbol();
+  s.playing = true;
+  el("play").textContent = "Pausar";
+  let start = null;
+  function tick() {
+    if (session !== s || s.attempt !== attempt) return;
+    const t = master.currentTime;
+    if (master.ended || t >= s.end) { pause(); position(s.end,true); return; }
+    if (!document.hidden && synchronized(s) && s.media.every(m => !m.paused)) {
+      if (start === null) start = t;
+      s.watched = t - start >= 0.25;
+    } else {
+      start = null;
+      s.watched = false;
+    }
+    for (let i=0;i<2;i++) {
+      const v = s.media[i], target = t + s.offset[i];
+      if (!v.seeking && Math.abs(v.currentTime - target) > 0.055) v.currentTime = target;
+    }
+    showTime(t);
+    s.frame = requestAnimationFrame(tick);
+  }
+  try {
+    await Promise.all(s.media.map(m => m.play()));
+    if (session !== s || s.attempt !== attempt) return;
+    tick();
+  } catch {
+    if (session === s && s.attempt === attempt) { pause(); status("Falha na reprodução. Confira o codec e tente novamente."); }
+  }
+};
+el("seek").oninput = e => { pause(); position(Number(e.target.value)); };
+el("back").onclick = () => { pause(); position(session.media[2].currentTime - 1); };
+el("next").onclick = () => { pause(); position(session.media[2].currentTime + 1); };
+el("mark").onclick = () => {
+  pause();
+  const s = session;
+  const row = {time_ms:Math.round(s.media[2].currentTime*1000), audio_side:s.audioSide};
+  for (const key of ["side","segment","dimension","impact"]) row[key] = el(key).value;
+  if (row.impact !== "NOT_VERIFIED") {
+    if (speech.has(row.dimension)) {
+      if (s.shifted < 0 && row.audio_side !== row.side) {
+        status("Escolha o áudio da versão avaliada e reproduza o trecho.");
+        el("listen").focus();
+        return;
+      }
+      if (!decodedAudio(s.media[2])) {
+        status("Áudio ainda não detectado. Confira a faixa ou registre NOT_VERIFIED.");
+        return;
+      }
+    }
+    if (!s.watched || !synchronized(s)) {
+      status("Reproduza o trecho sincronizado por pelo menos 250 ms antes de avaliar.");
+      el("play").focus();
+      return;
+    }
+  }
+  session.marks.push(row);
+  const li = document.createElement("li");
+  li.textContent = [row.time_ms+" ms","Áudio "+row.audio_side,"Imagem "+row.side,
+    row.segment,row.dimension,row.impact].join(" · ");
+  el("marks").append(li);
+  el("undo").disabled = false;
+  status("Registros nesta sessão · " + session.marks.length);
+};
+el("undo").onclick = () => {
+  session.marks.pop();
+  el("marks").lastChild.remove();
+  el("undo").disabled = !session.marks.length;
+  status("Registros nesta sessão · " + session.marks.length);
+};
+el("lock").onclick = () => {
+  const s = session, guess = el("guess").value;
+  if (!s.watched || !decodedAudio(s.media[2]) || !guess) {
+    status("Reproduza o clipe com áudio detectável e escolha uma resposta.");
+    el(s.watched && decodedAudio(s.media[2]) ? "guess" : "play").focus();
+    return;
+  }
+  const answer = "AB"[s.shifted];
+  s.response = {guess, answer, shift_ms:shift*1000, distinguished:guess === answer};
+  el("result").textContent = "Imagem adiantada em 240 ms · "+answer+". Resposta · "+guess+".";
+  el("save").disabled = false;
+  el("challenge").hidden = true;
+  el("save").focus();
+};
+el("save").onclick = () => {
+  const s = session;
+  const missing = {};
+  for (const side of ["A","B"]) missing[side] = dimensions.filter(d =>
+    !s.marks.some(m => m.side === side && m.dimension === d && m.impact !== "NOT_VERIFIED"));
+  const report = {schema:"P01/1", control:s.response, observations:s.marks, NOT_VERIFIED:missing};
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:"application/json"}));
+  link.download = "p01.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),30000);
+};
+</script>
+</html>

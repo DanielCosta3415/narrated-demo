@@ -1,4 +1,6 @@
-# Narrated Demo Studio 3.0.0 · preparar voz e retrato
+# Narrated Demo Studio 3.1.0-dev.1 · preparar voz e retrato
+
+> Desenvolvimento local da [Fase A](MOVIMENTO-V8.md). O ZIP e a skill pública 3.0.0 mantêm o movimento v7.
 
 Para narrar com Dora ou Alex sem retrato, siga o [guia da CLI com Kokoro](STUDIO.md). O fluxo abaixo usa os laboratórios opcionais de voz e imagem. Para o exemplo completo, prepare os ambientes separadamente e confira se o comando `info` da skill global indica `extended`. A execução depende de MediaPipe para a foto, CUDA para QwenClone e LivePortrait, LAM para a animação escolhida e NVENC para a codificação padrão.
 
@@ -14,7 +16,7 @@ Este guia usa a [skill global no Windows](DESKTOP.md). Comece com insumos fictí
 | Apresentador com voz por referência | QwenClone e cenas com presenter | Foto e voz | `--clone --avatar liveportrait --lam --grant ARQUIVO` |
 | Retrato em relevo | Cenas com presenter, motor relief | Foto e também voz se QwenClone | `--avatar relief --grant ARQUIVO`, somar `--clone` se aplicável |
 
-Para LivePortrait defina `presenter_engine` como `liveportrait` na raiz do projeto. Com Dora e Alex o alinhamento usa visemas do Kokoro. Com QwenClone e LAM o movimento usa a fala gerada, sem tempos fonéticos. Em ambos os casos LAM é opcional. As opções de lançamento devem corresponder ao projeto. O comando de pré-verificação confere os insumos e a declaração. A execução confere também motores, espaço, duração real das falas e opções.
+Para LivePortrait defina `presenter_engine` como `liveportrait` na raiz do projeto. Com Dora e Alex o alinhamento usa visemas do Kokoro. Com QwenClone e LAM o modo padrão usa a fala gerada, sem tempos fonéticos. O modo opcional da Fase A estima visemas por alinhamento temporal. Em ambos os casos LAM é opcional. As opções de lançamento devem corresponder ao projeto. O comando de pré-verificação confere os insumos e a declaração. A execução confere também motores, espaço, duração real das falas e opções.
 
 ## Exemplo reproduzível com referências próprias autorizadas
 
@@ -65,6 +67,6 @@ python -I -B $nd face-qa previa rosto.json
 
 Para exigir cobertura de todas as poses e trincas consecutivas, acrescente `--require-all` ao último comando. Uma transição escura pode reduzir a detecção. Leia também a [medição facial](REALISMO.md). Para Full HD, remova `--preview`, escolha outro destino e confira novamente a autorização. Trabalhos protegidos recusam retenção e reaproveitamento do cache de fala.
 
-## Limites do projeto
+## Limites por projeto
 
-Até 24 cenas e cinco minutos no total. Em QwenClone, até 160 caracteres por fala, sem troca de identidade entre cenas. A síntese processa lotes consecutivos de até oito falas e revalida a autorização antes e depois de cada lote. O motor recarrega o modelo por lote. O limite de tempo de cada processo continua em 600 s. Expiração ou revogação durante a inferência pode ser percebida apenas após o lote. O Studio descarta o resultado interrompido. Revise ritmo, pronúncia, semelhança e continuidade antes de qualquer uso externo.
+Até 24 cenas e cinco minutos por render. A montagem de capítulos aceita apenas entregas Kokoro sem apresentador. Em QwenClone, até 160 caracteres por fala, sem troca de identidade entre cenas. A síntese processa lotes consecutivos de até oito falas e revalida a autorização antes e depois de cada lote. O motor recarrega o modelo por lote. O limite de tempo de cada processo continua em 600 s. Expiração ou revogação durante a inferência pode ser percebida apenas após o lote. O Studio descarta o resultado interrompido. Revise ritmo, pronúncia, semelhança e continuidade antes de qualquer uso externo.

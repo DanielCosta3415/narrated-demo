@@ -38,14 +38,14 @@
       "from": "p0",
       "to": "p1",
       "y": 170,
-      "label": "Confere inventário e pede instalação"
+      "label": "Verifica espaço e caminhos"
     },
     {
       "id": "m1",
       "from": "p1",
       "to": "p2",
       "y": 255,
-      "label": "Prepara código e manifesto"
+      "label": "Importa ativos ou usa o core"
     },
     {
       "id": "m2",

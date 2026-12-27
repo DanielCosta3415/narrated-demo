@@ -12,6 +12,8 @@ Para usar em qualquer projeto no Windows, consulte a [integração global do Cod
 | Combinar slides, PNG e trechos de MP4 | [Studio 3.0.0](docs/STUDIO.md), via CLI no checkout | Abra `final.mp4` na nova pasta de saída |
 | Adicionar retrato ou voz por referência | [Preparar voz e foto](docs/REFERENCIAS.md), [autorizações](docs/PRESENTER.md) e [ambiente neural](docs/NEURAL.md) | Revise o vídeo e as legendas antes de compartilhar |
 
+O desenvolvimento local **3.1.0-dev.1** inclui [movimento v8, capítulos e revisão P01](docs/MOVIMENTO-V8.md). A release pública permanece na 3.0.0.
+
 A versão [v7 do movimento facial](docs/MOVIMENTO-V7.md) ajusta o arredondamento dos lábios e mantém os gestos guiados pela fala da [v6](docs/MOVIMENTO-V6.md). Esses números identificam a animação. O ZIP inclui o Studio e a [skill global](docs/DESKTOP.md). Os modelos experimentais são opcionais e ficam fora da distribuição.
 
 ## Guias e evidências

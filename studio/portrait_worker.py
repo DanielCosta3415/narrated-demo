@@ -95,13 +95,19 @@ def motion(t, jaw, seed=0):
 
 def performance(t, jaw, seed, accent, nod):
     blink,pitch,yaw,roll = motion(t,jaw,seed)
-    return blink,pitch+.69*nod-.22*accent,yaw,roll+.12*nod
+    # Emphasis brings the gaze towards the lens. The head follows the eyes
+    # during the nod, with less tilt when the speaker looks off-axis.
+    focus,_ = fixation(t,seed,.12,.68)
+    pitch += (.69-.09*abs(focus))*nod-.22*accent
+    yaw -= .24*focus*nod
+    roll += (.12-.07*focus)*nod
+    return blink,pitch,yaw,roll
 
 
 def projection(jaw, rounding, seed):
     """Boost strong vowel targets only. LAM alone contributes at most .34."""
     u = min(1.,max(0.,(rounding-.34)/.46))
-    # v7: only adjust depth, leaving the v6 jaw, gaze and prosody tracks intact.
+    # Preserve the v7 depth calibration independently of the prosody track.
     gain = .00235 if seed == 8093 else .00195
     return min(1.,jaw*9.)*rounding*(.010+gain*u*u*(3-2*u))
 
@@ -117,6 +123,9 @@ def expression(t, jaw, rounding, emphasis, blink, seed):
     d[17][2] = -push
     phase = (seed%113)/19.
     focus,vertical = fixation(t,seed)
+    attention = 1.-.36*emphasis
+    focus *= attention
+    vertical *= attention
     # Small settling drift within each fixation, gated by eyelid closure.
     focus += .055*math.sin(5.3*t+phase)*min(1.,abs(focus)*4)
     gaze = .0022*focus*(1-blink)
@@ -125,7 +134,8 @@ def expression(t, jaw, rounding, emphasis, blink, seed):
         d[eye][1] = .0015*vertical*(1-blink)
     # Relax the brow during blinks and let the cheeks follow the eyelids.
     brow = (.0034*emphasis + .00032*math.sin(t*1.41+phase))*(1-.38*blink)
-    bias = .15*focus + .17*math.sin(.91*t+phase)
+    # An asymmetric lift follows a stressed syllable, then relaxes with it.
+    bias = (.15+.09*emphasis)*focus + .17*math.sin(.91*t+phase)
     d[1][1],d[2][1] = brow*(1+bias),-brow*(1-bias)
     d[3][1] = d[7][1] = -.0009*emphasis-.00035*blink
     return d
@@ -210,7 +220,7 @@ def infer(request):
         batch = request["batch"]
         check(type(batch) is int and batch in (1,2,3))
         if batch > 1 and torch.cuda.mem_get_info()[0] < 1200*batch*2**20:
-            raise MemoryError("Insufficient VRAM for requested batch")
+            raise torch.cuda.OutOfMemoryError("Insufficient VRAM for requested batch")
         for scene, poses in enumerate(request["scenes"]):
             check(0 < len(poses) <= 1800)
             with Path(f"frames{scene}.rgb").open("xb") as out:
@@ -245,5 +255,11 @@ def infer(request):
 
 if __name__ == "__main__":
     check(sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode)
-    metrics = infer(json.loads(sys.stdin.buffer.read(2_000_000)))
+    try:
+        metrics = infer(json.loads(sys.stdin.buffer.read(2_000_000)))
+    except RuntimeError as error:
+        torch = sys.modules.get("torch")
+        if torch is not None and isinstance(error, torch.cuda.OutOfMemoryError):
+            sys.exit(75)
+        raise
     Path("metrics.json").write_text(json.dumps(metrics, allow_nan=False))

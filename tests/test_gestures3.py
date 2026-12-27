@@ -7,6 +7,20 @@ from studio import __main__ as core
 
 
 class GestureTests(unittest.TestCase):
+    def test_emphasis_recenters_eyes_before_head_without_changing_lips(self):
+        for seed in (4051,8093):
+            t = worker.schedule(seed)[1][1]+.9
+            focus,_ = worker.fixation(t,seed,.12,.68)
+            a,b = [worker.expression(t,.6,.8,x,0.,seed) for x in (0.,1.)]
+            for eye in (11,15):
+                self.assertLess(abs(b[eye][0]),abs(a[eye][0]))
+            for lip in (17,20):
+                self.assertEqual(a[lip],b[lip])
+            neutral = worker.motion(t,.6,seed)
+            self.assertEqual(worker.performance(t,.6,seed,0.,0.),neutral)
+            self.assertEqual(worker.performance(t,.6,seed,1.,0.)[2],neutral[2])
+            self.assertAlmostEqual(worker.performance(t,.6,seed,1.,1.)[2]-neutral[2],-.24*focus)
+
     def test_selective_projection(self):
         for seed,limit in ((4051,.01195),(8093,.01235)):
             values = [worker.projection(.5,i/100,seed) for i in range(101)]

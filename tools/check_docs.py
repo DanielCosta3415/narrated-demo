@@ -12,7 +12,7 @@ PLUGIN = ROOT / "plugins/narrated-demo"
 SKILL = PLUGIN / "skills/narrated-demo"
 ATLAS = ROOT / "docs/atlas"
 REQUIRED = {"instalacao", "producao", "studio", "voz", "consentimento",
-            "facial", "gpu", "qualidade", "desktop", "audio", "foto", "projeto"}
+            "facial", "gpu", "qualidade", "desktop", "audio", "foto", "projeto", "capitulos", "percepcao"}
 
 
 def require(condition, message):

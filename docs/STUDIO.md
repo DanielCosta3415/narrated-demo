@@ -1,4 +1,6 @@
-# Narrated Demo Studio 3.0.0
+# Narrated Demo Studio 3.1.0-dev.1
+
+> Desenvolvimento local da [Fase A](MOVIMENTO-V8.md). O ZIP e a skill pública 3.0.0 mantêm o movimento v7.
 
 O núcleo da versão 3.0.0 inclui a [captura narrada pelo plugin](OPERACAO.md) e a CLI do Studio para combinar slides, PNG e trechos de MP4 com as vozes originais de Dora e Alex no Kokoro. Para começar sem uma GPU dedicada, siga o exemplo com libx264 abaixo.
 
@@ -10,7 +12,7 @@ O núcleo da versão 3.0.0 inclui a [captura narrada pelo plugin](OPERACAO.md) e
 
 Foto, clonagem de voz com QwenClone e animação neural com LivePortrait em GPU são **opcionais e experimentais**. Prepare os ambientes de laboratório separadamente e forneça uma [declaração de autorização](PRESENTER.md) para o uso de referências. Consulte o [guia de preparo](REFERENCIAS.md) antes de fornecer fotos ou gravações.
 
-O [mapa Archify do Studio](atlas/studio.html) acompanha a produção local. Para animar um retrato com a voz original de Dora ou Alex, consulte o [motor neural](NEURAL.md), a [opção LAM e a medição offline](REALISMO.md) e os [resultados atuais do movimento v7](MOVIMENTO-V7.md).
+O [mapa Archify do Studio](atlas/studio.html) acompanha a produção local. Para animar um retrato com a voz original de Dora ou Alex, consulte o [motor neural](NEURAL.md), a [opção LAM e a medição offline](REALISMO.md) e a [avaliação da v8](MOVIMENTO-V8.md).
 
 ## Primeiro vídeo
 

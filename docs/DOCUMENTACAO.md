@@ -2,20 +2,20 @@
 
 Nome atual **Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters**. Os títulos e números das auditorias históricas permanecem vinculados às respectivas versões. A [arquitetura](ARQUITETURA.md) inclui agora mais quatro sequências sobre instalação e referências.
 
-Em 27/12/2026, a revisão partiu de `3b9c63d` (38 arquivos Markdown). Naquela revisão, o Studio ainda era uma prévia. A distribuição atual reúne plugin e Studio 3.0.0 com movimento facial experimental **v7**. Para saber o que funciona em cada instalação, comece pelo [README](../README.md) e confira o [histórico de mudanças](../CHANGELOG.md).
+Em 27/12/2026, a revisão partiu de `3b9c63d` (38 arquivos Markdown). Naquela revisão, o Studio ainda era uma prévia. A distribuição pública reúne plugin e Studio 3.0.0 com movimento facial experimental **v7**. A árvore de desenvolvimento acompanha a [Fase A](MOVIMENTO-V8.md). Para saber o que funciona em cada instalação, comece pelo [README](../README.md) e confira o [histórico de mudanças](../CHANGELOG.md).
 
 ## Onde conferir cada decisão
 
 | Quando consultar | Documentos e alcance |
 |---|---|
-| Preparar voz, foto e autorização | [Referências](REFERENCIAS.md), [resultados](STUDIO-RESULTADOS.md) e [12 mapas](ARQUITETURA.md) |
+| Preparar voz, foto e autorização | [Referências](REFERENCIAS.md), [resultados](STUDIO-RESULTADOS.md) e [14 mapas](ARQUITETURA.md) |
 | Integrar ao Codex em vários projetos | [Instalação por usuário e reversão](DESKTOP.md), [skill global](../desktop/narrated-demo/SKILL.md) |
 | Instalar e operar o plugin | [Operação](OPERACAO.md), [skill de instalação](../plugins/narrated-demo/skills/setup/SKILL.md) e [skill de produção](../plugins/narrated-demo/skills/narrated-demo/SKILL.md) |
 | Preparar e revisar uma captura | [Contratos](../plugins/narrated-demo/skills/narrated-demo/references/contracts.md), [Gravação](../plugins/narrated-demo/skills/narrated-demo/references/recording.md), [Narração](../plugins/narrated-demo/skills/narrated-demo/references/narration.md), [Qualidade da voz](../plugins/narrated-demo/skills/narrated-demo/references/voice-quality.md), [Validação](../plugins/narrated-demo/skills/narrated-demo/references/validation.md), [Diagnóstico](../plugins/narrated-demo/skills/narrated-demo/references/troubleshooting.md), [Licenças](../plugins/narrated-demo/skills/narrated-demo/references/licenses.md) |
 | Entregar ou relatar problemas | [Segurança](../SECURITY.md), [terceiros](../THIRD_PARTY.md), [validação por versão](VALIDATION.md) e [publicação](RELEASE.md) |
 | Entender o fluxo atual | [Mapas Archify e regeneração](ARQUITETURA.md), [arquitetura do Studio](architecture/STUDIO.md) e [requisitos](architecture/REQUIREMENTS.md) |
 | Produzir o primeiro vídeo e habilitar recursos opcionais | [Studio](STUDIO.md), [retrato e voz por referência](PRESENTER.md), [motor neural](NEURAL.md) e [realismo facial](REALISMO.md) |
-| Interpretar resultados | [Ensaios do Studio](STUDIO-RESULTADOS.md), [janelas longas](ENSAIOS-LONGOS.md), [v5](MOVIMENTO-V5.md), [v6](MOVIMENTO-V6.md) e [v7](MOVIMENTO-V7.md). Compare o mesmo perfil, duração e hardware |
+| Interpretar resultados | [Ensaios do Studio](STUDIO-RESULTADOS.md), [janelas longas](ENSAIOS-LONGOS.md), [v5](MOVIMENTO-V5.md), [v6](MOVIMENTO-V6.md), [v7](MOVIMENTO-V7.md) e [v8](MOVIMENTO-V8.md). Compare o mesmo perfil, duração e hardware |
 | Consultar experimentos | [Audio2Face](A2F.md) e [laboratório de voz](../experiments/voice/README.md). Um ensaio local não comprova integração ao plugin |
 | Reconstituir a pesquisa | [25 projetos](research/REPOSITORY-INVENTORY.md), [núcleo](research/CORE.md), [edição](research/EDITING.md), [avatar](research/AVATAR.md) e [voz](research/VOICE.md). As conclusões correspondem às revisões estudadas |
 | Reconstituir a auditoria da versão 1 | [Auditoria](AUDITORIA.md), [cobertura](COBERTURA.md), [correções](CORRECOES.md) e [inventário original](inventario-v1.csv). Os totais históricos pertencem àquela árvore |

@@ -38,7 +38,7 @@
       "from": "p0",
       "to": "p1",
       "y": 170,
-      "label": "Define lote e codificador"
+      "label": "Lote automático ou explícito"
     },
     {
       "id": "m1",
@@ -59,14 +59,14 @@
       "from": "p2",
       "to": "p1",
       "y": 425,
-      "label": "Interrompe se faltar VRAM"
+      "label": "Em OOM CUDA, auto tenta lote 1"
     },
     {
       "id": "m4",
       "from": "p2",
       "to": "p4",
       "y": 510,
-      "label": "Projeta os lábios v7 e grava RGB"
+      "label": "Aplica olhar e articulação v8"
     },
     {
       "id": "m5",

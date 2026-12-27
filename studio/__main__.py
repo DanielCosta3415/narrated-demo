@@ -254,7 +254,7 @@ def verify(folder):
 
 def build(file, runtime, output, encoder, preview, reuse=None, keep_speech=False, probe=None,
           grant=None, voice_lab=None, avatar_runtime=None, torch_packages=None,
-          lam_runtime=None, portrait_batch=None):
+          lam_runtime=None, portrait_batch=None, estimate_visemes=False):
     start = time.monotonic()
     protected = any(x is not None for x in (grant, voice_lab, avatar_runtime, torch_packages))
     if protected:
@@ -267,6 +267,8 @@ def build(file, runtime, output, encoder, preview, reuse=None, keep_speech=False
     cloning = doc["voice"] == "QwenClone"
     presenting = any("presenter" in s for s in doc["scenes"])
     neural = doc.get("presenter_engine") == "liveportrait"
+    require(not estimate_visemes or (cloning and neural and lam_runtime is not None),
+            "Estimated visemes require QwenClone, LivePortrait and LAM")
     require(portrait_batch is None or (neural and type(portrait_batch) is int
             and portrait_batch in (1,2,3)), "Invalid portrait batch")
     if lam_runtime is not None:
@@ -299,11 +301,11 @@ def build(file, runtime, output, encoder, preview, reuse=None, keep_speech=False
              lufs=-16, true_peak=-1, voice=doc["voice"], profile_overrides={}, lexicon={})
     if protected:
         from .consent import plain_local
-        for name in ("ffmpeg", "ffprobe") if cloning else ("ffmpeg", "ffprobe", "voices", "model"):
+        for name in ("ffmpeg", "ffprobe") if cloning and not estimate_visemes else ("ffmpeg", "ffprobe", "voices", "model"):
             trusted = Path(c[name])
             plain_local(trusted)
             require(not trusted.is_relative_to(file.parent), "Runtime inside project")
-    p.require_tools(c, models=vector is None and not cloning)
+    p.require_tools(c, models=vector is None and (not cloning or estimate_visemes))
     from .visual import render_visual
     with tempfile.TemporaryDirectory(dir=output.parent) as folder:
         work = Path(folder)
@@ -332,13 +334,16 @@ def build(file, runtime, output, encoder, preview, reuse=None, keep_speech=False
             tl = narrate(c, scenes, work, timed=True)
         else:
             tl = narrate(c, scenes, work, vector, cloned)
+        if estimate_visemes:
+            from .estimated import apply
+            apply(p, c, tl, scenes, work, lambda: permission() == rights)
         voice_done = time.monotonic()
         if presenting:
             require(permission() == rights, "Permission changed")
             if neural:
                 from .neural import animate
                 animate(c, scenes, tl, rights, avatar_runtime, work, encoder, torch_packages,
-                        lam_runtime, portrait_batch or 2, lambda: permission() == rights)
+                        lam_runtime, portrait_batch, lambda: permission() == rights)
             else:
                 from .portrait import animate
                 animate(c, scenes, tl, rights, avatar_runtime, work, encoder)
@@ -409,6 +414,7 @@ def main():
     parser.add_argument("--avatar-runtime", type=Path)
     parser.add_argument("--torch-packages", type=Path)
     parser.add_argument("--lam-runtime", type=Path)
+    parser.add_argument("--estimate-visemes", action="store_true")
     parser.add_argument("--portrait-batch", type=int, choices=(1,2,3))
     args = parser.parse_args()
     for name in ("grant", "voice_lab", "avatar_runtime", "torch_packages", "lam_runtime", "runtime", "out"):
@@ -418,7 +424,7 @@ def main():
     receipt = build(Path(os.path.abspath(args.project)), args.runtime, args.out,
                     args.encoder, args.preview, args.reuse, args.keep_speech, args.synthetic_probe,
                     args.grant, args.voice_lab, args.avatar_runtime, args.torch_packages,
-                    args.lam_runtime, args.portrait_batch)
+                    args.lam_runtime, args.portrait_batch, args.estimate_visemes)
     print(json.dumps(receipt["seconds"]))
 
 
