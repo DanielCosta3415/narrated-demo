@@ -1,6 +1,14 @@
-# Contracts v1
+# Plugin data contracts
 
-Configuration, units, output timeline, active.json, cache entries and QA use schema_version 1. The delivery manifest uses schema_version 2. Unversioned cache entries are rebuilt. External Cutaway v0.2.0 timeline uses version: 1; adapt deliberately, do not relabel it as a skill contract.
+The plugin version and its file formats evolve independently. Use the version field in the file you are reading.
+
+| Files | Expected field | Value |
+|---|---|---|
+| Configuration, units, output timeline, `active.json`, cache entries and QA | `schema_version` | 1 |
+| Delivery manifest | `schema_version` | 2 |
+| Cutaway v0.2.0 capture timeline | `version` | 1 |
+
+The pipeline rebuilds unversioned cache entries. Preserve the original capture format when adapting input.
 
 Config: assets/config.example.json; paths relative to configuration file. Executables are explicit paths or PATH names, never shell strings. No credentials or arbitrary startup hooks. Resolved configuration and hashes are persisted per run. Mode enum: demo/tutorial/revise-narration/select-voice/resume/validate.
 

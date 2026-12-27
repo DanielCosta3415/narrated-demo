@@ -1,5 +1,20 @@
 # Evidências da prévia Studio 3.0.0
 
+## Integração de voz e foto · 27/12/2026
+
+Rodada local em Windows com o runtime importado, entradas fictícias, prévias 960×540 a 60 fps e H.264 NVENC. A captura do plugin e os ensaios de 180 e 300 s têm protocolos diferentes. Estes clipes curtos verificam integração. A contagem de detecções não mede semelhança, naturalidade ou sincronização percebida.
+
+| Caso | Duração em quadros | Evidência |
+|---|---:|---|
+| QwenClone, LivePortrait, LAM | 1413 | 9 cenas em dois lotes, com retrato na primeira e na última. 171 de 171 poses detectadas. RTX 4050 Laptop. Pico de alocação PyTorch de 2303 MiB na voz e 1616 MiB na animação, em etapas separadas |
+| Alex em relevo | 749 | Kokoro pm_alex e OpenGL Intel UHD Graphics 770. 373 de 375 poses detectadas |
+| Dora com LivePortrait e LAM | 735 | Kokoro pf_dora e visemas originais. 366 de 368 poses detectadas |
+| QwenLab | 198 | Vetor sintético fixo com vídeo e sobreposição. Recibo conferido |
+
+O [preparo](REFERENCIAS.md) usou a voz artificial eSpeak de 22.050 Hz, sem amostras saturadas, e dois retratos fictícios. O fluxo recusou a declaração inativa antes da execução. Os quatro vídeos passaram pela verificação do recibo. A rodada de nove cenas comprovou a troca de lote. O limite de 24 foi exercitado com processo de voz simulado. A [comparação Claire](A2F.md) sobre a prévia anterior da Dora usou 368 poses e 169 dimensões. A correlação de resposta de 0,340 é específica desse estímulo.
+
+Os arquivos privados ficam fora do repositório. Nesta máquina, os resultados estão em `../lab49/test-combo`, `test-relevo`, `test-kokoro` e `test-lab` no mesmo diretório de ensaio. Para repetir, use um novo destino, mantenha o enquadramento fixo e confira os hashes e a decisão de uso antes de renderizar.
+
 ## Movimento v7 · resultados registrados
 
 Na RTX 4050 Laptop, o [ensaio v7](MOVIMENTO-V7.md) usou as vozes Kokoro originais com LivePortrait, LAM, lote 2 e NVENC. O registro local `../show12/tests.log` citado no relatório corresponde a 110 testes aprovados naquela rodada. Consulte também o [mapa Archify de qualidade](atlas/qualidade.html).

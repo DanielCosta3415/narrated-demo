@@ -18,6 +18,10 @@ Merge spec: schema_version 1, segments array of objects with timeline path and o
 
 Pointer mapping: CSS position / viewport -> encoded source pixels -> aspect-preserving fit/pad -> output. Overlay arrow/I-beam and click halo, check bounds. Distinguish browser screencast cadence from final CFR encoding and reconstructed pointer cadence.
 
+## What should stay private?
+
+Use fictional inputs. Check the plan, typed values, upload paths, validation messages and captured frames before sharing. Keep the raw capture in a restricted directory when preparing public media.
+
 ## What does the bundled page prove?
 
 The [fixture](../assets/fixture.html) runs locally. Step 0 submits an empty required field. Check validationMessages for an actual message. Step 1 types “Pedido fictício” into #description. Step 2 clicks #save and expects “Pedido fictício salvo: Pedido fictício” in #result. This is a DOM change. Persistence requires separate evidence from the target system.

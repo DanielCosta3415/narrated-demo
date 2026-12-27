@@ -73,7 +73,7 @@
       "from": "p1",
       "to": "p2",
       "y": 595,
-      "label": "Revalida antes de cada janela"
+      "label": "Revalida por lote e janela"
     },
     {
       "id": "m6",

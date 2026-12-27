@@ -1,5 +1,7 @@
 # O que o Narrated Demo 3.0.0 precisa demonstrar?
 
+A [preparação de referências](../REFERENCIAS.md) e a integração global ampliam F03, F05 e F07. O novo contrato exige rascunho inativo, validação de projeto e insumos, rechecagem por lote de voz e bloqueio de cache nos trabalhos protegidos. Os testes de [entrada e lotes](../../tests/test_intake3.py), [retrato](../../tests/test_prepare_photo3.py) e [áudio](../../tests/test_voice_reference3.py) cobrem esses limites. Os critérios históricos abaixo permanecem rastreáveis.
+
 **M2 · Requisitos de produto · revisão 1 · 26/12/2026**
 
 Base de compatibilidade [v2.0.0](https://github.com/DanielCosta3415/narrated-demo/tree/f1ecb02f52bc870ce1ee4dac21c46ad728a19c64). Alvo 3.0.0. Responsável pela especificação S02. A00 consolida as evidências e os pareceres independentes.

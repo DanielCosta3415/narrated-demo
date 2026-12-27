@@ -66,14 +66,14 @@
       "from": "p1",
       "to": "p0",
       "y": 510,
-      "label": "Para clonar, recusa cache ou mais de 8 cenas"
+      "label": "Clonagem sem cache, até 24 cenas"
     },
     {
       "id": "m5",
       "from": "p1",
       "to": "p3",
       "y": 595,
-      "label": "Alternativa com voz autorizada"
+      "label": "Até oito cenas por lote autorizado"
     },
     {
       "id": "m6",

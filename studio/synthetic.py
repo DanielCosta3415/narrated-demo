@@ -21,10 +21,14 @@ def approved_audio(doc, path, reuse, keep):
     if (not path or reuse or keep or len(doc["scenes"]) != 1
             or doc["scenes"][0]["text"] != TEXT):
         raise ValueError("Only the approved synthetic vector is allowed")
-    path = Path(path)
-    if path.is_symlink() or not path.is_file() or path.stat().st_size != 138284:
+    from .consent import _read
+    import os
+    try:
+        data = _read(Path(os.path.abspath(path)), 138284)
+    except (OSError, ValueError) as exc:
+        raise ValueError("Invalid synthetic file") from exc
+    if len(data) != 138284:
         raise ValueError("Invalid synthetic file")
-    data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError("Unknown synthetic file")
     with wave.open(BytesIO(data)) as src:

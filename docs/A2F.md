@@ -1,5 +1,9 @@
 # M23 · Ensaio local de resposta facial
 
+A [skill global](DESKTOP.md) também oferece `python -I -B $nd compare-claire PASTA --model CAMINHO_ONNX --out RELATORIO_NOVO` para uma saída verificada de até 30 s com visemas Kokoro suficientes. Os pesos licenciados ficam com o operador. A comparação mede respostas de duas redes e não produz vídeo.
+
+> Este ensaio histórico compara respostas de duas redes em CPU. Na [produção do Studio](STUDIO.md), LivePortrait anima o retrato. Ao usar LAM com QwenClone, o [motor neural](../studio/neural.py) aproveita a resposta acústica sem visemas. Para preparar foto ou voz e conferir a autorização, siga o [fluxo de referências](REFERENCIAS.md). Claire fica restrito ao ensaio descrito abaixo.
+
 ## Resultado de 26 de dezembro de 2026
 
 O [ensaio ONNX](../tools/claire_probe.py) executou de fato a rede oficial [NVIDIA Audio2Face-3D Claire 2.3.1](https://huggingface.co/nvidia/Audio2Face-3D-v2.3.1-Claire/tree/a46eafb067adfdd7cc8f5c7941586b309004561c) e o LAM convertido pela Myned AI. Foi usado ONNX Runtime 1.30.0, provedor CPU, três threads por sessão. O operador aceitou a [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/) para o ensaio local. Os pesos ficam fora do repositório. O ensaio não depende do SDK completo ou de conta externa.
@@ -17,7 +21,7 @@ O Studio manteve LivePortrait como renderizador de fotos. Uma comparação visua
 
 ## Reprodução na árvore de desenvolvimento
 
-Este ensaio de CPU é separado da [renderização v7](MOVIMENTO-V7.md). Execute os comandos a partir da raiz do checkout com o runtime local, as duas produções originais em `../show6` e o LAM em `../lam7`. Esses insumos privados ficam fora do Git. Prepare os pesos em pasta nova somente sob autorização do operador e termos aceitos. O modelo tem 159.044.772 bytes. A opção de confirmação registra uma condição já atendida. O programa não aceita termos em nome do operador.
+Execute os comandos a partir da raiz do checkout com o runtime local, as duas produções originais em `../show6` e o LAM em `../lam7`. Esses insumos privados ficam fora do Git. Prepare os pesos em pasta nova somente sob autorização do operador e termos aceitos. O modelo tem 159.044.772 bytes. A opção de confirmação registra uma condição já atendida. O programa não aceita termos em nome do operador.
 
 ~~~powershell
 $r = Get-Content ../rt/runtime.json -Raw | ConvertFrom-Json
@@ -25,7 +29,7 @@ $r = Get-Content ../rt/runtime.json -Raw | ConvertFrom-Json
 if ($LASTEXITCODE) { throw 'Falha ao verificar Claire' }
 ~~~
 
-O comando verifica uma cópia local de `../a2f7/network.onnx`. Se não houver uma cópia e o acesso externo estiver autorizado, substitua `--source ../a2f7` por `--download`. Os resultados originais estão em ../a2f7/Dora-motion.json e ../a2f7/Alex-motion.json. O utilitário limita o clipe a 30 s e exige todos os grupos fonéticos avaliados.
+O comando verifica uma cópia local de `../a2f7/network.onnx`. Se não houver uma cópia e o acesso externo estiver autorizado, substitua `--source ../a2f7` por `--download`. Os resultados originais estão em ../a2f7/Dora-motion.json e ../a2f7/Alex-motion.json. O utilitário limita o clipe a 30 s e exige todos os grupos fonéticos avaliados. Como o [extrator de eventos](../tools/a2f_compare.py) lê a trilha de visemas, uma produção acústica com QwenClone não fornece os eventos para este ensaio.
 
 ~~~powershell
 $r = Get-Content ../rt/runtime.json -Raw | ConvertFrom-Json

@@ -1,4 +1,6 @@
-# Narrated Demo no Codex Desktop
+# Narrated Demo Studio no Codex Desktop
+
+**Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters** · [Mapa do instalador](atlas/desktop.html) · [Preparação de voz e foto](REFERENCIAS.md). Para ter acesso a `prepare-photo`, `prepare-voice`, `draft` e `preflight` com uma instalação anterior, atualize a skill a partir do checkout revisado.
 
 A integração por usuário expõe a skill `$narrated-demo` em projetos diferentes no Windows. Combina o plugin 2.0.0 com a prévia do Studio 3.0.0. O Codex interpreta o pedido e prepara o projeto. O lançador executa as operações locais. A seleção implícita depende do contexto da conversa. A invocação explícita elimina a ambiguidade.
 
@@ -27,7 +29,7 @@ if ($LASTEXITCODE) { throw 'Confira os laboratórios e o destino' }
 python -I -B desktop/install.py install
 ~~~
 
-Os ativos ficam em `~/AppData/Local/NarratedDemo/desktop/assets`. Importe uma vez. O [instalador](../desktop/install.py) identifica o pacote de código pelo SHA-256 do manifesto, executa o diagnóstico antes da troca e mantém versões em `desktop/versions` sob a mesma base. O hash detecta divergências locais e não comprova autoria. A ativação não modifica as demais skills, a configuração do Codex ou o Guardian. Verifique em uma conversa nova se a skill aparece.
+Os ativos ficam em `~/AppData/Local/NarratedDemo/desktop/assets`. Importe uma vez. O [instalador](../desktop/install.py) identifica o pacote de código pelo SHA-256 do manifesto, executa o diagnóstico antes da troca e mantém versões em `desktop/versions` sob a mesma base. A cópia empacotada inclui fontes e testes citados nos guias para leitura offline. Execute os instaladores e os testes de manutenção no checkout revisado. O diagnóstico confere a importação de Pillow e MediaPipe e o SHA-256 de Face Landmarker antes da ativação. O hash detecta divergências locais e não comprova autoria. A ativação não modifica as demais skills, a configuração do Codex ou o Guardian. Verifique em uma conversa nova se a skill aparece.
 
 ## Atualizar ou remover
 

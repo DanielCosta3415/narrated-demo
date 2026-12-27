@@ -1,5 +1,7 @@
 # Validation and delivery
 
+Start from `active.json` in the configured output directory and select one generation. Check its [delivery contract](contracts.md) before comparing the video with the recording. A successful self-test establishes evidence for the fictional page and the generated files only.
+
 Validate metadata AND entire decode; inspect decoded-frame PTS, not r_frame_rate alone. Compare planned timing/audio duration and final duration; preserve ending, never -shortest a voice track. Validate speech/subtitle windows and pointer bounds. QA stores the MP4 SHA256, configuration and timeline signatures, UTC timestamp and output path.
 
 Inspect each settled unit and critical states/validation/scroll/cursor/first-last frames. Use continuous audiovisual review and actual listening only when supported; otherwise not_verified. Silent or duplicate frames may be deliberate holds; review map before labelling freezing. No unsupported probability scores.

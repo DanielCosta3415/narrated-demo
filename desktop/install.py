@@ -55,8 +55,13 @@ def stage():
     with (ROOT/"docs/inventario.csv").open(encoding="utf8", newline="") as fp:
         for row in csv.DictReader(fp):
             name = row["caminho"]
+            # Keep the offline docs navigable, including the referenced source and tests.
             if not (name.startswith(("studio/", "plugins/narrated-demo/", "experiments/", "docs/", SKILL))
-                    or name in {"README.md", "LICENSE", "THIRD_PARTY.md", "tools/face_qa.py"}):
+                    or (name.startswith(("tools/", "tests/")) and name.endswith(".py"))
+                    or name in {"README.md", "LICENSE", "CHANGELOG.md", "SECURITY.md", "THIRD_PARTY.md",
+                                "desktop/assets.py", "desktop/install.py", "Install.cmd",
+                                "installer/Install.ps1", "installer/Maintain.ps1",
+                                ".github/workflows/test.yml", ".agents/plugins/marketplace.json"}):
                 continue
             if not (ROOT/name).resolve().is_relative_to(ROOT) or ".." in Path(name).parts or Path(name).drive:
                 raise ValueError("Invalid inventory path")
@@ -69,7 +74,9 @@ def stage():
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(data)
     for name in (SKILL+"SKILL.md", SKILL+"run.py", SKILL+"agents/openai.yaml",
-                 "studio/__main__.py", "plugins/narrated-demo/app/runtime.py", "tools/face_qa.py"):
+                 "studio/__main__.py", "studio/intake.py", "studio/voice_reference.py",
+                 "plugins/narrated-demo/app/runtime.py", "tools/prepare_photo.py", "tools/face_qa.py",
+                 "tools/claire_probe.py", "tools/a2f_compare.py", "docs/REFERENCIAS.md"):
         if not (temp/name).is_file():
             raise ValueError("Incomplete package. Check inventory: " + name)
     raw = json.dumps(files(temp), sort_keys=True).encode()

@@ -12,7 +12,7 @@ PLUGIN = ROOT / "plugins/narrated-demo"
 SKILL = PLUGIN / "skills/narrated-demo"
 ATLAS = ROOT / "docs/atlas"
 REQUIRED = {"instalacao", "producao", "studio", "voz", "consentimento",
-            "facial", "gpu", "qualidade"}
+            "facial", "gpu", "qualidade", "desktop", "audio", "foto", "projeto"}
 
 
 def require(condition, message):
@@ -130,6 +130,9 @@ def check_atlas(folder=ATLAS):
 
 
 def check_versions():
+    brand = "Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters"
+    for name in ("README.md", "CHANGELOG.md", "desktop/narrated-demo/SKILL.md"):
+        require(brand in (ROOT / name).read_text(encoding="utf-8"), f"{name}: check Studio name")
     tree = ast.parse((ROOT / "studio/neural.py").read_bytes())
     versions = [node.value.value for node in ast.walk(tree) if isinstance(node, ast.keyword)
                 and node.arg == "version" and isinstance(node.value, ast.Constant)]

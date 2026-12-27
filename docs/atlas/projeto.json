@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Projeto · Da preparação à autorização",
+    "output": "projeto.html"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "label": "Operador",
+      "type": "frontend"
+    },
+    {
+      "id": "p1",
+      "label": "draft",
+      "type": "backend"
+    },
+    {
+      "id": "p2",
+      "label": "Arquivos",
+      "type": "backend"
+    },
+    {
+      "id": "p3",
+      "label": "preflight",
+      "type": "backend"
+    },
+    {
+      "id": "p4",
+      "label": "Studio",
+      "type": "database"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m0",
+      "from": "p0",
+      "to": "p1",
+      "y": 170,
+      "label": "Entrega projeto e perfis necessários"
+    },
+    {
+      "id": "m1",
+      "from": "p1",
+      "to": "p2",
+      "y": 255,
+      "label": "Confere e copia referências"
+    },
+    {
+      "id": "m2",
+      "from": "p1",
+      "to": "p2",
+      "y": 340,
+      "label": "Grava declaração inativa e expirada"
+    },
+    {
+      "id": "m3",
+      "from": "p2",
+      "to": "p0",
+      "y": 425,
+      "label": "Apresenta insumos para revisão"
+    },
+    {
+      "id": "m4",
+      "from": "p0",
+      "to": "p2",
+      "y": 510,
+      "label": "Define escopo, validade e decisão"
+    },
+    {
+      "id": "m5",
+      "from": "p0",
+      "to": "p3",
+      "y": 595,
+      "label": "Envia projeto e declaração externa"
+    },
+    {
+      "id": "m6",
+      "from": "p3",
+      "to": "p2",
+      "y": 680,
+      "label": "Confere hashes e permissões"
+    },
+    {
+      "id": "m7",
+      "from": "p3",
+      "to": "p0",
+      "y": 765,
+      "label": "Informa requisitos ou interrompe"
+    },
+    {
+      "id": "m8",
+      "from": "p0",
+      "to": "p4",
+      "y": 850,
+      "label": "Solicita produção com declaração"
+    },
+    {
+      "id": "m9",
+      "from": "p4",
+      "to": "p2",
+      "y": 935,
+      "label": "Reconfere antes de processar"
+    }
+  ]
+}

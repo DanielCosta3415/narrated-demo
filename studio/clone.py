@@ -181,6 +181,10 @@ def _execute(payload, temp, timeout):
 
 def _report(temp, count):
     metrics = json.loads((temp/"metrics.json").read_text(encoding="utf-8"))
+    return validate_metrics(metrics, count)
+
+
+def validate_metrics(metrics, count):
     values = {"load_seconds", "prompt_seconds", "peak_allocated_mib", "peak_reserved_mib"}
     _require(type(metrics) is dict and set(metrics) == values | {"model", "rate", "inference_seconds"}
              and metrics["model"] == MODEL and metrics["rate"] == RATE
@@ -218,6 +222,39 @@ def generate(lab: Path, reference: bytes, transcript: str, texts: list[str], wor
             _pcm(path.read_bytes(), output=True)
         out.rename(dest)
     return [dest/name for name in names], metrics
+
+
+def batches(lab, reference, transcript, texts, work, authorized):
+    """Keep the worker protocol bounded. Recheck the external grant for each batch."""
+    _require(type(texts) is list and 1 <= len(texts) <= 24, "Invalid number of clone scenes")
+    groups = [texts[i:i+8] for i in range(0, len(texts), 8)]
+    for group in groups:
+        _inputs(reference, transcript, group)
+    paths, reports = [], []
+    for index, group in enumerate(groups):
+        _require(authorized(), "Permission changed")
+        folder = work/f"batch-{index}"
+        folder.mkdir()
+        files, report = generate(lab, reference, transcript, group, folder)
+        _require(authorized(), "Permission changed")
+        _require(len(files) == len(group), "Incomplete speech batch")
+        paths.extend(files)
+        reports.append(validate_metrics(report, len(group)))
+    aggregate = dict(model=MODEL, rate=RATE,
+                     inference_seconds=[t for r in reports for t in r["inference_seconds"]])
+    for key in ("load_seconds", "prompt_seconds", "peak_allocated_mib", "peak_reserved_mib"):
+        aggregate[key] = (max if key.startswith("peak") else sum)(r[key] for r in reports)
+    return paths, validate_metrics(aggregate, len(texts))
+
+
+def verify_profile(receipt, count):
+    from .synthetic import COMPRESSION
+    profile = receipt.get("profile")
+    _require(type(profile) is dict and set(profile) == {"engine", "metrics"}
+             and profile["engine"] == "QwenClone" and receipt.get("compression") == COMPRESSION
+             and not {"speech", "model", "voices", "synthetic_only", "probe_sha256"}.intersection(receipt)
+             and 1 <= count <= 24, "Invalid clone receipt")
+    validate_metrics(profile["metrics"], count)
 
 
 if __name__ == "__main__":

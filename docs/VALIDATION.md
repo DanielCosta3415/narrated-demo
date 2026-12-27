@@ -6,6 +6,12 @@ Consulte os [resultados do Studio](STUDIO-RESULTADOS.md), a [referência v6](MOV
 
 Na raiz do checkout, execute `python -B -m unittest discover -s tests -p "test_*3.py" -v` com as dependências do [Studio](STUDIO.md). Para os casos que exigem mídia real, aponte `NARRATED_DEMO_RUNTIME` para o caminho absoluto de `runtime.json`. Registre separadamente falhas e casos ignorados. A descoberta de testes por si só não reproduz os ensaios longos em GPU nem a avaliação humana.
 
+Para as [referências privadas](REFERENCIAS.md), a suíte inclui a preparação de foto e voz, a rejeição de declarações inativas e a revogação antes do segundo lote. Consulte os [casos de entrada](../tests/test_intake3.py) para distinguir as verificações locais das chamadas simuladas.
+
+### Instalação por usuário
+
+Execute `python -B -m unittest discover -s tests -p "test_desktop.py" -v` separadamente. Os [testes do lançador](../tests/test_desktop.py) isolam a instalação em pastas temporárias e simulam o diagnóstico na troca de versão. Para registrar evidência do ambiente real, siga o [guia do Desktop](DESKTOP.md), identifique a versão instalada e anote separadamente os resultados de `doctor`, `self-test` e da verificação de cada produção. O autoteste de Dora e Alex cobre o tutorial fictício. Para avaliar uma voz clonada ou um retrato animado, registre a revisão da mídia específica autorizada.
+
 ## Versão 2.0.0
 
 Consulte os [resultados locais por correção](CORRECOES.md). A [release](https://github.com/DanielCosta3415/narrated-demo/releases/tag/v2.0.0) identifica o commit, a execução do Windows e os hashes do pacote. Os hashes abaixo pertencem à versão histórica e não aprovam outra geração.

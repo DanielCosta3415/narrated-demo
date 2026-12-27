@@ -3,7 +3,9 @@ name: narrated-demo
 description: Produce software demos and tutorials with Cutaway capture, evidence-grounded narration, local TTS, synchronization and QA; revise pronunciation or resume runs. Not generic audiovisual editing or unrelated screen recording.
 ---
 
-# Narrated Demo
+# Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters
+
+This standalone `narrated-demo` plugin (2.0.0) produces narrated software tutorials with Dora and Alex. Voice cloning and photo animation belong to the separate Studio preview. This workflow needs only the plugin runtime.
 
 Use only when explicitly requested. Modes are workflow parameters, not native Codex commands: demo, tutorial, revise-narration, select-voice, resume, validate.
 
@@ -35,7 +37,7 @@ Read active.json in output_dir, then inspect generations/<generation>/final.mp4 
 
 For the distributable Windows package, read the isolated runtime's `runtime.json` in `%LOCALAPPDATA%/NarratedDemo/runtime` (or the explicitly selected installation destination). If missing, use the setup skill after authorization. At the plugin root, `app/configure.py` resolves dependency paths with `--recording`, `--units`, `--output`, `--config`, `--runtime` and `--voice Dora|Alex`; users need not edit dependency paths manually. The agent still authors and verifies the scenario/units. `app/runtime.py` launches capture/build/validate/review/sample with `--runtime` and the relevant `--plan`, `--output` or `--config`, automatically resolving browsers. Use the runtime's Python; no global PATH modification is needed.
 
-Copy assets/config.example.json outside the skill, provide tools/model paths, source recording and authored units. Run:
+For direct script use, work from this skill directory with the runtime's Python. Copy the [configuration example](assets/config.example.json) outside the skill, provide tool and model paths, and specify the recording and authored units. Replace `CONFIG.json` below with that copy's path.
 
 ```text
 python scripts/pipeline.py build CONFIG.json
@@ -45,6 +47,6 @@ python scripts/test_pipeline.py
 python scripts/review.py CONFIG.json
 ```
 
-Use scripts/capture.mjs for the adapted Cutaway recorder; its actual interface is described in recording.md. assets/voices.json is preferences; assets/project.example.json is project context. The installed skill contains neither model weights nor executable binaries. Preserve third-party notices in references/licenses.md and scripts/cutaway/LICENSE.
+See [recording](references/recording.md) for the adapted Cutaway recorder. Keep [voice preferences](assets/voices.json) separate from [project context](assets/project.example.json). Model weights and executables live outside the skill. Preserve the [third-party notices](references/licenses.md) and [Cutaway license](scripts/cutaway/LICENSE).
 
 Merge completed capture prefixes with scripts/merge_capture.py SPEC.json OUTPUT.json (references/recording.md). Generate review frames with scripts/review.py, then actually inspect them; extraction alone is not visual approval.

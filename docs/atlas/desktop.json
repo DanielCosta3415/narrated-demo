@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Codex Desktop · Instalação por usuário",
+    "output": "desktop.html"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "label": "Operador",
+      "type": "frontend"
+    },
+    {
+      "id": "p1",
+      "label": "Instalador",
+      "type": "backend"
+    },
+    {
+      "id": "p2",
+      "label": "Pacote",
+      "type": "backend"
+    },
+    {
+      "id": "p3",
+      "label": "Diagnóstico",
+      "type": "backend"
+    },
+    {
+      "id": "p4",
+      "label": "Perfil",
+      "type": "database"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m0",
+      "from": "p0",
+      "to": "p1",
+      "y": 170,
+      "label": "Confere inventário e pede instalação"
+    },
+    {
+      "id": "m1",
+      "from": "p1",
+      "to": "p2",
+      "y": 255,
+      "label": "Prepara código e manifesto"
+    },
+    {
+      "id": "m2",
+      "from": "p2",
+      "to": "p1",
+      "y": 340,
+      "label": "Identifica pacote por SHA-256"
+    },
+    {
+      "id": "m3",
+      "from": "p1",
+      "to": "p3",
+      "y": 425,
+      "label": "Testa candidata e motores locais"
+    },
+    {
+      "id": "m4",
+      "from": "p3",
+      "to": "p1",
+      "y": 510,
+      "label": "Falha impede ativação"
+    },
+    {
+      "id": "m5",
+      "from": "p1",
+      "to": "p4",
+      "y": 595,
+      "label": "Arquiva a skill anterior ao atualizar"
+    },
+    {
+      "id": "m6",
+      "from": "p1",
+      "to": "p4",
+      "y": 680,
+      "label": "Ativa a candidata validada"
+    },
+    {
+      "id": "m7",
+      "from": "p4",
+      "to": "p0",
+      "y": 765,
+      "label": "Expõe a skill no catálogo"
+    },
+    {
+      "id": "m8",
+      "from": "p0",
+      "to": "p1",
+      "y": 850,
+      "label": "Solicita restauração por ID"
+    },
+    {
+      "id": "m9",
+      "from": "p1",
+      "to": "p3",
+      "y": 935,
+      "label": "Confere cópia antes de reativar"
+    }
+  ]
+}

@@ -107,7 +107,8 @@ def _asset(folder, profile, suffix, fields, limit):
 def _voice(folder, profile):
     data = _asset(folder, profile, "wav", {"transcript"}, 2_000_000)
     text = profile["transcript"]
-    _check(type(text) is str and text.strip() and len(text) <= 500 and text.isprintable())
+    _check(type(text) is str and text.strip() and len(text) <= 500 and text.isprintable()
+           and not set(text).intersection("<>"))
     _check(int.from_bytes(data[4:8], "little") + 8 == len(data))
     with wave.open(BytesIO(data)) as audio:
         _check(audio.getnchannels() == 1 and audio.getsampwidth() == 2

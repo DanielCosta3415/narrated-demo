@@ -1,5 +1,7 @@
 # Recovery
 
+Identify the runtime first. At the plugin root run `python app/runtime.py doctor --runtime RUNTIME_JSON` with the selected runtime's Python and the matching JSON path. Keep the diagnostic with that installation. See [setup](../../setup/SKILL.md) before repairing or rolling back.
+
 - Missing tool/model: inspect doctor output; provide explicit paths or install external dependency in dedicated runtime. No downloading binaries/models into skill package.
 - espeak/ONNX DLL denied by sandbox: request appropriate execution approval; do not switch voice/engine silently.
 - Wrong validation language: full Chromium channel + configured locale/--lang; capture validationMessage evidence.

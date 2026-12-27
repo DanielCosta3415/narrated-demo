@@ -59,9 +59,32 @@ def cli():
         sub.add_parser(name)
     for name in ["verify", "self-test"]:
         sub.add_parser(name).add_argument("directory", type=Path)
+    for name in ("prepare-photo", "prepare-voice"):
+        setup = sub.add_parser(name, allow_abbrev=False)
+        setup.add_argument("source", type=Path)
+        setup.add_argument("--out", type=Path, required=True)
+        if name == "prepare-photo":
+            setup.add_argument("--framing", choices=("balanced", "wide"), default="balanced")
+        if name == "prepare-voice":
+            setup.add_argument("--transcript", type=Path, required=True)
+            setup.add_argument("--start-ms", type=int, default=0)
+            setup.add_argument("--end-ms", type=int)
+    draft = sub.add_parser("draft", allow_abbrev=False)
+    draft.add_argument("project", type=Path)
+    draft.add_argument("--out", type=Path, required=True)
+    draft.add_argument("--voice", type=Path)
+    draft.add_argument("--photo", type=Path)
+    inspect = sub.add_parser("preflight", allow_abbrev=False)
+    inspect.add_argument("project", type=Path)
+    inspect.add_argument("--grant", type=Path)
+    compare = sub.add_parser("compare-claire", allow_abbrev=False)
+    compare.add_argument("directory", type=Path)
+    compare.add_argument("--model", type=Path, required=True)
+    compare.add_argument("--out", type=Path, required=True)
     face = sub.add_parser("face-qa")
     face.add_argument("directory", type=Path)
     face.add_argument("report", type=Path)
+    face.add_argument("--require-all", action="store_true")
     capture = sub.add_parser("capture")
     capture.add_argument("plan", type=Path)
     capture.add_argument("output", type=Path)
@@ -140,16 +163,38 @@ def main():
             run(*py, "-c", "from studio.lam import verify; from pathlib import Path; import sys; verify(Path(sys.argv[1]))", LAM)
             run(runtime["ffmpeg"], "-v", "error", "-f", "lavfi", "-i", "color=s=320x240",
                 "-frames:v", "2", "-c:v", "h264_nvenc", "-f", "null", "-")
-            run(MP/"venv/Scripts/python.exe", "-I", "-B", "-c", "import mediapipe; print('MediaPipe', mediapipe.__version__)")
+            run(*py, "-c", "from tools.face_qa import MODEL; from studio.consent import _read; "
+                "from pathlib import Path; import hashlib, sys; "
+                "sys.exit(0 if hashlib.sha256(_read(Path(sys.argv[1]),4194304)).hexdigest()==MODEL "
+                "else 'Invalid Face Landmarker model')", MP/"face_landmarker.task")
+            run(MP/"venv/Scripts/python.exe", "-I", "-B", "-c",
+                "import mediapipe, PIL; from PIL import Image, ImageOps; "
+                "print('MediaPipe', mediapipe.__version__, 'Pillow', PIL.__version__)")
             print("LAM and NVENC OK")
+    elif args.action == "prepare-photo":
+        run(MP/"venv/Scripts/python.exe", "-I", "-B", root/"tools/prepare_photo.py",
+            args.source, "--out", args.out, "--model", MP/"face_landmarker.task", "--framing", args.framing)
+    elif args.action == "prepare-voice":
+        end = [] if args.end_ms is None else ["--end-ms", str(args.end_ms)]
+        run(*py, "-m", "studio.voice_reference", args.source, "--out", args.out,
+            "--transcript", args.transcript, "--start-ms", str(args.start_ms), *end)
+    elif args.action in ("preflight", "draft"):
+        extra = []
+        for key in ("out", "voice", "photo", "grant"):
+            if getattr(args, key, None):
+                extra.extend(["--" + key, getattr(args, key)])
+        run(*py, "-m", "studio.intake", args.action, args.project, *extra)
     elif args.action == "studio":
         run(*py, "-m", "studio", *options(args))
     elif args.action == "verify":
         run(*py, "-m", "studio", "--verify", args.directory)
+    elif args.action == "compare-claire":
+        run(*py, "-m", "tools.claire_probe", "--folder", args.directory, "--model", args.model,
+            "--out", args.out, "--lam", LAM, "--ffmpeg", runtime["ffmpeg"])
     elif args.action == "face-qa":
         run(MP/"venv/Scripts/python.exe", "-I", "-B", root/"tools/face_qa.py",
             "--video-dir", args.directory, "--out", args.report, "--model", MP/"face_landmarker.task",
-            "--ffmpeg", runtime["ffmpeg"])
+            "--ffmpeg", runtime["ffmpeg"], *(["--require-all"] if args.require_all else []))
     elif args.action == "self-test":
         run(*py, plugin/"app/self_test.py", RUNTIME, args.directory)
     elif args.action == "configure":

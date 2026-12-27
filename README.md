@@ -1,6 +1,6 @@
-# Narrated Demo
+# Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters
 
-Crie tutoriais narrados em português no Windows x64. O processamento é local. Dora e Alex usam o Kokoro sem chave de API de voz. A gravação, o roteiro e a revisão continuam sob o controle do autor.
+Grave uma jornada no navegador, monte um vídeo com slides ou anime um apresentador com narração em português no Windows x64. Narrated Demo Studio é o nome curto. O repositório e o comando `$narrated-demo` mantêm o identificador original. O processamento é local. Dora e Alex usam o Kokoro sem chave de API de voz. A gravação, o roteiro e a revisão continuam sob o controle do autor.
 
 Para usar em qualquer projeto no Windows, consulte a [integração global do Codex Desktop](docs/DESKTOP.md) com a skill `$narrated-demo`.
 
@@ -10,13 +10,13 @@ Para usar em qualquer projeto no Windows, consulte a [integração global do Cod
 |---|---|---|
 | Gravar uma jornada no navegador com o Codex | [Plugin estável 2.0.0](docs/OPERACAO.md), com Cutaway e cursor visível | Consulte `active.json` e abra a geração selecionada |
 | Combinar slides, PNG e trechos de MP4 | [Studio 3.0.0 em prévia](docs/STUDIO.md), via CLI no checkout | Abra `final.mp4` na nova pasta de saída |
-| Adicionar retrato ou voz por referência | [Autorizações e requisitos](docs/PRESENTER.md) e [ambiente neural](docs/NEURAL.md) | Revise o vídeo e as legendas antes de compartilhar |
+| Adicionar retrato ou voz por referência | [Preparar voz e foto](docs/REFERENCIAS.md), [autorizações](docs/PRESENTER.md) e [ambiente neural](docs/NEURAL.md) | Revise o vídeo e as legendas antes de compartilhar |
 
 A versão [v7 do movimento facial](docs/MOVIMENTO-V7.md) ajusta o arredondamento dos lábios e mantém os gestos guiados pela fala da [v6](docs/MOVIMENTO-V6.md). Esses números identificam a animação. O plugin distribuído permanece na 2.0.0. Instalar o plugin dessa tag não instala o Studio nem os modelos experimentais.
 
 ## Guias e evidências
 
-- [Arquitetura e oito mapas Archify](docs/ARQUITETURA.md) · [Decisões do Studio](docs/architecture/STUDIO.md) · [Requisitos](docs/architecture/REQUIREMENTS.md)
+- [Arquitetura e doze mapas Archify](docs/ARQUITETURA.md) · [Decisões do Studio](docs/architecture/STUDIO.md) · [Requisitos](docs/architecture/REQUIREMENTS.md)
 - [Contratos da skill](plugins/narrated-demo/skills/narrated-demo/references/contracts.md) · [Resultados do Studio](docs/STUDIO-RESULTADOS.md) · [Validações da distribuição](docs/VALIDATION.md)
 - [Auditoria documental e manutenção](docs/DOCUMENTACAO.md) · [Inventário atual](docs/inventario.csv) · [Pesquisa de 25 projetos](docs/research/REPOSITORY-INVENTORY.md)
 - [Histórico](CHANGELOG.md) · [Critérios de liberação](docs/RELEASE.md) · [Segurança](SECURITY.md) · [Terceiros](THIRD_PARTY.md)

@@ -1,5 +1,7 @@
 # Narrated Demo Studio · prévia de desenvolvimento 3.0.0
 
+Para operar fora do checkout, use a [skill global](DESKTOP.md). Para reunir foto e fala autorizadas, comece pelo [guia de referências](REFERENCIAS.md).
+
 O [mapa Archify do Studio](atlas/studio.html) acompanha a produção local. Para animar um retrato com a voz original de Dora ou Alex, consulte o [motor neural](NEURAL.md), a [opção LAM e a medição offline](REALISMO.md) e os [resultados atuais do movimento v7](MOVIMENTO-V7.md).
 
 A CLI funciona no checkout Windows. Você pode combinar slides, PNG e trechos de MP4, trocar a ordem das cenas e gerar um vídeo narrado por Dora ou Alex. A instalação da skill e as jornadas da 2.0.0 seguem o [guia existente](OPERACAO.md). A prévia exige o runtime confiável dessa instalação, com Segoe UI no Windows. A CLI não integra o plugin nem a tag v2.0.0. O [empacotador](../tools/package_release.py) percorre todos os arquivos rastreados em HEAD e usa a versão do manifesto do plugin no nome do ZIP. Se a árvore estiver limpa e as verificações passarem, um ZIP feito a partir de uma revisão que contém o Studio incluirá também seu código. A presença desse código no ZIP não instala a CLI.
@@ -40,7 +42,7 @@ O [leitor da CLI](../studio/__main__.py) aceita UTF-8 com ou sem BOM até 65.536
 
 | Campo | Regra |
 |---|---|
-| schema_version, voice, scenes | Inteiro 3, Dora ou Alex, 1 a 24 cenas em ordem. QwenClone aceita até 8 cenas de até 160 caracteres por fala e QwenLab apenas o vetor fixo. Máximo de cinco minutos antes e depois de resolver a duração das falas |
+| schema_version, voice, scenes | Inteiro 3, Dora ou Alex, 1 a 24 cenas em ordem. QwenClone aceita até 24 cenas em lotes de oito, com até 160 caracteres por fala e QwenLab apenas o vetor fixo. Máximo de cinco minutos antes e depois de resolver a duração das falas |
 | id, text | Identificador único no padrão `[a-z][a-z0-9_-]{0,39}`, narração obrigatória até 240 caracteres imprimíveis |
 | kind | slide exige title (até 64 caracteres) e body (até 160). image exige source PNG. video exige source MP4 e in_frame inteiro de 0 a 36000 |
 | source | Nome local não reservado de 1 a 72 caracteres antes da extensão minúscula, letras ASCII, dígitos, hífen ou sublinhado, até 256 MiB. Limite de 4096 por eixo e 8.847.360 pixels |
@@ -49,7 +51,7 @@ O [leitor da CLI](../studio/__main__.py) aceita UTF-8 com ou sem BOM até 65.536
 | presenter, overlay | Opções mutuamente exclusivas por cena. O retrato aceita um dos quatro cantos ou panel, exclusivo de slide |
 | presenter_engine | Na raiz, relief por padrão ou liveportrait. O relevo aceita até 30 s por cena com retrato. LivePortrait exige ao menos uma cena com retrato e aceita até 60 s por cena animada |
 
-Para QwenClone, forneça `--voice-lab`. Para cenas com apresentador, forneça `--avatar-runtime`. Cada opção exige o respectivo recurso e uma [declaração externa](PRESENTER.md) em `--grant`. LivePortrait exige também `--torch-packages` e aceita `--portrait-batch` de 1 a 3 (padrão 2). Somente LivePortrait com Dora ou Alex aceita `--lam-runtime`.
+Para QwenClone, forneça `--voice-lab`. Para cenas com apresentador, forneça `--avatar-runtime`. Cada opção exige o respectivo recurso e uma [declaração externa](PRESENTER.md) em `--grant`. LivePortrait exige também `--torch-packages` e aceita `--portrait-batch` de 1 a 3 (padrão 2). LivePortrait aceita `--lam-runtime` com Dora, Alex ou QwenClone. O perfil QwenClone usa alinhamento acústico e não gera visemas.
 
 O motor prepara a fala antes da montagem e usa PCM mono de 48 kHz. A timeline guarda cortes, janelas de fala, hashes e características das fontes. A faixa AAC passa por normalização e verificação após a compressão. A saída só aparece depois da decodificação e da verificação do recibo. Um corte além do fim ou uma fala longa demais cancela a geração. Encurte o texto ou aumente o intervalo.
 

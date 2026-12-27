@@ -1,5 +1,7 @@
 # Movimento v5 · Arredondamento e expressão facial
 
+Os ensaios v5 continuam como referência da primeira calibração. Para a projeção atual consulte a [v7](MOVIMENTO-V7.md). O [preparo da foto](REFERENCIAS.md) altera o recorte e deve ser mantido fixo em comparações.
+
 Histórico da v5. A [v6](MOVIMENTO-V6.md) mudou os gestos. A [v7](MOVIMENTO-V7.md) recalibrou os lábios e repetiu os ensaios longos.
 
 A referência é o movimento v4 dos [ensaios do checkpoint 26](ENSAIOS-LONGOS.md), integrado em 5da5bdf. O checkpoint 27 registrou essa integração. A nova calibração é local e usa dois retratos sintéticos frontais.

@@ -235,6 +235,15 @@ def verify(folder):
                 "Changed artifact " + name)
     doc = p.read(folder/"project.json")
     original.validate_receipt(receipt, doc)
+    if doc["voice"] == "QwenClone":
+        from .clone import verify_profile
+        verify_profile(receipt, len(doc["scenes"]))
+    elif doc["voice"] == "QwenLab":
+        require(receipt.get("synthetic_only") is True and receipt.get("profile") == synthetic.PROFILE
+                and receipt.get("probe_sha256") == synthetic.DIGEST
+                and receipt.get("compression") == synthetic.COMPRESSION and "speech" not in receipt
+                and len(doc["scenes"]) == 1 and doc["scenes"][0]["text"] == synthetic.TEXT,
+                "Invalid synthetic receipt")
     qa, tl = p.read(folder/"qa.json"), p.read(folder/"timeline.json")
     if doc.get("presenter_engine") == "liveportrait":
         from .neural import verify_track
@@ -249,6 +258,7 @@ def build(file, runtime, output, encoder, preview, reuse=None, keep_speech=False
     start = time.monotonic()
     protected = any(x is not None for x in (grant, voice_lab, avatar_runtime, torch_packages))
     if protected:
+        require(not keep_speech, "Protected jobs forbid speech cache")
         from .consent import local_job
         local_job(file, runtime, output, grant, voice_lab, avatar_runtime, reuse, probe)
     require(not output.exists() and output.parent.is_dir(), "Choose a new output directory")
@@ -261,7 +271,7 @@ def build(file, runtime, output, encoder, preview, reuse=None, keep_speech=False
             and portrait_batch in (1,2,3)), "Invalid portrait batch")
     if lam_runtime is not None:
         from .consent import plain_local
-        require(neural and doc["voice"] in ("Dora","Alex"), "LAM requires original Kokoro and LivePortrait")
+        require(neural and doc["voice"] in ("Dora","Alex","QwenClone"), "LAM requires LivePortrait and Kokoro or QwenClone")
         plain_local(lam_runtime, directory=True)
         require(not lam_runtime.is_relative_to(file.parent) and not file.is_relative_to(lam_runtime),
                 "Separate media from the LAM runtime")
@@ -272,7 +282,7 @@ def build(file, runtime, output, encoder, preview, reuse=None, keep_speech=False
         require(not torch_packages.is_relative_to(file.parent) and not file.is_relative_to(torch_packages),
                 "Separate media from the PyTorch environment")
     require(cloning == bool(voice_lab) and presenting == bool(avatar_runtime), "Check provider options")
-    require(not cloning or (not keep_speech and not reuse and len(doc["scenes"]) <= 8
+    require(not cloning or (not keep_speech and not reuse and len(doc["scenes"]) <= 24
                              and all(len(s["text"]) <= 160 for s in doc["scenes"])),
             "Clone requires short narration and no speech cache")
 
@@ -313,10 +323,10 @@ def build(file, runtime, output, encoder, preview, reuse=None, keep_speech=False
             speech_cache(reuse, work)
         cloned = None
         if cloning:
-            from .clone import generate
+            from .clone import batches
             require(permission() == rights, "Permission changed")
-            cloned, metrics = generate(voice_lab, rights["voice"], rights["transcript"],
-                                       [s["text"] for s in scenes], work)
+            cloned, metrics = batches(voice_lab, rights["voice"], rights["transcript"],
+                                       [s["text"] for s in scenes], work, lambda: permission() == rights)
             require(len(cloned) == len(scenes), "Incomplete narration")
         if neural and not cloning and vector is None:
             tl = narrate(c, scenes, work, timed=True)

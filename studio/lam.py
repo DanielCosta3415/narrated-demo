@@ -35,7 +35,7 @@ class Driver:
         options.intra_op_num_threads = 3
         self.session = ort.InferenceSession(str(folder/MODEL),options,providers=["CPUExecutionProvider"])
 
-    def apply(self, pcm, poses):
+    def apply(self, pcm, poses, *, acoustic=False):
         """Keep the global pose clock and original 48 kHz PCM. Commit only on success."""
         import numpy as np
         count = len(poses)
@@ -63,9 +63,20 @@ class Driver:
             tracks.append(y[0,30:30+n][:,[24,31,37]])
         controls = np.clip(np.concatenate(tracks),0,1)
         jaw,funnel,pucker = map(float,controls.max(axis=0))
+        if acoustic:
+            # QwenClone has no phoneme clock. Weight the measured motion by the
+            # local signal, closing the lips in silence even if context bleeds in.
+            blocks = np.pad(pcm.astype("f4")/32768,(0,count*1600-pcm.size)).reshape(count,1600)
+            rms = np.sqrt(np.mean(blocks**2,axis=1))
+            strength = np.clip((rms-.002)/.010,0,1)
+            gate = strength*strength*(3-2*strength)
         # Mild correction. Never reopen an explicit bilabial seal or silent pose.
-        for pose,(j,f,p) in zip(poses,controls.tolist(),strict=True):
-            if pose[1] > 0:
+        for i,(pose,(j,f,p)) in enumerate(zip(poses,controls.tolist(),strict=True)):
+            if acoustic:
+                weight = float(gate[i]) if pose[1] > 0 else 0.
+                pose[1] = weight*(.65*pose[1]+.35*min(1.,j*6))
+                pose[2] = weight*(.42*pose[2]+.58*min(1.,p*3+f*5))
+            elif pose[1] > 0:
                 pose[1] = min(1.,pose[1]*(.86+.28*min(1.,j*6)))
                 pose[2] = min(1.,.78*pose[2]+.34*min(1.,p*3+f*5))
         return dict(revision=REVISION,frames=count,jaw=jaw,funnel=funnel,pucker=pucker)

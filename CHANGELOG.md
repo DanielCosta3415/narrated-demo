@@ -2,13 +2,14 @@
 
 ## Em desenvolvimento · Studio 3.0.0
 
-A prévia roda no checkout. A tag publicada do plugin continua em 2.0.0.
+Nome completo do projeto nesta prévia do checkout e da skill global **Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters**. Os identificadores de instalação, a voz da Dora e a do Alex permanecem compatíveis. A tag publicada do plugin continua em 2.0.0.
 
+- [Referências](docs/REFERENCIAS.md) com recorte e medição do áudio, detecção facial, rascunho inativo e pré-verificação. QwenClone aceita até 24 cenas em lotes de oito e pode usar LAM com LivePortrait. O relevo suaviza transições e varia o piscar.
 - [Skill global do Codex Desktop](docs/DESKTOP.md) com ativação por usuário, diagnóstico, atualização e restauração offline.
 - [Projeto de cenas](docs/STUDIO.md) com slides, imagens, trechos de vídeo, narração e legendas. A validação precede a entrega em um diretório novo.
 - [Retrato e voz por referência](docs/PRESENTER.md) com declaração local separada e verificações de integridade. [LivePortrait e alinhamento](docs/NEURAL.md) para Dora e Alex.
 - [LAM e medição com MediaPipe](docs/REALISMO.md), [ensaios longos v4](docs/ENSAIOS-LONGOS.md), [calibração v5](docs/MOVIMENTO-V5.md), [ênfase da fala v6](docs/MOVIMENTO-V6.md) e [projeção v7](docs/MOVIMENTO-V7.md) com ensaios de 180 e 300 segundos.
-- [Atlas de arquitetura](docs/ARQUITETURA.md) com oito sequências. A [auditoria documental](docs/DOCUMENTACAO.md) separa a referência vigente dos resultados históricos e descreve os controles da CI.
+- [Atlas de arquitetura](docs/ARQUITETURA.md) com doze sequências. A [auditoria documental](docs/DOCUMENTACAO.md) separa a referência vigente dos resultados históricos e descreve os controles da CI.
 
 ## 2.0.0
 

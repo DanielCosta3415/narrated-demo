@@ -1,5 +1,7 @@
 # Movimento v6 · Ênfase da fala e microexpressões
 
+A v7 conserva a ênfase descrita aqui. Compare a [fonte do movimento](NEURAL.md) com o [modo de relevo](PRESENTER.md), que tem controle próprio de piscadas.
+
 Consulte a [recalibração labial e os ensaios de três e cinco minutos da v7](MOVIMENTO-V7.md).
 
 Continuação local do checkpoint 35, revisão 73055f5. A referência para as amostras curtas é o [movimento v5](MOVIMENTO-V5.md). Os ensaios anteriores de três e cinco minutos medem a v5.

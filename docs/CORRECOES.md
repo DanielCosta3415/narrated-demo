@@ -1,5 +1,7 @@
 # Correções posteriores à 1.0.0
 
+A evolução dos controles de voz, imagem e autorização aparece no [histórico do Studio](../CHANGELOG.md) e no [fluxo de referências](REFERENCIAS.md).
+
 [Início](../README.md) · [Auditoria de origem](AUDITORIA.md) · [Operação](OPERACAO.md) · [Mapas atuais](ARQUITETURA.md) · [Ensaios posteriores do Studio](MOVIMENTO-V7.md)
 
 Correções da versão 2.0.0, avaliadas localmente em 26/12/2026 sobre `224dfc6d3d0387213ebd8b486c728681b5411dbe`. Os resultados abaixo identificam a árvore revisada. A tag v1.0.0 identifica a base anterior.

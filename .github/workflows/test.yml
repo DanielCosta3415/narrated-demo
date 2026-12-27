@@ -49,6 +49,9 @@ jobs:
         shell: powershell
         run: |
           $runtime = Get-Content -LiteralPath "$env:RUNNER_TEMP/NarratedDemo/runtime/runtime.json" -Raw | ConvertFrom-Json
+          $env:NARRATED_DEMO_RUNTIME = "$env:RUNNER_TEMP/NarratedDemo/runtime/runtime.json"
+          & $runtime.python -B -m unittest discover -s tests -p 'test_*3.py'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $runtime.python tests/test_distribution.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $runtime.python tests/test_delivery.py

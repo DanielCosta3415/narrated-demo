@@ -2,7 +2,7 @@
 
 **M1 · 26/12/2026 · R01, R02 e R25 · PARTIALLY_VERIFIED**
 
-> **Leitura atual.** A investigação abaixo registra a base do plugin 2.0.0. A [prévia do Studio 3.0.0](../STUDIO.md) tem [entrada própria](../../studio/__main__.py) e grava `receipt.json` na pasta de saída. Consulte a [arquitetura do Studio](../architecture/STUDIO.md) antes de aplicar as decisões de M1 ao fluxo da prévia.
+> **Leitura atual.** A investigação abaixo registra a base do plugin 2.0.0. O [Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters](../STUDIO.md) tem [entrada própria](../../studio/__main__.py) e grava `receipt.json` na pasta de saída. No [fluxo de referências](../REFERENCIAS.md), `draft` cria um rascunho inativo com validade expirada. O comando `preflight` [confere o projeto e a autorização exigida](../../studio/intake.py) antes da produção. A verificação do vídeo produzido é uma etapa separada.
 
 O Codex ajuda o autor a definir o roteiro e as decisões de edição. O Narrated Demo valida dados e produz mídia localmente. O Guardian coordena o trabalho de engenharia. A separação mantém o plugin utilizável sem instalar a equipe de revisão ou um servidor de linguagem.
 

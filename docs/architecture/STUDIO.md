@@ -106,12 +106,14 @@ Para os dois perfis originais com LivePortrait, o Kokoro fornece tempos sem um s
 
 ## ADR 10 · Animação e medição em processos distintos
 
-Kokoro permanece a fonte de áudio e tempo fonético. A opção LAM transforma uma cópia do áudio em três sinais de controle na CPU. O ajuste dos pontos latentes, a cabeça e as piscadas usam um relógio absoluto, com semente por perfil. A implementação divide as cenas completas em janelas que limitam o espaço temporário. A calibração foi testada com dois retratos sintéticos frontais. O operador ativa o LAM e seleciona o tamanho de lote fora do projeto. O [relatório de produção](../REALISMO.md) descreve as medições e os limites.
+Para Dora e Alex, Kokoro permanece a fonte de áudio e tempo fonético. Para QwenClone, a voz clonada fornece o sinal acústico sem um relógio de fonemas. A opção LAM transforma uma cópia do áudio em três sinais de controle na CPU. O ajuste dos pontos latentes, a cabeça e as piscadas usam um relógio absoluto, com semente por perfil. A implementação divide as cenas completas em janelas que limitam o espaço temporário. A calibração foi testada com dois retratos sintéticos frontais. O operador ativa o LAM e seleciona o tamanho de lote fora do projeto. O [relatório de produção](../REALISMO.md) descreve as medições e os limites.
 
 ~~~mermaid
 flowchart LR
   K[Kokoro] -->|PCM 48 kHz| F[Composição]
   K -->|tempos| V[Visemas]
+  C[QwenClone] -->|PCM 48 kHz| F
+  C -->|cópia 16 kHz| L
   K -->|cópia 16 kHz| L[LAM CPU]
   V --> M[Movimento por pose]
   L -->|opcional| M
@@ -129,3 +131,9 @@ A [comparação Claire](../A2F.md) permanece externa ao caminho de produção. O
 ## ADR 11 · Versão do movimento independente da versão do produto
 
 O [movimento v7](../MOVIMENTO-V7.md) ajusta a projeção labial por perfil e preserva os [gestos da v6](../MOVIMENTO-V6.md). A timeline permanece no esquema 3. O [verificador do motor](../../studio/neural.py) lê versões de movimento 2 a 7 quando o campo está presente. O [ensaio longo](../../tools/long_qa.py) aceita 4 a 7 e exige o perfil de execução específico do laboratório. A animação é calculada a 30 Hz e a saída composta a 60 fps. Cada janela reúne cenas inteiras com até 1.800 poses no total. O processo verifica a autorização antes de cada janela. Uma falha exige nova produção.
+
+## ADR 12 · Preparação privada e lotes de voz
+
+O [lançador](../../desktop/narrated-demo/run.py) encaminha somente opções explícitas aos preparadores. O [recorte](../../tools/prepare_photo.py) usa o ambiente MediaPipe e o [WAV](../../studio/voice_reference.py) usa a biblioteca padrão. Perfis individuais são entradas do [rascunho local](../../studio/intake.py). Criar o rascunho não ativa a declaração. Os [mapas do Archify](../ARQUITETURA.md) mostram os quatro passos de instalação e preparo.
+
+A síntese preserva o limite de oito falas por processo e admite no máximo três lotes. O custo inclui a recarga dos pesos e do contexto de voz. A verificação soma os tempos e mantém o maior pico de memória, preservando a forma do recibo. Não há persistência de vetores de identidade. Depois da autorização, QwenClone pode orientar LAM sem simular tempos de fonemas. O contrato `qwen-acoustic-lam-v1` verifica margens e continuidade a 48 kHz, inclusive nas cenas sem retrato.

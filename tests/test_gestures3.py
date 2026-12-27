@@ -170,8 +170,8 @@ class GestureTests(unittest.TestCase):
             self.assertLess(max(abs(x-y) for a,b in zip(rotations,rotations[1:])
                                 for x,y in zip(a,b)),.30)
 
-    def test_lam_requires_neural_and_original(self):
-        for voice,engine in (("Dora","relief"),("QwenClone","liveportrait")):
+    def test_lam_requires_neural_and_supported_voice(self):
+        for voice,engine in (("Dora","relief"),("QwenClone","relief"),("QwenLab","liveportrait")):
             doc = dict(voice=voice, presenter_engine=engine, scenes=[{"presenter":"panel"}])
             with patch("studio.consent.local_job"), patch.object(core,"project",return_value=doc), \
                  patch.object(core.synthetic,"approved_audio",return_value=None), \

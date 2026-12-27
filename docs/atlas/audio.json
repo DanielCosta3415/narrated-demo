@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Referência · Qualidade da voz",
+    "output": "audio.html"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "label": "Autor",
+      "type": "frontend"
+    },
+    {
+      "id": "p1",
+      "label": "prepare-voice",
+      "type": "backend"
+    },
+    {
+      "id": "p2",
+      "label": "PCM16",
+      "type": "backend"
+    },
+    {
+      "id": "p3",
+      "label": "Qualidade",
+      "type": "backend"
+    },
+    {
+      "id": "p4",
+      "label": "Pasta privada",
+      "type": "database"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m0",
+      "from": "p0",
+      "to": "p1",
+      "y": 170,
+      "label": "Indica WAV e transcrição UTF-8"
+    },
+    {
+      "id": "m1",
+      "from": "p1",
+      "to": "p2",
+      "y": 255,
+      "label": "Recorta de 3 a 15 segundos"
+    },
+    {
+      "id": "m2",
+      "from": "p2",
+      "to": "p3",
+      "y": 340,
+      "label": "Confere saturação por canal"
+    },
+    {
+      "id": "m3",
+      "from": "p2",
+      "to": "p3",
+      "y": 425,
+      "label": "Mede sinal mono sem componente DC"
+    },
+    {
+      "id": "m4",
+      "from": "p3",
+      "to": "p1",
+      "y": 510,
+      "label": "Informa atividade e RMS"
+    },
+    {
+      "id": "m5",
+      "from": "p1",
+      "to": "p0",
+      "y": 595,
+      "label": "Recusa trecho fraco ou saturado"
+    },
+    {
+      "id": "m6",
+      "from": "p1",
+      "to": "p4",
+      "y": 680,
+      "label": "Grava WAV mono e perfil privado"
+    },
+    {
+      "id": "m7",
+      "from": "p1",
+      "to": "p4",
+      "y": 765,
+      "label": "Salva métricas sem transcrição"
+    },
+    {
+      "id": "m8",
+      "from": "p4",
+      "to": "p0",
+      "y": 850,
+      "label": "Entrega perfil sem autorização"
+    }
+  ]
+}

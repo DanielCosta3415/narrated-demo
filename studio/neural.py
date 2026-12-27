@@ -19,6 +19,7 @@ from .runner import run
 SIDE = 512
 LIMIT = 3600
 WINDOW = 1800
+ACOUSTIC_LAM = "qwen-acoustic-lam-v1"
 
 
 def _poses(samples, count, offset, levels=None):
@@ -165,7 +166,7 @@ def animate(c, scenes, tl, rights, lab, work, encoder, packages,
                 visemes.validate(cut["visemes"],speech["samples"])
                 visemes.articulate(track,cut["visemes"],speech["start_sample"]-cut["start_frame"]*800)
             if driver is not None:
-                reports.append(driver.apply(pcm,track))
+                reports.append(driver.apply(pcm,track,acoustic=c["voice"]=="QwenClone"))
             settle(track)
             poses.append(track)
     del driver
@@ -206,8 +207,41 @@ def animate(c, scenes, tl, rights, lab, work, encoder, packages,
                         motion=dict(version=7,seed=seed,batch=batch,windows=len(records)))
     if reports:
         tl["neural"]["lam"] = reports
+        if c["voice"] == "QwenClone":
+            tl["neural"]["alignment"] = ACOUSTIC_LAM
     if any("visemes" in cut for cut in tl["cuts"]):
         tl["neural"]["alignment"] = "kokoro-visemes-v1"
+
+
+def _verify_acoustic_clock(doc, tl):
+    """Verify sample boundaries even across non-presenter scenes and odd cuts."""
+    if (doc["voice"] != "QwenClone" or "lam" not in tl["neural"]
+            or type(tl.get("channels")) is not int or tl["channels"] != 1
+            or type(tl.get("speech")) is not list or type(tl.get("frames")) is not int):
+        raise ValueError("Invalid acoustic alignment")
+    cursor = 0
+    for scene,cut,row in zip(doc["scenes"],tl["cuts"],tl["speech"],strict=True):
+        if (type(row) is not dict or type(cut) is not dict or type(scene) is not dict
+                or type(scene.get("frames")) is not int or not 30 <= scene["frames"] <= LIMIT
+                or scene.get("kind") not in ("slide","image","video")):
+            raise ValueError("Invalid acoustic scene")
+        start = (cursor+6)*800
+        count = row.get("samples")
+        if (type(count) is not int or count <= 0 or type(row.get("start_sample")) is not int
+                or row["start_sample"] != start or type(row.get("start")) is not float
+                or type(row.get("end")) is not float or row["start"] != start/48000
+                or row.get("end") != (start+count)/48000 or row.get("id") != scene["id"]
+                or cut.get("id") != scene["id"] or type(cut.get("start_frame")) is not int
+                or cut["start_frame"] != cursor or type(cut.get("end_frame")) is not int):
+            raise ValueError("Invalid acoustic alignment clock")
+        minimum = (count+799)//800 + 12
+        if scene["kind"] == "video" and minimum > scene["frames"]:
+            raise ValueError("Invalid acoustic video length")
+        cursor += max(scene["frames"],minimum)
+        if cut["end_frame"] != cursor or cursor > 18000:
+            raise ValueError("Invalid acoustic scene duration")
+    if tl["frames"] != cursor or type(tl.get("duration")) is not float or tl["duration"] != cursor/60:
+        raise ValueError("Invalid acoustic track duration")
 
 
 def verify_track(doc, tl):
@@ -215,10 +249,15 @@ def verify_track(doc, tl):
     if any(tl["neural"].get(key) != manifest[key] for key in ("code", "weights")):
         raise ValueError("Neural revision mismatch")
     total = 0
-    aligned = "alignment" in tl["neural"]
-    if aligned and (tl.get("sample_rate") != 48000 or tl.get("fps") != 60
-                    or tl["neural"]["alignment"] != "kokoro-visemes-v1" or doc["voice"] not in ("Dora","Alex")):
-        raise ValueError("Invalid neural alignment")
+    aligned = tl["neural"].get("alignment") == "kokoro-visemes-v1"
+    acoustic = tl["neural"].get("alignment") == ACOUSTIC_LAM
+    if "alignment" in tl["neural"]:
+        if tl.get("sample_rate") != 48000 or tl.get("fps") != 60:
+            raise ValueError("Invalid neural alignment rate")
+        if acoustic:
+            _verify_acoustic_clock(doc,tl)
+        elif not aligned or doc["voice"] not in ("Dora","Alex"):
+            raise ValueError("Invalid neural alignment")
     for i,(scene, cut, media) in enumerate(zip(doc["scenes"],tl["cuts"],tl["native"],strict=True)):
         if ("visemes" in cut) != (aligned and "presenter" in scene):
             raise ValueError("Unexpected viseme track")
@@ -246,13 +285,14 @@ def verify_track(doc, tl):
         if (type(motion) is not dict or set(motion) != {"version","seed","batch","windows"}
                 or any(type(v) is not int for v in motion.values())
                 or motion["version"] not in (2,3,4,5,6,7) or motion["batch"] not in (1,2,3)
+                or (acoustic and motion["version"] != 7)
                 or motion["seed"] != (4051 if doc["voice"]=="Dora" else 8093)
                 or motion["windows"] != len(list(windows([range(n) for n in counts])))):
             raise ValueError("Invalid neural motion manifest")
     if "lam" in tl["neural"]:
         from .lam import REVISION
         reports = tl["neural"]["lam"]
-        if not aligned or "motion" not in tl["neural"] or type(reports) is not list:
+        if not (aligned or acoustic) or "motion" not in tl["neural"] or type(reports) is not list:
             raise ValueError("Invalid LAM alignment")
         for item,count in zip(reports,counts,strict=True):
             if (type(item) is not dict or set(item) != {"revision","frames","jaw","pucker","funnel"}

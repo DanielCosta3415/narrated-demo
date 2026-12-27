@@ -1,8 +1,10 @@
 # Ensaio local de voz por referência sintética
 
-Este diretório documenta a experiência em laboratório. A skill distribuída permanece independente de CUDA e Qwen. Os scripts esperam uma pasta de trabalho privada separada do Git. Não forneça arquivos de pessoas. Um WAV externo escolhido pelo usuário e qualquer texto livre ficam fora do contrato.
+Este diretório documenta a experiência em laboratório. O plugin de captura 2.0.0 permanece independente de CUDA e Qwen. A instalação Desktop pode oferecer o motor opcional de clonagem. Os scripts esperam uma pasta de trabalho privada separada do Git. Não forneça arquivos de pessoas. Um WAV externo escolhido pelo usuário e qualquer texto livre ficam fora do contrato.
 
-Na prévia 3.0.0, [QwenLab](../../studio/synthetic.py) aceita somente o WAV de saída aprovado por SHA-256 para uma cena com a frase fixa. Uma nova execução pode passar nos testes de áudio deste laboratório e produzir bytes diferentes. Preserve o hash de aprovação. [QwenClone](../../studio/clone.py) segue o [fluxo separado de autorização](../../docs/PRESENTER.md). Os [perfis originais de Dora e Alex](../../studio/original.py) continuam em Kokoro.
+No Studio 3.0.0, [QwenLab](../../studio/synthetic.py) aceita somente o WAV de saída aprovado por SHA-256 para uma cena com a frase fixa. Uma nova execução pode passar nos testes de áudio deste laboratório e produzir bytes diferentes. Preserve o hash de aprovação. O [validador de referências](../../studio/intake.py) rejeita projetos QwenLab.
+
+[QwenClone](../../studio/clone.py) segue o [fluxo de produção por referência](../../docs/REFERENCIAS.md). Use `prepare-voice` para preparar a entrada, `draft` para criar uma declaração inativa e `preflight` para conferir o projeto após a autorização. O QwenClone aceita até 24 cenas com 160 caracteres de narração por cena e processa até oito cenas por lote. Os [perfis originais de Dora e Alex](../../studio/original.py) continuam em Kokoro.
 
 ## Procedência e isolamento
 

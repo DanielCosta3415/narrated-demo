@@ -30,6 +30,50 @@ def controls(samples, frames):
     return list(zip(jaw, voiced**4 * jaw))
 
 
+def relief_controls(samples, frames):
+    """Stabilize the relief only. The neural path consumes the original controls."""
+    import numpy as np
+    base = controls(samples, frames)
+    pcm = samples.astype("f4") / 32768.
+    if frames % 2:
+        pcm = np.pad(pcm, (0, 800))
+    # Gate after convolution so a vowel cannot reopen a silent closure.
+    energy = np.std(pcm.reshape(-1, 1600), axis=1)
+    gate = np.clip((energy - .002) / .007, 0., 1.)
+    jaw, rounded = np.asarray(base).T
+    # Smooth the rounded fraction, keeping the aperture tied to the current pose.
+    ratio = rounded / np.maximum(jaw, 1e-8)
+    kernel = [.22, .56, .22]
+    weights = np.convolve(np.pad(gate, 1), kernel, mode="valid")
+    rounded = np.convolve(np.pad(ratio * gate, 1), kernel, mode="valid")
+    rounded = np.clip(rounded / np.maximum(weights, 1e-8), 0., 1.)
+    jaw = np.clip(jaw * gate, 0., 1.)
+    return list(zip(jaw, jaw * rounded))
+
+
+def blink_at(t):
+    """Time in seconds on the project clock, including cuts without a portrait."""
+    cycle = math.floor(t / 3.65)
+    center = 1.52 + .64 * math.sin(2.41 * cycle + .5)
+    dt = t - (3.65 * cycle + center)
+    # Fast closure, brief contact, slower opening. Vary timing without random state.
+    span = .071 if dt < 0 else .125 + .016 * math.sin(1.73 * cycle)
+    fraction = min(1., max(0., abs(dt) - .017) / span)
+    return 1. - fraction**2 * (3. - 2. * fraction)
+
+
+def head_poses(moves, offset):
+    """Keep rapid articulation out of head pitch; preserve the 60 Hz edit clock."""
+    import numpy as np
+    jaw = np.asarray([j for j, _ in moves])
+    envelope = np.convolve(np.pad(jaw, 4), np.bartlett(11)[1:-1] / 5, mode="valid")
+    for i, level in enumerate(envelope):
+        t = (offset + 2 * i) / 60
+        yaw = .025 * math.sin(2.2 * t) + .009 * math.sin(.83 * t)
+        pitch = .012 * math.sin(3.6 * t) + .005 * math.sin(1.17 * t) + .016 * level
+        yield yaw, float(pitch), blink_at(t)
+
+
 def geometry():
     """Two indexed surfaces share a seam at the lips in the neutral pose."""
     import numpy as np
@@ -62,11 +106,8 @@ def render(ctx, image, rights, moves, offset, target):
         prog[field] = tuple(x/image.width for x in rights[field])
     ctx.enable(ctx.DEPTH_TEST)
     with target.open("xb") as raw:
-        for i,(jaw,rounded) in enumerate(moves):
-            t = offset/60+i/30
-            blink = math.exp(-(((t+1.1)%3.7-1.85)/.062)**2)
-            prog["pose"] = (.032*math.sin(2.2*t), .016*math.sin(3.6*t)+.019*jaw,
-                            float(jaw), float(rounded))
+        for (jaw, rounded), (yaw, pitch, blink) in zip(moves, head_poses(moves, offset), strict=True):
+            prog["pose"] = (yaw, pitch, float(jaw), float(rounded))
             prog["blink"] = blink
             frame.clear()
             for cavity in (True, False):
@@ -105,7 +146,7 @@ def animate(c, scenes, tl, rights, runtime, work, encoder):
                     raise ValueError("Presenter scenes limited to 30 seconds")
                 audio.setpos(cut["start_frame"]*800)
                 pcm = np.frombuffer(audio.readframes(count*800), dtype="<i2")
-                moves = controls(pcm, count)
+                moves = relief_controls(pcm, count)
                 raw = work/f"mesh{i}.rgb"
                 clip = work/f"portrait{i}.mp4"
                 render(ctx, image, rights, moves, cut["start_frame"], raw)

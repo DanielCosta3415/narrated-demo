@@ -51,7 +51,7 @@ if ($LASTEXITCODE) { throw 'Recibo inválido' }
 if ($LASTEXITCODE) { throw 'Falha na medição facial' }
 ~~~
 
-Omitir --lam-runtime conserva o controle nativo de fonemas. O parâmetro LAM exige LivePortrait e Kokoro original. A falha de um motor solicitado interrompe a produção. O perfil Qwen e o caminho de relevo continuam separados. O operador pode selecionar --portrait-batch 1 com menos memória disponível. Não há ajuste silencioso de motor ou voz. O ensaio histórico de 78,533 s usou outro roteiro local. Para exigir detecção em todas as poses, acrescente --require-all à chamada de face_qa.py. A aprovação da cobertura não comprova naturalidade.
+Sem --lam-runtime, Dora e Alex conservam os visemas do Kokoro e QwenClone usa o sinal da fala. Com LAM e LivePortrait, QwenClone segue o [alinhamento acústico](REFERENCIAS.md). QwenLab e relevo não aceitam LAM. A falha de um motor solicitado interrompe a produção. O operador pode selecionar --portrait-batch 1 com menos memória disponível. Não há ajuste silencioso de motor ou voz. O ensaio histórico de 78,533 s usou outro roteiro local. Para exigir detecção em todas as poses, acrescente --require-all à chamada de face_qa.py. A aprovação da cobertura não comprova naturalidade.
 
 ## Evidência curta e interpretação
 

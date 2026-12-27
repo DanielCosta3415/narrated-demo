@@ -1,4 +1,4 @@
-# Componentes de terceiros
+# Componentes de terceiros do Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters
 
 O código adaptado de Cutaway v0.2.0 mantém a licença e o copyright em `plugins/narrated-demo/skills/narrated-demo/scripts/cutaway/LICENSE`.
 
@@ -18,13 +18,13 @@ Kokoro e vetores Dora (`pf_dora`)/Alex (`pm_alex`) são baixados da release upst
 
 Documentação técnica não substitui parecer jurídico. Não prometemos direitos sobre pessoas, dados de treinamento ou uso indevido de vozes.
 
-## Componentes opcionais da prévia 3.0.0
+## Componentes opcionais do Studio 3.0.0
 
-A [triagem de 25 projetos](docs/research/REPOSITORY-INVENTORY.md) registra candidatos e referências históricas. Para auditar os arquivos locais usados pela prévia, consulte os seguintes registros.
+A [triagem de 25 projetos](docs/research/REPOSITORY-INVENTORY.md) registra candidatos e referências históricas. Para auditar os arquivos locais usados pelo Studio, consulte os seguintes registros.
 
-- O [laboratório de voz](experiments/voice/README.md) identifica Qwen3-TTS Base 0.6B, qwen-tts, PyTorch, torchaudio e a adaptação local do wrapper SoX. O [manifesto de pesos](experiments/voice/weights.json) e o [inventário do ambiente observado](experiments/voice/observed.txt) têm funções distintas. Consulte o [contrato de autorização](docs/PRESENTER.md) antes de fornecer voz ou retrato.
+- O [laboratório de voz](experiments/voice/README.md) identifica Qwen3-TTS Base 0.6B, qwen-tts, PyTorch, torchaudio e a adaptação local do wrapper SoX. O [manifesto de pesos](experiments/voice/weights.json) e o [inventário do ambiente observado](experiments/voice/observed.txt) têm funções distintas. Para produção com [QwenClone](studio/clone.py), consulte o [preparo de referências e o contrato de autorização](docs/REFERENCIAS.md) antes de fornecer voz ou retrato.
 - O modo de relevo usa [componentes gráficos](studio/graphics.json). O modo neural depende das [revisões de código e pesos do LivePortrait](studio/liveportrait.json). A [nota de procedência](docs/NEURAL.md) identifica as origens e a licença consultada.
-- O [preparo de modelos de movimento](tools/prepare_motion.py) distingue a conversão do LAM pela Myned AI para [animação](studio/lam.py), o Face Landmarker do MediaPipe para [avaliação](tools/face_qa.py) e o NVIDIA Audio2Face-3D Claire para um [ensaio separado](docs/A2F.md). O aceite de termos desse ensaio foi específico do operador.
+- O [preparo de modelos de movimento](tools/prepare_motion.py) distingue a conversão do LAM pela Myned AI para [animação](studio/lam.py), o Face Landmarker do MediaPipe para [preparo da foto](tools/prepare_photo.py) e [avaliação](tools/face_qa.py) e o NVIDIA Audio2Face-3D Claire para um [ensaio separado](docs/A2F.md). O aceite de termos desse ensaio foi específico do operador.
 
 Os hashes verificam a integridade dos arquivos. Confirme os termos de cada componente e dos respectivos pesos antes de usá-los ou redistribuí-los.
 

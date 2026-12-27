@@ -1,11 +1,14 @@
 # Guia da documentação e registro da auditoria
 
+Nome atual **Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters**. Os títulos e números das auditorias históricas permanecem vinculados às respectivas versões. A [arquitetura](ARQUITETURA.md) inclui agora mais quatro sequências sobre instalação e referências.
+
 Em 27/12/2026, a revisão partiu de `3b9c63d` (38 arquivos Markdown). O plugin distribuído continua na versão **2.0.0**. O **Studio 3.0.0** é uma prévia no checkout, com movimento facial **v7**. Para saber o que funciona em cada instalação, comece pelo [README](../README.md) e confira o [histórico de mudanças](../CHANGELOG.md).
 
 ## Onde conferir cada decisão
 
 | Quando consultar | Documentos e alcance |
 |---|---|
+| Preparar voz, foto e autorização | [Referências](REFERENCIAS.md), [resultados](STUDIO-RESULTADOS.md) e [12 mapas](ARQUITETURA.md) |
 | Integrar ao Codex em vários projetos | [Instalação por usuário e reversão](DESKTOP.md), [skill global](../desktop/narrated-demo/SKILL.md) |
 | Instalar e operar o plugin | [Operação](OPERACAO.md), [skill de instalação](../plugins/narrated-demo/skills/setup/SKILL.md) e [skill de produção](../plugins/narrated-demo/skills/narrated-demo/SKILL.md) |
 | Preparar e revisar uma captura | [Contratos](../plugins/narrated-demo/skills/narrated-demo/references/contracts.md), [Gravação](../plugins/narrated-demo/skills/narrated-demo/references/recording.md), [Narração](../plugins/narrated-demo/skills/narrated-demo/references/narration.md), [Qualidade da voz](../plugins/narrated-demo/skills/narrated-demo/references/voice-quality.md), [Validação](../plugins/narrated-demo/skills/narrated-demo/references/validation.md), [Diagnóstico](../plugins/narrated-demo/skills/narrated-demo/references/troubleshooting.md), [Licenças](../plugins/narrated-demo/skills/narrated-demo/references/licenses.md) |
@@ -37,6 +40,6 @@ A [CI](../.github/workflows/test.yml) confere o inventário sem reescrevê-lo. A
 
 ## Evidências e limites
 
-A revisão incluiu os guias das skills, os registros históricos e as instruções de laboratório. Os oito mapas passaram pela validação e renderização do Archify 3.4.0 e abriram em Chromium offline. O primeiro exemplo do Studio foi exercitado no Windows com Dora, dois slides e libx264, incluindo prévia, reaproveitamento da fala, entrega e verificação do recibo.
+A revisão incluiu os guias das skills, os registros históricos e as instruções de laboratório. Os oito mapas da primeira rodada passaram pela validação e renderização do Archify 3.4.0 e abriram em Chromium offline. O primeiro exemplo do Studio foi exercitado no Windows com Dora, dois slides e libx264, incluindo prévia, reaproveitamento da fala, entrega e verificação do recibo.
 
 O [verificador](../tools/check_docs.py) cobre links locais em linha e âncoras simples, manifestos, exemplos do plugin, referências de versão e correspondência de participantes, mensagens e coordenadas verticais de origem das setas entre JSON e HTML. A revisão humana continua necessária para interpretar os fluxos, avaliar o vídeo e conferir condições de uso antes de redistribuir. A auditoria documental não reavaliou URLs e licenças externas em tempo real nem repetiu os ensaios longos de GPU.

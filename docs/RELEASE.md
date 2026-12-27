@@ -2,11 +2,15 @@
 
 ## Escopo
 
-Distribuição Windows x64 do plugin, runtime local e pipeline de tutoriais PT-BR com Dora/Alex. Não é uma garantia de ausência de bugs nem uma certificação universal para todos os agentes e sistemas operacionais.
+Os critérios de publicação do plugin 2.0.0 cobrem a distribuição Windows x64, o runtime local e o fluxo de tutoriais em PT-BR com Dora e Alex.
+
+### Como identificar a prévia instalada?
+
+Na [instalação por usuário](DESKTOP.md) do **Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters**, o comando `info` indica `3.0.0-preview` e os caminhos ativos. O [instalador](../desktop/install.py) usa o SHA-256 do manifesto do código como identificador local em `release.txt`. Registre esse identificador separadamente do commit de origem e da tag pública `v2.0.0`. Atualizar a skill local não publica uma versão no GitHub.
 
 O [Studio 3.0.0](STUDIO.md) está em prévia no checkout. O [empacotador](../tools/package_release.py) obtém a versão do manifesto do plugin e inclui os arquivos rastreados de `HEAD`, inclusive o Studio quando presente. O nome do ZIP pode, portanto, repetir o da versão 2.0.0 com conteúdo diferente. Para inspeção local, use uma árvore limpa e `python tools/package_release.py --output PASTA_NOVA`. Preserve o ZIP e a tag históricos.
 
-O [workflow](../.github/workflows/test.yml) separa a conferência documental em Ubuntu do teste do runtime em Windows. Se o job do Windows tiver sido pulado, execute o despacho manual na revisão candidata. Esses jobs não exercitam o render neural em CUDA nem publicam uma release.
+O [workflow](../.github/workflows/test.yml) separa a conferência documental e os testes do lançador em Ubuntu do teste do runtime em Windows. Se o job do Windows tiver sido pulado, execute o despacho manual na revisão candidata. Esses jobs não exercitam o render neural em CUDA nem publicam uma release.
 
 ## Versão 2.0.0
 

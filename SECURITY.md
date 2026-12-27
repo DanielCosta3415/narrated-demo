@@ -12,7 +12,17 @@ Relate problemas sem dados sensíveis pela seção Issues do repositório. Não 
 
 ## Como proteger voz e foto no Studio 3.0.0?
 
-Na prévia do [Studio](docs/STUDIO.md), para clonar voz ou animar uma foto, mantenha a declaração local de autorização fora da pasta do projeto e indique seu caminho com `--grant`. O [controle de autorização](studio/consent.py) confere a finalidade `local-studio-render`, os indicadores de autorização e revogação, a validade com fuso horário e os hashes do projeto e dos insumos aplicáveis. Verifique a origem e o alcance da autorização com o responsável antes do uso.
+Na prévia do [Studio](docs/STUDIO.md), confirme a origem dos arquivos e a autorização para o tratamento pretendido antes de preparar [referências privadas](docs/REFERENCIAS.md). Escolha pastas locais novas, com acesso restrito, fora do Git e das pastas de instalação ou sincronização pública.
+
+| Etapa | Dados que precisam de proteção |
+|---|---|
+| `prepare-photo` | O recorte `portrait.png` e o perfil `photo.json` com coordenadas faciais e hash. |
+| `prepare-voice` | O trecho `reference.wav`, a transcrição em `voice.json` e as medições em `quality.json`. |
+| `draft` | Cópias das referências usadas e o arquivo `grant.json`, que inclui os perfis selecionados e os hashes do projeto e das mídias aplicáveis. |
+
+O [rascunho](studio/intake.py) exige uma pasta nova fora da pasta do projeto. Ele nasce expirado e com `authorized` igual a `false`. A preparação não identifica a pessoa nem concede permissão. Confirme a autorização com o responsável antes de ativar a declaração. Para clonar voz ou animar uma foto, indique a declaração com `--grant`. O [controle de autorização](studio/consent.py) confere a finalidade `local-studio-render`, os indicadores de autorização e revogação, a validade com fuso horário e os hashes aplicáveis. O resultado de `preflight` vale para os dados conferidos naquele momento.
+
+No [Codex Desktop](docs/DESKTOP.md), a skill é instalada por usuário e atende vários projetos. Use diretórios distintos por projeto. A desinstalação mantém o histórico, os ativos e os trabalhos locais. Inclua as cópias do rascunho na revisão de retenção, mesmo quando a produção for cancelada.
 
 Restrinja o acesso à declaração, foto, áudio de referência, transcrição, cenas e saídas. Proteja também as falas Kokoro preservadas com `--keep-speech`. O modo de clonagem rejeita essa opção e o reaproveitamento de falas. A verificação de integridade com `--verify` não comprova consentimento nem permissão de publicação. Uma revogação não apaga arquivos já gerados. Revise com o responsável a retenção de cópias e derivados. Veja o [guia do apresentador](docs/PRESENTER.md).
 

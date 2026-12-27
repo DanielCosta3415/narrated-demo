@@ -1,5 +1,7 @@
 # Ensaios de três e cinco minutos · histórico v4
 
+Para reproduzir um ensaio novo com retratos, prepare a [declaração por projeto](REFERENCIAS.md) e confira o [protocolo v7](MOVIMENTO-V7.md). Os resultados abaixo pertencem à v4.
+
 Consulte a [recalibração labial e os ensaios de três e cinco minutos da v7](MOVIMENTO-V7.md).
 
 Consulte os [resultados dos ensaios de três e cinco minutos com a v5](MOVIMENTO-V5.md#ensaios-de-três-e-cinco-minutos-com-movimento-v5).

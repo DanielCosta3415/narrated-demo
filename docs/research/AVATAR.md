@@ -1,6 +1,8 @@
 # Apresentador a partir de imagem e áudio • Guardian S03, M1
 
-> **Contexto histórico.** A recomendação de SadTalker (R20) pertence à triagem M1. Para a prévia 3.0.0, o [motor neural](../../studio/neural.py) usa LivePortrait em janelas de até 1.800 poses a 30 Hz. O [relato dos ensaios](../REALISMO.md) separa a contribuição do LAM da avaliação posterior com MediaPipe. A [calibração v7](../MOVIMENTO-V7.md) foi medida em dois retratos sintéticos. A generalização para outros rostos permanece em aberto.
+> **Contexto histórico.** A recomendação de SadTalker (R20) pertence à triagem M1. No Studio 3.0.0, o [motor neural](../../studio/neural.py) usa LivePortrait em janelas de até 1.800 poses a 30 Hz. O [relato dos ensaios](../REALISMO.md) separa a contribuição do LAM da avaliação posterior com MediaPipe. A [calibração v7](../MOVIMENTO-V7.md) foi medida em dois retratos sintéticos. A generalização para outros rostos permanece em aberto.
+
+> Para usar um retrato autorizado, siga o [preparo da foto](../REFERENCIAS.md) com `prepare-photo`. Em LivePortrait com LAM, [QwenClone usa o sinal acústico](../../studio/neural.py). Os visemas derivados de fonemas pertencem a Dora e Alex.
 
 **Resultado parcial para A00.** Priorizar um ensaio isolado com R20 em 256 px. Nenhum dos oito projetos está habilitado. A análise estática cobre os arquivos citados nas revisões fixadas nos links. Os cartões de modelos e documentos externos podem mudar. Os termos indicados descrevem as fontes consultadas, sem liberação jurídica automática de pesos, dados, dependências ou resultados. Não houve instalação, download de pesos, processamento de retratos nem medição de inferência.
 

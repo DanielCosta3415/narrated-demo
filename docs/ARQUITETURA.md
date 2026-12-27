@@ -1,5 +1,7 @@
 # Arquitetura local e mapas do Archify
 
+Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters · 12 diagramas de sequência. Para produzir com foto e áudio, siga os mapas de [preparação](REFERENCIAS.md) antes de consultar o de consentimento.
+
 [Início](../README.md) · [Operação do plugin](OPERACAO.md) · [Guia do Studio](STUDIO.md) · [Auditoria documental](DOCUMENTACAO.md)
 
 O plugin 2.0.0 grava ações no navegador. O Studio 3.0.0 em prévia aceita um projeto de cenas e reutiliza o runtime e funções do pipeline. As duas rotas produzem vídeo local, com contratos de entrega diferentes. GitHub Actions valida o repositório fora do caminho de produção dos vídeos.
@@ -12,10 +14,14 @@ Baixe o checkout e abra o HTML localmente. O JSON na mesma linha é a fonte edit
 |---|---|---|---|
 | Plugin | [Instalação](atlas/instalacao.html) | [JSON](atlas/instalacao.json) | O [instalador](../plugins/narrated-demo/installer/Install.ps1) valida a geração antes de trocar o ponteiro do runtime. |
 | Plugin | [Produção](atlas/producao.html) | [JSON](atlas/producao.json) | Cutaway registra a jornada. O pipeline renderiza e [delivery](../plugins/narrated-demo/skills/narrated-demo/scripts/delivery.py) ativa a geração conferida. |
+| Desktop | [Ativação por usuário](atlas/desktop.html) | [JSON](atlas/desktop.json) | O [instalador](../desktop/install.py) testa o pacote antes de trocar a skill. |
+| Referências | [Retrato](atlas/foto.html) | [JSON](atlas/foto.json) | O [preparador](../tools/prepare_photo.py) alinha a foto e calcula olhos e boca. |
+| Referências | [Áudio](atlas/audio.html) | [JSON](atlas/audio.json) | A [análise do WAV](../studio/voice_reference.py) qualifica o trecho e gera um perfil de voz. |
+| Referências | [Rascunho e autorização](atlas/projeto.html) | [JSON](atlas/projeto.json) | A [pré-verificação](../studio/intake.py) lê a decisão do operador antes da produção. |
 | Studio | [Composição híbrida](atlas/studio.html) | [JSON](atlas/studio.json) | A [CLI](../studio/__main__.py) prepara as cenas e a fala. A [composição](../studio/visual.py) usa slides, imagens, vídeo e apresentador opcional. |
 | Studio | [Consentimento](atlas/consentimento.html) | [JSON](atlas/consentimento.json) | A [verificação](../studio/consent.py) vincula declaração, projeto e insumos. A revogação detectada interrompe o processamento protegido. |
 | Studio | [Voz](atlas/voz.html) | [JSON](atlas/voz.json) | Escolha Kokoro ou [QwenClone](../studio/clone.py). O vetor fixo [QwenLab](../studio/synthetic.py) tem contrato experimental próprio e fica fora das duas rotas do diagrama. |
-| Studio | [Expressão facial](atlas/facial.html) | [JSON](atlas/facial.json) | Os [visemas](../studio/visemes.py) vêm do Kokoro temporizado. O [LAM](../studio/lam.py) opcional processa uma cópia da fala na CPU. |
+| Studio | [Expressão facial](atlas/facial.html) | [JSON](atlas/facial.json) | Os [visemas](../studio/visemes.py) vêm do Kokoro temporizado. O [LAM](../studio/lam.py) opcional processa uma cópia da fala na CPU e permite alinhamento acústico com QwenClone. |
 | Studio | [GPU e janelas](atlas/gpu.html) | [JSON](atlas/gpu.json) | O [coordenador](../studio/neural.py) divide cenas inteiras. O [processo CUDA](../studio/portrait_worker.py) executa LivePortrait e aplica o movimento v7. O mapa mostra a opção NVENC. |
 | Studio | [Verificação](atlas/qualidade.html) | [JSON](atlas/qualidade.json) | A CLI valida as trilhas e o recibo. [MediaPipe](../tools/face_qa.py) e a [verificação de duração](../tools/long_qa.py) são ensaios separados. |
 

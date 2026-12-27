@@ -3,7 +3,9 @@ name: setup
 description: Prepare the isolated Windows runtime for the Narrated Demo plugin when the user requests installation or repair.
 ---
 
-# Set up Narrated Demo
+# Set up Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters
+
+This setup installs the Windows runtime for the standalone `narrated-demo` plugin 2.0.0. Its maintenance commands manage that runtime only. A separate per-user Studio installation has its own assets and update history.
 
 Check Windows x64 and whether `%LOCALAPPDATA%/NarratedDemo/runtime/runtime.json` exists. Do not overwrite a working installation without diagnosing it.
 

@@ -8,7 +8,12 @@ Prepare normal-speed source spans. The lead hold covers preparatory speech and i
 
 Greeting and closing are authored units linked to an appropriate still frame; don't claim unseen implemented integrations. Short demo may omit during commentary. Reuse valid capture for revise-narration, but regenerate affected captions, sync and QA.
 
-Check grammatical agreement in both narration and captions: Dora closes with “Obrigada por acompanhar”; Alex closes with “Obrigado por acompanhar”. Changing the narrator requires reviewing these authored phrases, not only switching the voice profile.
+Check the speaker's name and grammatical agreement in both `text_display` and `text_tts`. Switching profiles leaves authored words unchanged.
+
+| Profile | Introduction | Closing |
+|---|---|---|
+| Dora | Olá, o meu nome é Dora… | Obrigada por acompanhar. |
+| Alex | Olá, o meu nome é Alex… | Obrigado por acompanhar. |
 
 ## How do I check the last action?
 

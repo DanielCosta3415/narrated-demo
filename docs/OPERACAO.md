@@ -2,7 +2,26 @@
 
 [Início](../README.md) · [Fluxos](ARQUITETURA.md) · [Validação](VALIDATION.md)
 
-Este roteiro usa o plugin 2.0.0 em Windows x64 e identifica a entrega por `active.json`. Para a prévia 3.0.0, siga o [guia do Studio](STUDIO.md). O Studio grava `receipt.json` e aceita `python -m studio --verify PASTA` na raiz do checkout.
+## Qual instalação estou usando?
+
+O **Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters** oferece dois fluxos locais no Windows. Escolha pelo tipo de entrega.
+
+| Objetivo | Entrada | Conferência |
+|---|---|---|
+| Capturar um tutorial com o plugin 2.0.0 | Autoteste abaixo ou `self-test` no [Codex Desktop](DESKTOP.md) | Leia `active.json` em cada pasta de voz e confira a geração selecionada. |
+| Produzir cenas com a prévia 3.0.0 | [Studio](STUDIO.md) ou comando `studio` do lançador | Confira `receipt.json` com `python -m studio --verify PASTA` no checkout ou `verify PASTA` no lançador. |
+
+Se a skill já estiver instalada para sua conta, consulte os caminhos ativos antes de diagnosticar ou reparar. No PowerShell, com Python 3.12 ou superior, execute a partir de qualquer projeto.
+
+```powershell
+$nd = "$HOME/.agents/skills/narrated-demo/run.py"
+python -I -B $nd info
+if ($LASTEXITCODE) { throw 'Verifique a instalação por usuário' }
+python -I -B $nd doctor
+if ($LASTEXITCODE) { throw 'Confira o componente indicado no diagnóstico' }
+```
+
+O diagnóstico global inclui LAM, NVENC e MediaPipe. O autoteste do plugin abaixo usa o runtime da instalação autônoma. Para usar o runtime global, substitua a variável `$arquivo` pelo caminho `runtime` indicado em `info` e `$app` pelo subdiretório `app` do caminho `plugin` da mesma saída.
 
 ## Como testar sem acessar um aplicativo real?
 

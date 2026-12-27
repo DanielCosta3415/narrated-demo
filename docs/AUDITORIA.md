@@ -1,5 +1,7 @@
 # Auditoria consultiva de Narrated Demo 1.0.0
 
+A auditoria abaixo preserva a base 1.0.0. Para o Narrated Demo Studio atual, consulte a [auditoria documental](DOCUMENTACAO.md) e a [arquitetura](ARQUITETURA.md).
+
 > Histórico da versão 1.0.0. Os achados, exemplos e limites abaixo descrevem a base anterior às mudanças. Consulte a [correções da versão 2.0.0](CORRECOES.md) e a [auditoria documental atual](DOCUMENTACAO.md).
 
 [Início](../README.md) · [Arquitetura](ARQUITETURA.md) · [132 capacidades](COBERTURA.md) · [Inventário histórico](inventario-v1.csv) · [Resultados históricos](VALIDATION.md)

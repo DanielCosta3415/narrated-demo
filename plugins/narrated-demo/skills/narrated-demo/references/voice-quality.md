@@ -1,6 +1,6 @@
 # Local voice quality
 
-The [voice profiles](../assets/voices.json) used by [pipeline.py](../scripts/pipeline.py) specify Kokoro ONNX 0.6.1, model v1.0, Dora pf_dora and Alex pm_alex, pt-br, speed1, trimFalse, sentence_pause0/clause_pause0. Zero configured pauses does not remove natural pauses. Faber is excluded from automatic choice. Profile preference approval is not full-video approval.
+The [voice profiles](../assets/voices.json) used by [pipeline.py](../scripts/pipeline.py) pair Dora with `pf_dora` and Alex with `pm_alex`. Both use Kokoro ONNX 0.6.1 and model v1.0 with `lang=pt-br`, `speed=1`, `trim=false`, `sentence_pause=0` and `clause_pause=0`. Natural pauses may still occur. Faber is excluded from automatic choice. The recorded preference covers the sample tone and pronunciation only. Review each final video separately.
 
 Model files remain external; expected SHA256 is in assets/voices.json. Inspect model/runtime versions and speaker availability; do not silently replace. Generate new comparable samples only on material profile/model change or user request. Native waveform plus processed audio duration measured, no phoneme-edge trim, crossfaded speech or header-only resampling.
 

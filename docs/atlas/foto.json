@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Retrato · Da imagem ao perfil",
+    "output": "foto.html"
+  },
+  "participants": [
+    {
+      "id": "p0",
+      "label": "Autor",
+      "type": "frontend"
+    },
+    {
+      "id": "p1",
+      "label": "prepare-photo",
+      "type": "backend"
+    },
+    {
+      "id": "p2",
+      "label": "MediaPipe",
+      "type": "backend"
+    },
+    {
+      "id": "p3",
+      "label": "Recorte",
+      "type": "backend"
+    },
+    {
+      "id": "p4",
+      "label": "Pasta privada",
+      "type": "database"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m0",
+      "from": "p0",
+      "to": "p1",
+      "y": 170,
+      "label": "Seleciona JPEG ou PNG autorizado"
+    },
+    {
+      "id": "m1",
+      "from": "p1",
+      "to": "p0",
+      "y": 255,
+      "label": "Rejeita tamanho ou formato inválido"
+    },
+    {
+      "id": "m2",
+      "from": "p1",
+      "to": "p2",
+      "y": 340,
+      "label": "Aplica EXIF e envia imagem RGB"
+    },
+    {
+      "id": "m3",
+      "from": "p2",
+      "to": "p1",
+      "y": 425,
+      "label": "Entrega marcas de um rosto"
+    },
+    {
+      "id": "m4",
+      "from": "p1",
+      "to": "p0",
+      "y": 510,
+      "label": "Interrompe com zero ou vários"
+    },
+    {
+      "id": "m5",
+      "from": "p1",
+      "to": "p3",
+      "y": 595,
+      "label": "Calcula quadrado e escala"
+    },
+    {
+      "id": "m6",
+      "from": "p3",
+      "to": "p1",
+      "y": 680,
+      "label": "Devolve olhos e boca em pixels"
+    },
+    {
+      "id": "m7",
+      "from": "p1",
+      "to": "p4",
+      "y": 765,
+      "label": "Grava PNG e perfil com hash"
+    },
+    {
+      "id": "m8",
+      "from": "p4",
+      "to": "p0",
+      "y": 850,
+      "label": "Entrega perfil sem autorização"
+    }
+  ]
+}

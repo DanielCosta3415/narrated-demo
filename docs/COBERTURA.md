@@ -1,5 +1,7 @@
 # Cobertura Guardian v3
 
+Esta matriz registra a cobertura daquela auditoria. Os critérios de captura, slides e apresentador do Studio estão nos [requisitos da prévia](architecture/REQUIREMENTS.md).
+
 > Histórico da versão 1.0.0. Os achados, exemplos e limites abaixo descrevem a base anterior às mudanças. Consulte a [correções da versão 2.0.0](CORRECOES.md) e a [auditoria documental atual](DOCUMENTACAO.md).
 
 [Auditoria](AUDITORIA.md) · Escopo da base antes das edições. Atendido significa evidência para o uso local delimitado. Parcial indica controle incompleto. N/A exclui uma responsabilidade ausente neste produto. A00 responde pela classificação de todos os IDs. S16 e S18 contribuíram com inspeções de captura e contratos. G01 fez revisão amostral. A matriz não é uma nota de qualidade.

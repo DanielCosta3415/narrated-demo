@@ -38,21 +38,21 @@
       "from": "p0",
       "to": "p1",
       "y": 170,
-      "label": "Seleciona Kokoro e LivePortrait"
+      "label": "Seleciona LivePortrait e voz"
     },
     {
       "id": "m1",
       "from": "p1",
       "to": "p0",
       "y": 255,
-      "label": "Recusa LAM sem ambos"
+      "label": "LAM aceita Kokoro ou QwenClone"
     },
     {
       "id": "m2",
       "from": "p1",
       "to": "p2",
       "y": 340,
-      "label": "Passa tempos por cena"
+      "label": "Kokoro envia tempos por cena"
     },
     {
       "id": "m3",
@@ -73,7 +73,7 @@
       "from": "p3",
       "to": "p4",
       "y": 595,
-      "label": "Modula mandíbula e projeção"
+      "label": "Qwen usa sinais sem visemas"
     },
     {
       "id": "m6",

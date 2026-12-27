@@ -40,6 +40,9 @@ class Desktop(unittest.TestCase):
         with patch.object(install.subprocess, "run") as doctor:
             install.activate(self.candidate())
             release = run.verify(self.active)
+            from tools import check_docs
+            with patch.object(check_docs, "ROOT", release):
+                check_docs.check_links()
             previous = install.archive()
             self.assertFalse(self.active.exists())
             install.activate(previous)
@@ -89,6 +92,26 @@ class Desktop(unittest.TestCase):
             config.write_text(json.dumps(dict(output_dir="video", ffmpeg="other.exe")), encoding="utf8")
             with self.assertRaises(ValueError):
                 run.check_config(config, {"ffmpeg": str(self.dir/"ffmpeg.exe")})
+
+    def test_global_reference_tools(self):
+        for args in (["prepare-voice", "ref.wav", "--transcript", "speech.txt", "--out", "voice"],
+                     ["prepare-photo", "ref.jpg", "--framing", "wide", "--out", "photo"],
+                     ["draft", "job.json", "--out", "private", "--photo", "photo.json"],
+                     ["preflight", "job.json", "--grant", "grant.json"],
+                     ["compare-claire", "previous", "--model", "claire.onnx", "--out", "report.json"]):
+            with self.subTest(args=args), patch.object(sys, "argv", ["nd", *args]), \
+                    patch.object(run, "verify", return_value=self.dir), \
+                    patch.object(run, "RUNTIME", self.dir/"runtime.json"), \
+                    patch.object(run.subprocess, "run") as call:
+                run.RUNTIME.write_text('{"browsers":"browser","ffmpeg":"ffmpeg.exe"}')
+                run.main()
+                command = list(map(str, call.call_args.args[0]))
+                self.assertEqual(call.call_args.kwargs["cwd"], self.dir)
+                self.assertIn(str(Path(args[1]).absolute()), command)
+                if args[0] == "prepare-photo":
+                    self.assertIn("wide", command)
+                    self.assertIn(str(run.MP/"face_landmarker.task"), command)
+                self.assertNotIn("--authorize", command)
 
     def test_reserved_output(self):
         with patch.object(sys, "argv", ["nd", "self-test", str(self.active)]):
