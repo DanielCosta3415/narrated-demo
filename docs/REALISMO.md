@@ -1,5 +1,7 @@
 # Studio 3.0.0 · Realismo facial e produção prolongada
 
+Veja a [calibração do arredondamento dos lábios e das expressões na v5](MOVIMENTO-V5.md).
+
 Consulte os [ensaios de três e cinco minutos com movimento v4](ENSAIOS-LONGOS.md).
 
 Prévia Windows local de 26 de dezembro de 2026. Este documento atualiza os limites e os controles descritos no [histórico](NEURAL.md). Não houve publicação ou mudança na versão distribuída.

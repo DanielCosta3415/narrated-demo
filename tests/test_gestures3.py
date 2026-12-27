@@ -7,6 +7,40 @@ from studio import __main__ as core
 
 
 class GestureTests(unittest.TestCase):
+    def test_selective_projection(self):
+        for seed,limit in ((4051,.0112),(8093,.0118)):
+            values = [worker.projection(.5,i/100,seed) for i in range(101)]
+            self.assertEqual(values,sorted(values))
+            self.assertAlmostEqual(values[-1],limit)
+            self.assertEqual(worker.projection(0,1,seed),0)
+            for i in range(35):
+                self.assertAlmostEqual(values[i],i/100*.010)
+        self.assertGreater(worker.projection(.3,.7,8093),worker.projection(.3,.7,4051))
+
+    def test_isolated_peak_and_contact(self):
+        weak = [[0,.4,0],[1/30,.4,.34],[2/30,.4,0]]
+        neural.settle(weak)
+        self.assertAlmostEqual(weak[1][2],.58*.34)
+        track = [[i/30,.4,r] for i,r in enumerate((0.,1.,0.,0.,1.))]
+        track[3][1] = 0.
+        neural.settle(track)
+        self.assertAlmostEqual(track[1][2],.84)
+        self.assertEqual(track[3][1:],[0.,0.])
+        self.assertEqual(track[4][1:],[.4,1.])
+        for pose in track:
+            self.assertAlmostEqual(pose[1],.4 if pose[0]!=3/30 else 0.)
+
+    def test_blink_coupling_does_not_move_lips(self):
+        for seed in (4051,8093):
+            for t in (0.,60.,120.,180.,240.,300.):
+                a,b = [worker.expression(t,.5,.8,1,x,seed) for x in (0.,1.)]
+                for i in (1,2):
+                    self.assertLess(abs(b[i][1]),abs(a[i][1]))
+                for i in (3,7):
+                    self.assertAlmostEqual(b[i][1]-a[i][1],-.00035)
+                for i in (17,20):
+                    self.assertEqual(a[i],b[i])
+
     def test_projection_and_rest(self):
         pose = worker.expression
         for jaw in (.2,.7):

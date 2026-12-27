@@ -91,24 +91,33 @@ def motion(t, jaw, seed=0):
     return blink,pitch,yaw,roll
 
 
+def projection(jaw, rounding, seed):
+    """Boost strong vowel targets only. LAM alone contributes at most .34."""
+    u = min(1.,max(0.,(rounding-.34)/.46))
+    gain = .0018 if seed == 8093 else .0012
+    return min(1.,jaw*9.)*rounding*(.010+gain*u*u*(3-2*u))
+
+
 def expression(t, jaw, rounding, emphasis, blink, seed):
     """Small canonical displacements, calibrated for frontal portraits.
     See LivePortrait gradio_pipeline.py (MIT), license in the verified runtime.
     """
     d = [[0.,0.,0.] for _ in range(21)]
     # Leave /p b m/ and rest intact. Depth is independent of jaw aperture.
-    push = min(1.,jaw*9.)*rounding
-    d[20][2] = .010*push
-    d[17][2] = -.010*push
+    push = projection(jaw,rounding,seed)
+    d[20][2] = push
+    d[17][2] = -push
     phase = (seed%113)/19.
     focus,vertical = fixation(t,seed)
     gaze = .0022*focus*(1-blink)
     for eye in (11,15):
         d[eye][0] = gaze
         d[eye][1] = .0015*vertical*(1-blink)
-    brow = .0026*emphasis + .00055*math.sin(t*1.41+phase)
-    d[1][1],d[2][1] = brow*(1+.15*focus),-brow*(1-.15*focus)
-    d[3][1] = d[7][1] = -.0009*emphasis
+    # Relax the brow during blinks and let the cheeks follow the eyelids.
+    brow = (.0026*emphasis + .00055*math.sin(t*1.41+phase))*(1-.38*blink)
+    bias = .15*focus + .09*math.sin(.91*t+phase)
+    d[1][1],d[2][1] = brow*(1+bias),-brow*(1-bias)
+    d[3][1] = d[7][1] = -.0009*emphasis-.00035*blink
     return d
 
 

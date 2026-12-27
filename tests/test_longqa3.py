@@ -74,6 +74,9 @@ class LongQA(unittest.TestCase):
             qa.coverage(doc,tl,180)
 
     def test_inconsistent_pose_or_motion(self):
+        doc,tl,_ = fixture(300)
+        tl["neural"]["motion"]["version"] = 5
+        self.assertEqual(qa.coverage(doc,tl,300)[1],9000)
         for key,value in (("version",3),("batch",3),("windows",4)):
             doc,tl,_ = fixture(300)
             tl["neural"]["motion"][key] = value

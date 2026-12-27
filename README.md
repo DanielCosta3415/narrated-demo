@@ -1,5 +1,7 @@
 # Narrated Demo
 
+Veja a [calibração do arredondamento dos lábios e das expressões na v5](docs/MOVIMENTO-V5.md).
+
 Consulte os [ensaios de três e cinco minutos com movimento v4](docs/ENSAIOS-LONGOS.md).
 
 Na prévia 3.0.0, [realismo facial, LAM e medição com MediaPipe](docs/REALISMO.md) estão disponíveis para os perfis originais da Dora e do Alex.

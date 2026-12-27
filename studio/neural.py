@@ -101,7 +101,10 @@ def settle(poses):
             continue
         # Keep the peak of a short, isolated vowel and leave all timestamps intact.
         if min(left[0],right[0]) > 0:
-            for k,alpha in enumerate((.16,.21)):
+            # Preserve narrow /o/ and /u/ peaks without amplifying weak LAM noise.
+            peak = max(0.,center[1]-max(left[1],right[1]))
+            peak *= min(1.,max(0.,(center[1]-.34)/.46))
+            for k,alpha in enumerate((.16,.21-.13*peak)):
                 poses[i][k+1] = (1-2*alpha)*center[k]+alpha*(left[k]+right[k])
 
 
@@ -168,7 +171,7 @@ def animate(c, scenes, tl, rights, lab, work, encoder, packages,
         metrics[key] = reduce_metric(r[key] for r in records)
     manifest = json.loads(Path(__file__).with_name("liveportrait.json").read_text())
     tl["neural"] = dict(code=manifest["code"],weights=manifest["weights"],metrics=metrics,
-                        motion=dict(version=4,seed=seed,batch=batch,windows=len(records)))
+                        motion=dict(version=5,seed=seed,batch=batch,windows=len(records)))
     if reports:
         tl["neural"]["lam"] = reports
     if any("visemes" in cut for cut in tl["cuts"]):
@@ -210,7 +213,7 @@ def verify_track(doc, tl):
         motion = tl["neural"]["motion"]
         if (type(motion) is not dict or set(motion) != {"version","seed","batch","windows"}
                 or any(type(v) is not int for v in motion.values())
-                or motion["version"] not in (2,3,4) or motion["batch"] not in (1,2,3)
+                or motion["version"] not in (2,3,4,5) or motion["batch"] not in (1,2,3)
                 or motion["seed"] != (4051 if doc["voice"]=="Dora" else 8093)
                 or motion["windows"] != len(list(windows([range(n) for n in counts])))):
             raise ValueError("Invalid neural motion manifest")

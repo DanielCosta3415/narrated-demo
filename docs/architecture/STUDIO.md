@@ -1,5 +1,7 @@
 # Studio 3.0.0 em desenvolvimento
 
+Veja a [calibração do arredondamento dos lábios e das expressões na v5](../MOVIMENTO-V5.md).
+
 Consulte os [ensaios de três e cinco minutos com movimento v4](../ENSAIOS-LONGOS.md).
 
 ## Auditoria e contexto
