@@ -97,10 +97,60 @@ class GestureTests(unittest.TestCase):
 
     def test_sparse_accents(self):
         track = [[i/30,.7 if i in (8,20,44) else 0.,0.] for i in range(55)]
-        neural.accents(track)
+        neural.accents(track,[p[1]/10 for p in track])
         self.assertGreater(track[6][3],.6)
         self.assertLess(track[18][3],.02)
         self.assertGreater(track[42][3],.6)
+
+    def test_speech_drives_brow_then_head(self):
+        original = [[59+i/30,.46,.35] for i in range(61)]
+        track = [p.copy() for p in original]
+        levels = [.005]*61
+        levels[30] = .09
+        neural.accents(track,levels)
+        self.assertEqual([p[:3] for p in track],original)
+        brow,nod = [[p[j] for p in track] for j in (3,4)]
+        self.assertLess(brow.index(max(brow)),30)
+        self.assertGreater(nod.index(max(nod)),30)
+        for curve in (brow,nod):
+            self.assertTrue(all(0 <= x <= 1 for x in curve))
+            self.assertLess(max(abs(x-y) for x,y in zip(curve,curve[1:])),.3)
+        # An identical jaw sequence with steady intensity should not nod.
+        neural.accents(original,[.08]*61)
+        self.assertTrue(all(p[3:]==[0.,0.] for p in original))
+
+    def test_silence_contact_and_mismatched_levels(self):
+        for jaw,level in ((0.,.09),(.7,.001),(.7,0.)):
+            track = [[i/30,jaw,.1] for i in range(31)]
+            neural.accents(track,[level if i==15 else 0 for i in range(31)])
+            self.assertTrue(all(p[3:]==[0.,0.] for p in track))
+        with self.assertRaises(ValueError):
+            neural.accents([[0.,.4,0.]],[])
+
+    def test_event_specific_blink_width(self):
+        for seed in (4051,8093):
+            centers = worker.schedule(seed)[0][:12]
+            self.assertTrue(all(worker.blink_at(t,seed)==1 for t in centers))
+            tail = [worker.blink_at(t+.08,seed) for t in centers]
+            self.assertGreater(max(tail)-min(tail),.05)
+            for t in centers:
+                self.assertLess(worker.blink_at(t-.08,seed),worker.blink_at(t+.08,seed))
+
+    def test_absence_resets_refractory_interval(self):
+        for gap in (0.,.5,.6,1.):
+            poses = [[i/30+(gap if i>=30 else 0.),.5,0.] for i in range(60)]
+            levels = [0.]*60
+            levels[25],levels[34] = .06,.03
+            neural.accents(poses,levels)
+            self.assertEqual(poses[36][4]>.5,gap>0.)
+
+    def test_composed_rotation_on_five_minute_clock(self):
+        poses = [[i/30,.7,0.] for i in range(9000)]
+        neural.accents(poses,[.06 if i%30==0 else 0. for i in range(9000)])
+        for seed in (4051,8093):
+            rotations = [worker.performance(t,jaw,seed,b,n)[1:] for t,jaw,_,b,n in poses]
+            self.assertLess(max(abs(x-y) for a,b in zip(rotations,rotations[1:])
+                                for x,y in zip(a,b)),.30)
 
     def test_lam_requires_neural_and_original(self):
         for voice,engine in (("Dora","relief"),("QwenClone","liveportrait")):

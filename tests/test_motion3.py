@@ -57,10 +57,10 @@ class MotionProof(unittest.TestCase):
                 speech=[dict(id="one",start_sample=4800,samples=12000)],
                 cuts=[dict(start_frame=0,end_frame=90,visemes=[[0,1200,"closed"]],
                            portrait=dict(engine="liveportrait",fps=30,width=512,height=512,frames=45))])
-        for version in (2,3,4,5):
+        for version in (2,3,4,5,6):
             motion["version"]=version
             neural.verify_track(doc,tl)
-        motion["version"]=6
+        motion["version"]=7
         with self.assertRaises(ValueError):
             neural.verify_track(doc,tl)
         motion["version"]=5

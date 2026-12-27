@@ -1,5 +1,7 @@
 # Narrated Demo
 
+Consulte a [prévia v6 de microexpressões e gestos guiados pela fala](docs/MOVIMENTO-V6.md).
+
 Veja a [calibração do arredondamento dos lábios e das expressões na v5](docs/MOVIMENTO-V5.md).
 
 Consulte os [ensaios de três e cinco minutos com movimento v4](docs/ENSAIOS-LONGOS.md).

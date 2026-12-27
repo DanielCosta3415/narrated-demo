@@ -21,7 +21,7 @@ LIMIT = 3600
 WINDOW = 1800
 
 
-def _poses(samples, count, offset):
+def _poses(samples, count, offset, levels=None):
     import numpy as np
     if not 1 <= count <= LIMIT:
         raise ValueError("Neural scenes are limited to 60 seconds")
@@ -31,6 +31,8 @@ def _poses(samples, count, offset):
     if count % 2:
         raw = np.pad(raw, (0,800))
     rms = np.sqrt(np.mean(raw.reshape(-1,1600)**2, axis=1))
+    if levels is not None:
+        levels.extend(rms.tolist())
     result = []
     for i, (jaw, rounding) in enumerate(moves):
         level = min(1., float(rms[i])/.015)
@@ -79,16 +81,46 @@ def windows(poses):
         yield start,len(poses)
 
 
-def accents(poses):
-    """Sparse syllable emphasis with a refractory period, not a jaw follower."""
+def accents(poses, levels):
+    """Select prominent syllables across contiguous scenes, before GPU batching."""
+    if len(poses) != len(levels):
+        raise ValueError("Missing speech levels")
+    start = 0
+    for i in range(1,len(poses)):
+        # Odd-length scenes can shorten the last step but never lengthen it.
+        if poses[i][0]-poses[i-1][0] > 1/30+1e-8:
+            _accent_run(poses[start:i],levels[start:i])
+            start = i
+    _accent_run(poses[start:],levels[start:])
+
+
+def _accent_run(poses, levels):
     peaks = []
-    for i in range(2,len(poses)-2):
-        jaw = poses[i][1]
-        if jaw > .45 and (not peaks or i-peaks[-1][0] >= 30) and (
-                jaw >= max(p[1] for p in poses[i-2:i+3])):
-            peaks.append((i,jaw))
-    for i,pose in enumerate(poses):
-        pose.append(max((w*math.exp(-((i-j+2)/6)**2) for j,w in peaks if abs(i-j)<25),default=0.))
+    for i,(pose,level) in enumerate(zip(poses,levels)):
+        t,jaw,_ = pose
+        if jaw < .16 or level < .012:
+            continue
+        neighbors = [levels[j] for j in range(max(0,i-9),min(len(poses),i+10))
+                     if abs(poses[j][0]-t) < .31]
+        contrast = 1-sum(neighbors)/(len(neighbors)*level)
+        if level < max(neighbors) or contrast < .18:
+            continue
+        weight = min(1.,(.32+.88*contrast)*min(1.,level/.055))
+        if peaks and t-peaks[-1][0] < .94:
+            if weight <= peaks[-1][1]:
+                continue
+            peaks.pop()
+        peaks.append((t,weight))
+    for pose in poses:
+        t = pose[0]
+        brow = nod = 0.
+        for center,weight in peaks:
+            dt = t-center
+            if abs(dt) < .65:
+                # The brow anticipates speech. The head follows, then settles.
+                brow = max(brow,weight*math.exp(-((dt+.085)/(.11 if dt < -.085 else .19))**2))
+                nod = max(nod,weight*math.exp(-((dt-.075)/.16)**2))
+        pose.extend((brow,nod))
 
 
 def settle(poses):
@@ -115,7 +147,7 @@ def animate(c, scenes, tl, rights, lab, work, encoder, packages,
     plain_local(packages/"torch", directory=True)
     jobs = [(i,s,cut) for i,(s,cut) in enumerate(zip(scenes,tl["cuts"],strict=True))
             if "presenter" in s]
-    poses, reports = [], []
+    poses, reports, levels = [], [], []
     seed = 4051 if c["voice"]=="Dora" else 8093
     driver = None
     if lam_runtime is not None:
@@ -127,7 +159,7 @@ def animate(c, scenes, tl, rights, lab, work, encoder, packages,
         for index,scene,cut in jobs:
             audio.setpos(cut["start_frame"]*800)
             pcm = np.frombuffer(audio.readframes(scene["frames"]*800),dtype="<i2")
-            track = _poses(pcm,scene["frames"],cut["start_frame"])
+            track = _poses(pcm,scene["frames"],cut["start_frame"],levels)
             if "visemes" in cut:
                 speech = tl["speech"][index]
                 visemes.validate(cut["visemes"],speech["samples"])
@@ -135,11 +167,11 @@ def animate(c, scenes, tl, rights, lab, work, encoder, packages,
             if driver is not None:
                 reports.append(driver.apply(pcm,track))
             settle(track)
-            accents(track)
             poses.append(track)
     del driver
     if not poses or tl["frames"] > 18000:
         raise ValueError("Invalid presentation duration")
+    accents([p for track in poses for p in track],levels)
     with Image.open(BytesIO(rights["photo"]), formats=["PNG"]) as photo:
         source = photo.convert("RGB").resize((256,256),Image.Resampling.LANCZOS).tobytes()
     dll = _vclibs()
@@ -171,7 +203,7 @@ def animate(c, scenes, tl, rights, lab, work, encoder, packages,
         metrics[key] = reduce_metric(r[key] for r in records)
     manifest = json.loads(Path(__file__).with_name("liveportrait.json").read_text())
     tl["neural"] = dict(code=manifest["code"],weights=manifest["weights"],metrics=metrics,
-                        motion=dict(version=5,seed=seed,batch=batch,windows=len(records)))
+                        motion=dict(version=6,seed=seed,batch=batch,windows=len(records)))
     if reports:
         tl["neural"]["lam"] = reports
     if any("visemes" in cut for cut in tl["cuts"]):
@@ -213,7 +245,7 @@ def verify_track(doc, tl):
         motion = tl["neural"]["motion"]
         if (type(motion) is not dict or set(motion) != {"version","seed","batch","windows"}
                 or any(type(v) is not int for v in motion.values())
-                or motion["version"] not in (2,3,4,5) or motion["batch"] not in (1,2,3)
+                or motion["version"] not in (2,3,4,5,6) or motion["batch"] not in (1,2,3)
                 or motion["seed"] != (4051 if doc["voice"]=="Dora" else 8093)
                 or motion["windows"] != len(list(windows([range(n) for n in counts])))):
             raise ValueError("Invalid neural motion manifest")

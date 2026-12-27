@@ -67,7 +67,9 @@ def schedule(seed):
 def blink_at(t, seed):
     blinks,_,_ = schedule(seed)
     center = blinks[bisect_right(blinks,t-.5)]
-    return math.exp(-((t-center)/(.054 if t < center else .097))**2)
+    # Change duration per event without resampling a clock at a scene boundary.
+    width = 1+.14*math.sin(center*2.37+seed)
+    return math.exp(-((t-center)/(width*(.054 if t < center else .097)))**2)
 
 
 def fixation(t, seed, lag=0., span=.12):
@@ -85,10 +87,15 @@ def fixation(t, seed, lag=0., span=.12):
 def motion(t, jaw, seed=0):
     blink = blink_at(t,seed)
     x,y = fixation(t,seed,.12,.68)
-    pitch = .26*math.sin(2.8*t)+.18*math.sin(4.7*t)+.12*jaw+.54*y+.22*blink
-    yaw = .46*math.sin(1.62*t)+.21*math.sin(2.47*t)+1.04*x
+    pitch = .19*math.sin(2.8*t)+.09*math.sin(4.7*t)+.06*jaw+.54*y+.16*blink
+    yaw = .33*math.sin(1.62*t)+.16*math.sin(2.47*t)+1.04*x
     roll = .23*math.sin(1.31*t)+.14*math.sin(2.23*t)-.23*x
     return blink,pitch,yaw,roll
+
+
+def performance(t, jaw, seed, accent, nod):
+    blink,pitch,yaw,roll = motion(t,jaw,seed)
+    return blink,pitch+.69*nod-.22*accent,yaw,roll+.12*nod
 
 
 def projection(jaw, rounding, seed):
@@ -109,13 +116,15 @@ def expression(t, jaw, rounding, emphasis, blink, seed):
     d[17][2] = -push
     phase = (seed%113)/19.
     focus,vertical = fixation(t,seed)
+    # Small settling drift within each fixation, gated by eyelid closure.
+    focus += .055*math.sin(5.3*t+phase)*min(1.,abs(focus)*4)
     gaze = .0022*focus*(1-blink)
     for eye in (11,15):
         d[eye][0] = gaze
         d[eye][1] = .0015*vertical*(1-blink)
     # Relax the brow during blinks and let the cheeks follow the eyelids.
-    brow = (.0026*emphasis + .00055*math.sin(t*1.41+phase))*(1-.38*blink)
-    bias = .15*focus + .09*math.sin(.91*t+phase)
+    brow = (.0034*emphasis + .00032*math.sin(t*1.41+phase))*(1-.38*blink)
+    bias = .15*focus + .17*math.sin(.91*t+phase)
     d[1][1],d[2][1] = brow*(1+bias),-brow*(1-bias)
     d[3][1] = d[7][1] = -.0009*emphasis-.00035*blink
     return d
@@ -206,10 +215,10 @@ def infer(request):
             with Path(f"frames{scene}.rgb").open("xb") as out:
                 for first in range(0,len(poses),batch):
                     targets = []
-                    for t,jaw,rounding,accent in poses[first:first+batch]:
-                        check(0 <= t <= 300 and all(0 <= x <= 1.001 for x in (jaw,rounding,accent)))
-                        blink,pitch,yaw,roll = motion(t,jaw,seed)
-                        points = transform(pitch+.48*accent,yaw,roll)
+                    for t,jaw,rounding,accent,nod in poses[first:first+batch]:
+                        check(0 <= t <= 300 and all(0 <= x <= 1.001 for x in (jaw,rounding,accent,nod)))
+                        blink,pitch,yaw,roll = performance(t,jaw,seed,accent,nod)
+                        points = transform(pitch,yaw,roll)
                         points += delta(lips,[.015,.015+.41*jaw*(1-.12*rounding)]) - rest
                         points += delta(eyes,[.32,.32,.32*(1.-blink)]) - awake
                         points += source.new_tensor(expression(t,jaw,rounding,accent,blink,seed))*info["scale"].reshape(1,1,1)

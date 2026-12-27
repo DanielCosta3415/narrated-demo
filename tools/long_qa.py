@@ -45,7 +45,7 @@ def validate_duration(qa, seconds):
 def coverage(doc, tl, seconds):
     neural = tl["neural"]
     motion = neural["motion"]
-    check(motion["version"] in (4,5) and motion["batch"] == 2
+    check(motion["version"] in (4,5,6) and motion["batch"] == 2
           and neural["alignment"] == "kokoro-visemes-v1", "Unexpected motion profile")
     check(1 <= len(doc["scenes"]) <= 24 and tl["captions"] == tl["speech"]
           and (tl["fps"],tl["sample_rate"],tl["channels"]) == (60,48000,1),

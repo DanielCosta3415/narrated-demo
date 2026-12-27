@@ -1,5 +1,7 @@
 # Movimento v5 · Arredondamento e expressão facial
 
+Consulte a [prévia v6 de microexpressões e gestos guiados pela fala](MOVIMENTO-V6.md).
+
 A referência é o movimento v4 dos [ensaios do checkpoint 26](ENSAIOS-LONGOS.md), integrado em 5da5bdf. O checkpoint 27 registrou essa integração. A nova calibração é local e usa dois retratos sintéticos frontais.
 
 ## Caminho de execução
