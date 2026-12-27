@@ -4,7 +4,7 @@ Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters · 14 d
 
 [Início](../README.md) · [Operação do plugin](OPERACAO.md) · [Guia do Studio](STUDIO.md) · [Auditoria documental](DOCUMENTACAO.md)
 
-Na árvore 3.1.0-dev.1, o plugin grava ações no navegador. O Studio aceita um projeto de cenas e reutiliza o runtime e funções do pipeline. As duas rotas produzem vídeo local, com contratos de entrega diferentes. GitHub Actions valida o repositório fora do caminho de produção dos vídeos.
+Na versão 3.1.0, o plugin grava ações no navegador. O Studio aceita um projeto de cenas e reutiliza o runtime e funções do pipeline. As duas rotas produzem vídeo local, com contratos de entrega diferentes. GitHub Actions valida o repositório fora do caminho de produção dos vídeos.
 
 ## Qual mapa abrir?
 
@@ -33,7 +33,7 @@ A [linha do tempo](architecture/STUDIO.md) é montada em uma pasta temporária. 
 
 Após montar o MP4, a CLI verifica os fluxos, grava o projeto, a linha do tempo, o QA, SRT, VTT e o recibo. Confere o recibo e revalida as permissões antes de renomear a pasta. O destino deve ser novo. Em caso de falha, preserve as entregas anteriores e escolha um novo destino para repetir. O [guia operacional](STUDIO.md) detalha as opções de áudio. A instalação e o restante desta página descrevem o plugin.
 
-## Plugin 3.0.0
+## Plugin 3.1.0
 
 O plugin coordena programas locais. O autor escolhe uma jornada, registra a tela e escreve o que cada ação demonstra. A gravação fornece a sequência visual. O roteiro determina a ordem das cenas e a duração das pausas. O resultado pode mostrar apenas o que a captura sustenta.
 

@@ -1,6 +1,6 @@
-# Narrated Demo Studio 3.1.0-dev.1 · preparar voz e retrato
+# Narrated Demo Studio 3.1.0 · preparar voz e retrato
 
-> Desenvolvimento local da [Fase A](MOVIMENTO-V8.md). O ZIP e a skill pública 3.0.0 mantêm o movimento v7.
+> Na versão 3.1.0, consulte o [guia da Fase A](MOVIMENTO-V8.md) para usar o movimento v8, o painel P01 e a montagem de capítulos.
 
 Para narrar com Dora ou Alex sem retrato, siga o [guia da CLI com Kokoro](STUDIO.md). O fluxo abaixo usa os laboratórios opcionais de voz e imagem. Para o exemplo completo, prepare os ambientes separadamente e confira se o comando `info` da skill global indica `extended`. A execução depende de MediaPipe para a foto, CUDA para QwenClone e LivePortrait, LAM para a animação escolhida e NVENC para a codificação padrão.
 

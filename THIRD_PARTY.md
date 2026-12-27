@@ -1,6 +1,6 @@
 # Componentes de terceiros do Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters
 
-Na versão 3.0.0, o pacote de código inclui o plugin de captura, a CLI de slides narrados e os mapas de documentação. Os pesos dos modelos e os executáveis do runtime são obtidos separadamente. A [licença do projeto](LICENSE) cobre o código próprio. Preserve os avisos dos componentes de terceiros ao copiar ou adaptar o pacote.
+Na versão 3.1.0, o pacote de código inclui o plugin de captura, a CLI de slides narrados e os mapas de documentação. Os pesos dos modelos e os executáveis do runtime são obtidos separadamente. A [licença do projeto](LICENSE) cobre o código próprio. Preserve os avisos dos componentes de terceiros ao copiar ou adaptar o pacote.
 
 ## Captura e slides com Kokoro
 

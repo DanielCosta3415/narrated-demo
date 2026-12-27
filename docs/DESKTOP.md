@@ -1,6 +1,6 @@
 # Narrated Demo Studio no Codex Desktop
 
-> Desenvolvimento local da [Fase A](MOVIMENTO-V8.md). O ZIP e a skill pública 3.0.0 mantêm o movimento v7.
+> Na versão 3.1.0, consulte o [guia da Fase A](MOVIMENTO-V8.md) para usar o movimento v8, o painel P01 e a montagem de capítulos.
 
 **Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters** · [Mapa do instalador](atlas/desktop.html) · [Preparação de voz e foto](REFERENCIAS.md). Para ter acesso a `prepare-photo`, `prepare-voice`, `draft` e `preflight` com uma instalação anterior, atualize a skill a partir do checkout revisado.
 

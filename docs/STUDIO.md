@@ -1,13 +1,13 @@
-# Narrated Demo Studio 3.1.0-dev.1
+# Narrated Demo Studio 3.1.0
 
-> Desenvolvimento local da [Fase A](MOVIMENTO-V8.md). O ZIP e a skill pública 3.0.0 mantêm o movimento v7.
+> Na versão 3.1.0, consulte o [guia da Fase A](MOVIMENTO-V8.md) para usar o movimento v8, o painel P01 e a montagem de capítulos.
 
-O núcleo da versão 3.0.0 inclui a [captura narrada pelo plugin](OPERACAO.md) e a CLI do Studio para combinar slides, PNG e trechos de MP4 com as vozes originais de Dora e Alex no Kokoro. Para começar sem uma GPU dedicada, siga o exemplo com libx264 abaixo.
+O núcleo da versão 3.1.0 inclui a [captura narrada pelo plugin](OPERACAO.md) e a CLI do Studio para combinar slides, PNG e trechos de MP4 com as vozes originais de Dora e Alex no Kokoro. Para começar sem uma GPU dedicada, siga o exemplo com libx264 abaixo.
 
 | Como executar | Preparação |
 |---|---|
 | Captura no Codex | Instale o plugin e configure o runtime conforme o [guia de operação](OPERACAO.md). |
-| CLI do Studio no Windows | Use a raiz do repositório ou o código completo extraído do ZIP 3.0.0, com um runtime confiável e Segoe UI. O [empacotador](../tools/package_release.py) inclui os arquivos versionados da revisão. A extração do ZIP não instala dependências. |
+| CLI do Studio no Windows | Use a raiz do repositório ou o código completo extraído do ZIP 3.1.0, com um runtime confiável e Segoe UI. O [empacotador](../tools/package_release.py) inclui os arquivos versionados da revisão. A extração do ZIP não instala dependências. |
 | Studio fora do repositório | Configure a [skill global](DESKTOP.md) por usuário. O modo `core` usa libx264 por padrão. O modo `extended` usa NVENC por padrão e requer a importação separada dos ambientes. |
 
 Foto, clonagem de voz com QwenClone e animação neural com LivePortrait em GPU são **opcionais e experimentais**. Prepare os ambientes de laboratório separadamente e forneça uma [declaração de autorização](PRESENTER.md) para o uso de referências. Consulte o [guia de preparo](REFERENCIAS.md) antes de fornecer fotos ou gravações.

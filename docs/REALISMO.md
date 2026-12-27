@@ -1,8 +1,8 @@
-# Studio 3.1.0-dev.1 · Realismo facial e produção prolongada
+# Studio 3.1.0 · Realismo facial e produção prolongada
 
-> Desenvolvimento local da [Fase A](MOVIMENTO-V8.md). O ZIP e a skill pública 3.0.0 mantêm o movimento v7.
+> Na versão 3.1.0, consulte o [guia da Fase A](MOVIMENTO-V8.md) para usar o movimento v8, o painel P01 e a montagem de capítulos.
 
-O módulo experimental de LivePortrait para GPU no Studio 3.0.0 usa o [movimento v7](MOVIMENTO-V7.md), com [microexpressões da v6](MOVIMENTO-V6.md) e calibração labial por perfil. Consulte os mapas Archify de [uso da GPU](atlas/gpu.html) e [qualidade](atlas/qualidade.html). Para conferir os discursos de três e cinco minutos, veja o [protocolo dos ensaios longos](ENSAIOS-LONGOS.md).
+O módulo experimental de LivePortrait para GPU no Studio 3.1.0 usa o [movimento v8](MOVIMENTO-V8.md), com [microexpressões da v6](MOVIMENTO-V6.md) e calibração labial por perfil. Consulte os mapas Archify de [uso da GPU](atlas/gpu.html) e [qualidade](atlas/qualidade.html). Para conferir os discursos de três e cinco minutos, veja o [protocolo dos ensaios longos](ENSAIOS-LONGOS.md).
 
 ## Histórico dos marcos 18 a 26
 

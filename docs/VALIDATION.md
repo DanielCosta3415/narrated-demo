@@ -1,5 +1,11 @@
 # Evidências por versão
 
+## Narrated Demo Studio 3.1.0
+
+Confira os [ensaios da Fase A](MOVIMENTO-V8.md) e o [procedimento de liberação](RELEASE.md). Verifique o SHA da tag e as execuções do GitHub Actions antes de comparar os hashes dos três artefatos publicados. Na instalação atualizada, confira version e mode pelo comando info e execute doctor.
+
+A montagem de uma hora foi exercitada com capítulos de slides repetidos. O limite por projeto neural continua em cinco minutos. As verificações sintéticas não certificam fidelidade de uma pessoa real.
+
 ## Narrated Demo Studio 3.0.0
 
 Registre o commit, a versão do runtime e o hash de cada mídia. O [guia de liberação](RELEASE.md) descreve os critérios para o pacote. Os procedimentos a seguir permitem conferir uma instalação específica.

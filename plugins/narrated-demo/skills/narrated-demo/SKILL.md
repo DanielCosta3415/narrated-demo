@@ -5,7 +5,7 @@ description: Produce software demos and tutorials with Cutaway capture, evidence
 
 # Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters
 
-The standalone `narrated-demo` plugin 3.0.0 captures software tutorials and narrates them locally with Dora or Alex using Kokoro. The full source distribution also includes a separate Studio CLI for narrated slides. Capture requires only the plugin runtime. Photo animation, voice cloning and GPU acceleration are optional experimental workflows with additional dependencies.
+The standalone `narrated-demo` plugin 3.1.0 captures software tutorials and narrates them locally with Dora or Alex using Kokoro. The full source distribution also includes a separate Studio CLI for narrated slides. Capture requires only the plugin runtime. Photo animation, voice cloning and GPU acceleration are optional experimental workflows with additional dependencies.
 
 Use only when explicitly requested. Modes are workflow parameters, not native Codex commands: demo, tutorial, revise-narration, select-voice, resume, validate.
 

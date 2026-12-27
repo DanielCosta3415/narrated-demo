@@ -1,14 +1,16 @@
 # Liberação do Narrated Demo Studio
 
-## Versão 3.0.0
+## Versão 3.1.0
 
 **Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters** reúne o plugin, o Studio e a [skill global](DESKTOP.md) para Windows x64. Captura, montagem e vozes Kokoro originais integram o núcleo. Foto, clonagem, sincronização e animação neural são opcionais e experimentais. Testes sintéticos não comprovam fidelidade humana.
 
 1. Confira a árvore limpa, a versão do manifesto e o SHA de main. Exija documentação e runtime isolado aprovados no GitHub Actions para essa revisão. Verifique separadamente a regressão local, inclusive o perfil GPU quando disponível.
 2. Confira mapas Archify, revisão independente, procedência e limites de redistribuição. Não inclua referências privadas, pesos, runtimes ou vídeos de ensaio.
 3. Execute `python tools/package_release.py --output PASTA_NOVA`. Confira os arquivos do ZIP contra HEAD e FILES.json, o hash do ZIP contra SHA256SUMS.txt e a instalação isolada. Preserve a versão anterior.
-4. Publique v3.0.0 no mesmo SHA e confira novamente os três downloads. O hash indica integridade e não constitui assinatura.
+4. Publique v3.1.0 no mesmo SHA e confira novamente os três downloads. O hash indica integridade e não constitui assinatura.
 5. Atualize a skill com o pacote conferido. Registre separadamente o SHA do Git e o identificador local de release.txt. Confira info e doctor. Em caso de regressão, restaure a instalação anterior conforme o [guia Desktop](DESKTOP.md) e preserve a tag publicada para diagnóstico.
+
+Para recuperar o código anterior, consulte a [release 3.0.0](https://github.com/DanielCosta3415/narrated-demo/releases/tag/v3.0.0). Os ativos compartilhados exigem recuperação própria.
 
 ## Versão 2.0.0
 

@@ -1,6 +1,6 @@
-# Studio 3.1.0-dev.1 · voz por referência e retrato animado
+# Studio 3.1.0 · voz por referência e retrato animado
 
-> Desenvolvimento local da [Fase A](MOVIMENTO-V8.md). O ZIP e a skill pública 3.0.0 mantêm o movimento v7.
+> Na versão 3.1.0, consulte o [guia da Fase A](MOVIMENTO-V8.md) para usar o movimento v8, o painel P01 e a montagem de capítulos.
 
 O [fluxo de preparação](REFERENCIAS.md) gera o PNG, as coordenadas do rosto, o WAV mono e uma declaração inativa, sem conceder permissões. Estes comandos descrevem a CLI de baixo nível.
 
@@ -8,7 +8,7 @@ Consulte os mapas Archify de [autorização](atlas/consentimento.html) e [voz](a
 
 O contrato abaixo descreve o modo padrão de relevo. Para presenter_engine igual a liveportrait, consulte os [parâmetros do motor neural](NEURAL.md), inclusive o novo significado de --avatar-runtime.
 
-O [exemplo](../studio/presenter.json) usa três cenas e uma referência sintética. O plugin e o Studio compartilham a versão local 3.1.0-dev.1. Clonagem com QwenClone, retrato em relevo e LivePortrait são opcionais e experimentais. Instale os ambientes de voz e imagem separadamente do núcleo Kokoro. O exemplo usa QwenClone em GPU e relevo com OpenGL.
+O [exemplo](../studio/presenter.json) usa três cenas e uma referência sintética. O plugin e o Studio compartilham a versão 3.1.0. Clonagem com QwenClone, retrato em relevo e LivePortrait são opcionais e experimentais. Instale os ambientes de voz e imagem separadamente do núcleo Kokoro. O exemplo usa QwenClone em GPU e relevo com OpenGL.
 
 ## Contrato da CLI
 

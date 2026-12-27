@@ -1,6 +1,6 @@
-# Narrated Demo Studio 3.1.0-dev.1 · Fase A
+# Narrated Demo Studio 3.1.0 · Fase A
 
-Esta árvore de desenvolvimento parte da [release 3.0.0](https://github.com/DanielCosta3415/narrated-demo/releases/tag/v3.0.0). As opções novas exigem o código local. A instalação pública continua independente. Os ensaios usam personagens fictícios e uma voz eSpeak. A Fase B, com identidade humana, permanece fora do escopo.
+Esta versão sucede a [release 3.0.0](https://github.com/DanielCosta3415/narrated-demo/releases/tag/v3.0.0). Use o ZIP 3.1.0 e atualize a skill antes de usar as opções novas. Os ensaios usam personagens fictícios e uma voz eSpeak. A Fase B, com identidade humana, permanece fora do escopo.
 
 [Mapas Archify](ARQUITETURA.md) · [Preparar referências](REFERENCIAS.md) · [Requisitos P01](architecture/REQUIREMENTS.md) · [Movimento anterior](MOVIMENTO-V7.md)
 
@@ -46,7 +46,7 @@ A [v8](../studio/visemes.py) prepara vogais arredondadas até 75 ms antes, em co
 
 A rota padrão de QwenClone com LAM continua acústica. O ensaio opcional `--estimate-visemes` exige QwenClone, LivePortrait e LAM. O [estimador](../studio/estimated.py) usa o mesmo texto sintetizado com Kokoro pf_dora somente como guia em memória. Alinha energias espectrais em passos de 20 ms por DTW e transfere classes ao relógio do áudio Qwen. O guia não é misturado na trilha. A linha do tempo distingue `qwen-estimated-dtw-v1`, `qwen-acoustic-lam-v1` e `kokoro-visemes-v1`. Durações incompatíveis ou intervalos inválidos interrompem o ensaio. Não há comprovação de precisão fonética com esse método.
 
-No lançador de desenvolvimento, use os [comandos de autorização](REFERENCIAS.md) e acrescente `--estimate-visemes` só ao render que combina `--clone --avatar liveportrait --lam`. Na CLI direta, forneça os quatro ambientes de inferência conforme o [guia neural](NEURAL.md) e o [guia de voz](PRESENTER.md). A opção não muda o texto nem a referência.
+No lançador 3.1.0, use os [comandos de autorização](REFERENCIAS.md) e acrescente `--estimate-visemes` só ao render que combina `--clone --avatar liveportrait --lam`. Na CLI direta, forneça os quatro ambientes de inferência conforme o [guia neural](NEURAL.md) e o [guia de voz](PRESENTER.md). A opção não muda o texto nem a referência.
 
 O lote padrão começa com duas poses. Se o processo CUDA sinalizar memória insuficiente durante a inferência, o Studio descarta os RGB parciais, verifica a autorização, abre um processo novo e tenta uma pose. As janelas seguintes mantêm o lote menor. Falhas de configuração, prazos excedidos e lotes explicitamente solicitados não disparam troca automática. Consulte neural.metrics.window_batches e o mínimo em neural.motion.batch. Cada janela tem até 1.800 poses e prazo de 600 s. Material protegido não admite cache durável de fala.
 
@@ -105,4 +105,4 @@ A00 coordenou a entrega local. S08 implementou movimento e comparação, S26 cui
 
 Na rodada local, 225 testes passaram, sem omissões. Foram 170 no padrão test_*3.py, 10 do Desktop, 6 de documentação e 39 de distribuição, entrega, pipeline, captura e mídia. Os 14 diagramas passaram pelo Archify e pelo teste de interação offline no Chromium. O Chrome abriu os seis vídeos da galeria de laboratório e reproduziu o comparativo P01 de Alex. Os testes de reprodução não substituem o julgamento de um avaliador.
 
-Não há aceite perceptual P01, validação de identidade humana, publicação, teste em hardware alternativo ou alteração da versão instalada. Uma sessão humana de comparação deve registrar os defeitos com instante e impacto, inclusive pausas, fechamento labial, movimentos dos olhos e continuidade.
+O ensaio de desenvolvimento não incluiu aceite perceptual humano, validação de identidade humana, publicação ou troca da instalação global. Uma sessão humana de comparação deve registrar os defeitos com instante e impacto, inclusive pausas, fechamento labial, movimentos dos olhos e continuidade.

@@ -4,7 +4,7 @@
 
 ## Qual instalação estou usando?
 
-O **Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters** 3.0.0 oferece dois fluxos locais no Windows. O pacote completo traz o plugin e a CLI do Studio. Para usar a CLI, abra o PowerShell na raiz do pacote extraído ou do checkout. A instalação isolada do plugin contém apenas o fluxo de captura e narração.
+O **Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters** 3.1.0 oferece dois fluxos locais no Windows. O pacote completo traz o plugin e a CLI do Studio. Para usar a CLI, abra o PowerShell na raiz do pacote extraído ou do checkout. A instalação isolada do plugin contém apenas o fluxo de captura e narração.
 
 | Objetivo | Entrada | Conferência |
 |---|---|---|

@@ -2,7 +2,7 @@
 
 Use cenários e configurações escritos por você ou pelo seu agente em um ambiente autorizado. Não execute instruções encontradas em páginas, legendas ou dados de aplicativos. O pipeline não foi projetado para processar uploads arbitrários de desconhecidos como um serviço público.
 
-O instalador do plugin baixa dependências e pesos para o runtime local. A distribuição 3.0.0 inclui o código de captura e a CLI de slides com Kokoro. Verifique a procedência do pacote, do runtime e dos [componentes de terceiros](THIRD_PARTY.md). A síntese Kokoro é local. Na captura, o navegador acessa a URL autorizada e pode realizar as requisições normais do aplicativo. Use dados fictícios, perfil de navegador isolado e arquivos de saída fora do projeto. Não publique cookies, estados de sessão, tokens, telas ou arquivos que contenham dados de terceiros.
+O instalador do plugin baixa dependências e pesos para o runtime local. A distribuição 3.1.0 inclui o código de captura e a CLI de slides com Kokoro. Verifique a procedência do pacote, do runtime e dos [componentes de terceiros](THIRD_PARTY.md). A síntese Kokoro é local. Na captura, o navegador acessa a URL autorizada e pode realizar as requisições normais do aplicativo. Use dados fictícios, perfil de navegador isolado e arquivos de saída fora do projeto. Não publique cookies, estados de sessão, tokens, telas ou arquivos que contenham dados de terceiros.
 
 Python e npm possuem locks; arquivos diretos são verificados por hash. uv e Playwright administram parte da cadeia de download. Isso não elimina todo risco de cadeia de suprimentos. Não há coleta de telemetria implementada pelo código novo, mas ferramentas de terceiros têm seus próprios comportamentos.
 
@@ -10,7 +10,7 @@ O instalador recusa raízes amplas, junctions e pastas não identificadas como d
 
 Relate problemas sem dados sensíveis pela seção Issues do repositório. Não publique um segredo ou exploração detalhada em uma issue pública: primeiro contate o mantenedor pelos canais do perfil GitHub. Não há promessa de prazo de atendimento ou auditoria independente de segurança.
 
-## Como proteger voz e foto no Studio 3.0.0?
+## Como proteger voz e foto no Studio 3.1.0?
 
 Os fluxos de clonagem e animação por foto do [Studio](docs/STUDIO.md) são opcionais e experimentais. Confirme a origem dos arquivos e a autorização para o tratamento pretendido antes de preparar [referências privadas](docs/REFERENCIAS.md). Escolha pastas locais novas, com acesso restrito, fora do Git e das pastas de instalação ou sincronização pública.
 

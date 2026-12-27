@@ -1,4 +1,4 @@
-# Narrated Demo Studio 3.0.0 · evidências por rodada
+# Narrated Demo Studio · evidências por rodada
 
 Este histórico reúne ensaios de desenvolvimento, com versões de movimento, ambientes e critérios próprios. O [núcleo do Studio](STUDIO.md) usa Kokoro. Os ensaios com fotografia, clonagem e animação neural tratam de recursos experimentais instalados separadamente. Consulte as [validações por versão](VALIDATION.md) para distinguir as verificações do produto dos ensaios de laboratório.
 

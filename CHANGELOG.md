@@ -1,8 +1,8 @@
 # Histórico
 
-## 3.1.0-dev.1
+## 3.1.0
 
-Desenvolvimento local da Fase A. [Movimento v8](docs/MOVIMENTO-V8.md), análise de referências sintéticas, recuperação de memória CUDA, montagem de capítulos Kokoro, diagnóstico de importação e painel offline de avaliação. A versão publicada permanece em 3.0.0.
+[Movimento v8](docs/MOVIMENTO-V8.md), análise de referências sintéticas, recuperação de memória CUDA, montagem de capítulos Kokoro, diagnóstico de importação e painel offline de avaliação. Clonagem, retratos animados e alinhamento estimado continuam experimentais.
 
 ## 3.0.0
 

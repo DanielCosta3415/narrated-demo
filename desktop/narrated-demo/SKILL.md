@@ -5,7 +5,7 @@ description: Produza ou revise tutoriais narrados de software, demonstrações d
 
 # Narrated Demo Studio — AI Video Production, Voice & Virtual Presenters
 
-Versão 3.1.0-dev.1. Foto, voz por referência e animação facial são recursos experimentais. Confira $info.mode antes de selecionar um motor.
+Versão 3.1.0. Foto, voz por referência e animação facial são recursos experimentais. Confira $info.mode antes de selecionar um motor.
 
 Interprete o pedido no projeto atual. Preserve as instruções locais e o trabalho existente. Entregue em português salvo preferência diferente. Uma pergunta sobre o produto não autoriza uma gravação. Para tarefas de engenharia ou fluxos complexos, coordene como A00 com a skill guardian-routing se disponível. Use o roteador do Guardian com o diretório do projeto atual e um resumo sem dados sensíveis. Registre evidências e limites. Não altere o Guardian.
 
@@ -28,6 +28,6 @@ Use o interpretador de sistema confiável e caminhos absolutos. Consulte os guia
 - Para retrato e voz por referência, leia primeiro $base/docs/REFERENCIAS.md e consulte PRESENTER.md, NEURAL.md e REALISMO.md na mesma pasta. Com autorização para o preparo, use prepare-photo e prepare-voice. Use draft para gerar apenas uma declaração inativa. Cabe ao operador registrar sua decisão. Execute preflight PROJETO --grant DECLARACAO antes da produção protegida. Exija autorização específica do operador e declaração privada válida externa ao projeto com hashes dos insumos. Nunca invente, renove ou procure uma autorização anterior. Use --grant DECLARACAO e selecione explicitamente --clone para QwenClone ou --avatar relief para relevo ou --avatar liveportrait para movimento v8. A opção --lam funciona com LivePortrait e Kokoro ou QwenClone. Na clonagem o alinhamento padrão é acústico. Use --estimate-visemes somente com --clone --avatar liveportrait --lam para um ensaio explícito de transferência temporal. Limite de 24 cenas em lotes de oito, com até 160 caracteres por fala clonada. Não use cache de fala nesses trabalhos. Use face-qa FINAL RELATORIO_NOVO para medir o rosto com MediaPipe.
 - Diagnóstico e retomada devem respeitar a revisão do projeto e os hashes da saída. Confira áudio, quadros críticos, legendas e duração quando possível. Entregue os caminhos do vídeo, legendas e recibo ou manifesto. Diferencie revisão técnica de avaliação perceptiva. Informe qualquer validação ausente.
 
-## Fase A local
+## Recursos da versão 3.1.0
 
 Em `prepare-voice`, passe `--auto --transcript trechos.json` só com intervalos autorizados e transcritos. Confira o relatório da foto e a prévia. Em LivePortrait, omita o lote para permitir nova tentativa com uma pose se faltar memória CUDA. Para unir entregas Kokoro sem apresentador, use `chapters PASTA1 PASTA2 --out NOVA` e `verify-book NOVA`. Nunca contorne os controles de consentimento unindo capítulos protegidos. Use o guia $base/docs/MOVIMENTO-V8.md na cópia do pacote acessível por $base.

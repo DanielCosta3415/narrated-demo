@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "sequence",
   "meta": {
-    "title": "Studio 3.0.0 · Composição híbrida",
+    "title": "Studio 3.1.0 · Composição híbrida",
     "output": "studio.html"
   },
   "participants": [
